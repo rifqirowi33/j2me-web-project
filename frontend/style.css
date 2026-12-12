@@ -1,167 +1,198 @@
-@font-face {
-  font-family: "NES";
-  src: url(/frontend/font/Pixel_NES.woff2) format('woff2');
+/* === TAMPILAN MODERN HITAM-PUTIH === */
+body.modern-page {
+  background: #000000;
+  color: #ffffff;
+  padding: 20px 14px;
 }
 
-@font-face {
-  font-family: "CODE";
-  src: url(/frontend/font/PixelCode.woff2) format('woff2');
+.modern-shell {
+  max-width: 960px;
+  margin: 0 auto;
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: 'NES', monospace;
-  background: rgb(0, 0, 0);
-  color: rgb(255, 255, 255);
+.modern-header {
+  background: #000000;
+  border: 1px solid #ffffff;
+  padding: 16px;
+  margin-bottom: 16px;
+  text-align: left;
 }
 
-body {
-  padding: 10px;
-  line-height: 1.5;
-  font-size: 14px;
+.modern-page a,
+.modern-page a:visited {
+  color: #ffffff;
+}
+.modern-page a:hover {
+  color: #cccccc;
 }
 
-header, footer {
-  text-align: center;
-  margin-bottom: 10px;
-  border-bottom: 1px solid rgb(255, 255, 255);
-  padding: 5px 0;
-}
-
-.menu-link {
-  text-align: center;
-  margin: 20px 0;
-}
-
-.intro {
-  margin: 15px 0;
-  padding: 10px;
-  border: 1px dashed #fff;
-  font-size: 13px;
-}
-
-main {
-  padding: 10px 5px;
-}
-
-a,
-a:visited,
-a:hover,
-a:active {
-  text-decoration: none !important;
-  color: rgb(255, 255, 255)
-}
-
-ul#game-list {
-  font-size: 18px;
-  list-style: none;
-}
-
-ul#game-list li {
-  margin-bottom: 12px;
-  padding-bottom: 5px;
-  border-bottom: 1px dotted rgb(255, 255, 255);
-}
-
-a {
-  color: rgb(255, 255, 255);
-  text-decoration: underline;
-}
-
-/* container kiri-kanan */
-.game-box {
+.brand-row {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: 15px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
 }
 
-.cover {
-  width: 240px;
-  height: auto;
-  object-fit: cover;
-  border: 1px solid rgb(255, 255, 255);
-}
-
-.game-icon{
-  width:24px;
-  height:24px;
-  vertical-align:middle;
-  margin-right:-4px;
-  border-radius:4px;
-  border:1px solid rgb(85, 85, 85);
-}
-
-.info h2 {
-  font-size: 24px;
-  font-weight: bold;
+.brand-tag {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 1px;
+  padding: 2px 8px;
+  border: 1px solid #ffffff;
+  color: #ffffff;
   margin-bottom: 6px;
 }
 
-.info p{
-  font-size: 18px;
+.modern-header h1 {
+  font-size: 22px;
+  color: #ffffff;
+  margin-bottom: 4px;
 }
 
-.ss {
-  font-size: 18px;
-  margin: 5px;
+.subtitle {
+  font-size: 12px;
+  color: #cccccc;
 }
 
-/* carousel */
-.carousel {
+.auth-bar {
   display: flex;
+  gap: 8px;
   align-items: center;
-  gap: 5px;
-  overflow: visible;
 }
 
-.carousel button {
-  background: rgb(0, 0, 0);
-  color: rgb(255, 255, 255);
-  border: 1px solid rgb(255, 255, 255);
-  width: 32px;
-  height: 32px;
-  touch-action: manipulation;
+.modern-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dotted #888888;
 }
 
-.track {
-  display:flex;
-  gap:8px;
-  overflow-x:auto;          /* auto ‑ bukan hidden  */
-  scroll-behavior:smooth;
-  -webkit-overflow-scrolling:touch;
-  background: rgba(0, 0, 0, 0.01);  /* jangan biarkan benar-benar transparan */
-  overscroll-behavior-x: contain;
-  touch-action:pan-x;
-  cursor:grab;
-  scrollbar-width:none;       /* Firefox */
+.modern-nav a {
+  font-size: 12px;
+  padding: 5px 10px;
+  background: #000000;
+  color: #ffffff;
+  border: 1px solid #888888;
 }
 
-.track::-webkit-scrollbar{ display:none; }  /* WebKit */
-
-/* track:active {
-  cursor: grabbing;
-} */
-
-.track img {
-  max-width: 160px;
-  height: 180px;
-  object-fit: cover;
-  border: 1px solid rgb(255, 255, 255);
-  flex-shrink: 0;
-}
-
-/* tombol download */
-.dl-btn {
-  border: 1px solid rgb(255, 255, 255);
-  padding: 4px 8px;
+.modern-nav a.active,
+.modern-nav a:hover {
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
   text-decoration: none;
-  color: rgb(255, 255, 255);
 }
 
-.dl-btn:hover {
-  background: rgb(255, 255, 255);
-  color: rgb(0, 0, 0);
+.modern-nav a.mode-switch {
+  margin-left: auto;
+  border-style: dashed;
+}
+
+.modern-main {
+  padding: 0;
+}
+
+.hero-card {
+  background: #000000;
+  border: 1px dashed #ffffff;
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+.hero-card p {
+  font-size: 13px;
+  color: #ffffff;
+  line-height: 1.6;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.btn-solid,
+.btn-outline {
+  display: inline-block;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.btn-solid {
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid #ffffff;
+}
+
+.btn-solid:hover {
+  background: #000000;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.btn-outline {
+  background: #000000;
+  color: #ffffff;
+  border: 1px solid #ffffff;
+}
+
+.btn-outline:hover {
+  background: #ffffff;
+  color: #000000;
+  text-decoration: none;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #ffffff;
+  padding-bottom: 6px;
+}
+
+.section-head h2 {
+  font-size: 16px;
+}
+
+.section-head a {
+  font-size: 12px;
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+ul#game-list.modern-grid {
+  list-style: none;
+  padding-left: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+ul#game-list.modern-grid li {
+  list-style: none;
+  background: #000000;
+  border: 1px solid #ffffff;
+  padding: 12px;
+  margin-bottom: 0;
+  font-size: 13px;
+}
+
+ul#game-list.modern-grid li:hover {
+  background: #141414;
+}
+
+.modern-footer {
+  background: #000000;
+  border: none;
+  border-top: 1px solid #ffffff;
+  margin-top: 24px;
+  padding-top: 12px;
+  font-size: 12px;
+  color: #cccccc;
 }

@@ -3,29 +3,117 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JAVA REPP.MY.ID</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>JAVA.REPP.MY.ID — Katalog Game Java J2ME</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    /* Paksa semua link (termasuk yang sudah dikunjungi) menjadi putih di tema modern hitam-putih */
+    .modern-page a,
+    .modern-page a:visited,
+    #game-list a,
+    #game-list a:visited {
+      color: #ffffff;
+    }
+    .modern-page a:hover,
+    #game-list a:hover {
+      color: #cccccc;
+    }
+  </style>
 </head>
-<body>
-  <!-- index.html -->
-<header>
-  <h1>JAVA REPP.MY.ID</h1>
-  <p>Gudang Game J2ME terModifikasi</p>
-</header>
+<body class="modern-page">
+  <div class="modern-shell">
+    <header class="modern-header">
+      <div class="brand-row">
+        <div>
+          <span class="brand-tag">J2ME ARCHIVE &amp; MOD HUB</span>
+          <h1><a href="/">JAVA.REPP.MY.ID</a></h1>
+          <p class="subtitle">Gudang Game Java (.jar) Modifikasi, Translasi Indonesia &amp; Komunitas</p>
+        </div>
+        <nav id="top-auth-bar" class="auth-bar">
+          <a href="/login" class="btn-outline">Login</a>
+          <a href="/register" class="btn-solid">Register</a>
+        </nav>
+      </div>
+      <nav class="modern-nav">
+        <a href="/" class="active">Katalog</a>
+        <a href="/games">Daftar Lengkap</a>
+        <a href="/forum">Forum</a>
+        <a href="/upload">Upload .JAR</a>
+        <a href="/?mode=classic" class="mode-switch">Mode Classic</a>
+      </nav>
+    </header>
 
-<main>
-  <p style="text-align: center;  border: 1px dotted white; padding: 10px; font-family: monospace;">
-    Situs ini menyediakan game Java (.jar) hasil modifikasi pribadi, modifikasi yang dilakukan merubah asset/spritenya, translasi ke bahasa indonesia, dan lain lain.
-  </p>
+    <main class="modern-main">
+      <section class="hero-box">
+        <p>
+          Situs ini menyediakan game Java (.jar) hasil modifikasi dan translasi Bahasa Indonesia,
+          dilengkapi forum komunitas, profil kreator, serta dukungan akses ringan untuk HP Java / Opera Mini.
+        </p>
+        <div class="hero-actions">
+          <a href="/games" class="btn-solid">Jelajahi Game (.jar)</a>
+          <a href="/forum" class="btn-outline">Buka Forum Komunitas</a>
+        </div>
+      </section>
 
-  <p style="text-align: center; margin-top: 10px;">
-    <a href="/games">📱Pake Browser Modern? Lihat Daftar Gamenya disini!</a><br>
-    <br>
-    <a href="/games-classic">📟Pake Browser Operamini? Lihat Daftar Gamenya disini!</a>
-    <br>
-  </p>
-</main>
+      <section class="catalog-section">
+        <div class="section-head">
+          <h2>Game Pilihan Terbaru</h2>
+          <a href="/games">Lihat semua &rarr;</a>
+        </div>
+        <ul id="game-list" class="modern-grid"></ul>
+      </section>
+    </main>
 
-<footer>
-  <p>© 2025 <a href="https://java.repp.my.id">JAVA.REPP.MY.ID</a> </p>
-</footer>
+    <footer class="modern-footer">
+      <p>&copy; 2025 <a href="https://java.repp.my.id">JAVA.REPP.MY.ID</a> &bull; <a href="/?mode=classic">Versi Classic</a></p>
+    </footer>
+  </div>
+
+  <script>
+    (async function initModernCatalog() {
+      const authBar = document.getElementById("top-auth-bar");
+      const listEl = document.getElementById("game-list");
+
+      try {
+        const meRes = await fetch("/api/me", { credentials: "same-origin" });
+        if (meRes.ok) {
+          const meData = await meRes.json();
+          if (meData.loggedIn && meData.user) {
+            const u = encodeURIComponent(meData.user.username);
+            authBar.innerHTML = `
+              <a href="/profile?user=${u}" class="btn-outline">Profil</a>
+              <a href="/logout" class="btn-solid">Logout</a>
+            `;
+          }
+        }
+      } catch (_err) {
+        // Biarkan default Login & Register jika gagal memuat sesi
+      }
+
+      try {
+        const res = await fetch("/gamelist");
+        if (!res.ok) return;
+        const games = await res.json();
+        if (!Array.isArray(games) || !games.length) {
+          listEl.innerHTML = "<li>Belum ada game di katalog.</li>";
+          return;
+        }
+        listEl.innerHTML = games
+          .slice(0, 6)
+          .map((g) => {
+            const icon = g.icon ? `/icon/${encodeURIComponent(g.icon)}` : "/icon/default.png";
+            const year = g.year ? ` (${g.year})` : "";
+            return `
+              <li>
+                <img src="${icon}" alt="" class="game-icon" />
+                <a href="/game?id=${encodeURIComponent(g.id)}">${g.name}</a>${year}
+              </li>
+            `;
+          })
+          .join("");
+      } catch (_err) {
+        listEl.innerHTML = "<li>Gagal memuat daftar game.</li>";
+      }
+    })();
+  </script>
+</body>
+</html>

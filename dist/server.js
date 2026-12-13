@@ -49053,11 +49053,112 @@ var require_dist_cjs22 = __commonJS((exports) => {
   tslib_1.__exportStar(require_protocols2(), exports);
 });
 
+// node_modules/@smithy/is-array-buffer/dist-es/index.js
+var isArrayBuffer = (arg) => typeof ArrayBuffer === "function" && arg instanceof ArrayBuffer || Object.prototype.toString.call(arg) === "[object ArrayBuffer]";
+
+// node_modules/@smithy/util-buffer-from/dist-es/index.js
+import { Buffer as Buffer2 } from "buffer";
+var fromArrayBuffer = (input, offset = 0, length = input.byteLength - offset) => {
+  if (!isArrayBuffer(input)) {
+    throw new TypeError(`The "input" argument must be ArrayBuffer. Received type ${typeof input} (${input})`);
+  }
+  return Buffer2.from(input, offset, length);
+}, fromString = (input, encoding) => {
+  if (typeof input !== "string") {
+    throw new TypeError(`The "input" argument must be of type string. Received type ${typeof input} (${input})`);
+  }
+  return encoding ? Buffer2.from(input, encoding) : Buffer2.from(input);
+};
+var init_dist_es2 = () => {};
+
+// node_modules/@smithy/util-base64/dist-es/fromBase64.js
+var BASE64_REGEX, fromBase642 = (input) => {
+  if (input.length * 3 % 4 !== 0) {
+    throw new TypeError(`Incorrect padding on base64 string.`);
+  }
+  if (!BASE64_REGEX.exec(input)) {
+    throw new TypeError(`Invalid base64 string.`);
+  }
+  const buffer = fromString(input, "base64");
+  return new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+};
+var init_fromBase64 = __esm(() => {
+  init_dist_es2();
+  BASE64_REGEX = /^[A-Za-z0-9+/]*={0,2}$/;
+});
+
+// node_modules/@smithy/util-utf8/dist-es/fromUtf8.js
+var fromUtf8 = (input) => {
+  const buf = fromString(input, "utf8");
+  return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength / Uint8Array.BYTES_PER_ELEMENT);
+};
+var init_fromUtf8 = __esm(() => {
+  init_dist_es2();
+});
+
+// node_modules/@smithy/util-utf8/dist-es/toUint8Array.js
+var toUint8Array = (data) => {
+  if (typeof data === "string") {
+    return fromUtf8(data);
+  }
+  if (ArrayBuffer.isView(data)) {
+    return new Uint8Array(data.buffer, data.byteOffset, data.byteLength / Uint8Array.BYTES_PER_ELEMENT);
+  }
+  return new Uint8Array(data);
+};
+var init_toUint8Array = __esm(() => {
+  init_fromUtf8();
+});
+
+// node_modules/@smithy/util-utf8/dist-es/toUtf8.js
+var toUtf8 = (input) => {
+  if (typeof input === "string") {
+    return input;
+  }
+  if (typeof input !== "object" || typeof input.byteOffset !== "number" || typeof input.byteLength !== "number") {
+    throw new Error("@smithy/util-utf8: toUtf8 encoder function only accepts string | Uint8Array.");
+  }
+  return fromArrayBuffer(input.buffer, input.byteOffset, input.byteLength).toString("utf8");
+};
+var init_toUtf8 = __esm(() => {
+  init_dist_es2();
+});
+
+// node_modules/@smithy/util-utf8/dist-es/index.js
+var init_dist_es3 = __esm(() => {
+  init_fromUtf8();
+  init_toUint8Array();
+  init_toUtf8();
+});
+
+// node_modules/@smithy/util-base64/dist-es/toBase64.js
+var toBase642 = (_input) => {
+  let input;
+  if (typeof _input === "string") {
+    input = fromUtf8(_input);
+  } else {
+    input = _input;
+  }
+  if (typeof input !== "object" || typeof input.byteOffset !== "number" || typeof input.byteLength !== "number") {
+    throw new Error("@smithy/util-base64: toBase64 encoder function only accepts string | Uint8Array.");
+  }
+  return fromArrayBuffer(input.buffer, input.byteOffset, input.byteLength).toString("base64");
+};
+var init_toBase64 = __esm(() => {
+  init_dist_es2();
+  init_dist_es3();
+});
+
+// node_modules/@smithy/util-base64/dist-es/index.js
+var init_dist_es4 = __esm(() => {
+  init_fromBase64();
+  init_toBase64();
+});
+
 // node_modules/@smithy/util-stream/dist-es/blob/transforms.js
-var import_util_base64, import_util_utf8;
 var init_transforms = __esm(() => {
-  import_util_base64 = __toESM(require_dist_cjs8(), 1);
-  import_util_utf8 = __toESM(require_dist_cjs7(), 1);
+  init_dist_es4();
+  init_dist_es3();
   init_Uint8ArrayBlobAdapter();
 });
 
@@ -49068,9 +49169,9 @@ var init_Uint8ArrayBlobAdapter = __esm(() => {
 
 // node_modules/@smithy/util-stream/dist-es/checksum/ChecksumStream.js
 import { Duplex } from "stream";
-var import_util_base642, ChecksumStream2;
+var ChecksumStream2;
 var init_ChecksumStream = __esm(() => {
-  import_util_base642 = __toESM(require_dist_cjs8(), 1);
+  init_dist_es4();
   ChecksumStream2 = class ChecksumStream2 extends Duplex {
     constructor({ expectedChecksum, checksum, source, checksumSourceLocation, base64Encoder }) {
       super();
@@ -49079,7 +49180,7 @@ var init_ChecksumStream = __esm(() => {
       } else {
         throw new Error(`@smithy/util-stream: unsupported source type ${source?.constructor?.name ?? source} in ChecksumStream.`);
       }
-      this.base64Encoder = base64Encoder ?? import_util_base642.toBase64;
+      this.base64Encoder = base64Encoder ?? toBase642;
       this.expectedChecksum = expectedChecksum;
       this.checksum = checksum;
       this.checksumSourceLocation = checksumSourceLocation;
@@ -49125,11 +49226,11 @@ var init_ChecksumStream_browser = __esm(() => {
 });
 
 // node_modules/@smithy/util-stream/dist-es/checksum/createChecksumStream.browser.js
-var import_util_base643, createChecksumStream2 = ({ expectedChecksum, checksum, source, checksumSourceLocation, base64Encoder }) => {
+var createChecksumStream2 = ({ expectedChecksum, checksum, source, checksumSourceLocation, base64Encoder }) => {
   if (!isReadableStream2(source)) {
     throw new Error(`@smithy/util-stream: unsupported source type ${source?.constructor?.name ?? source} in ChecksumStream.`);
   }
-  const encoder = base64Encoder ?? import_util_base643.toBase64;
+  const encoder = base64Encoder ?? toBase642;
   if (typeof TransformStream !== "function") {
     throw new Error("@smithy/util-stream: unable to instantiate ChecksumStream because API unavailable: ReadableStream/TransformStream.");
   }
@@ -49156,7 +49257,7 @@ var import_util_base643, createChecksumStream2 = ({ expectedChecksum, checksum, 
   return readable;
 };
 var init_createChecksumStream_browser = __esm(() => {
-  import_util_base643 = __toESM(require_dist_cjs8(), 1);
+  init_dist_es4();
   init_ChecksumStream_browser();
 });
 
@@ -49469,7 +49570,7 @@ var escapeUri = (uri) => encodeURIComponent(uri).replace(/[!'()*]/g, hexEncode),
 var init_escape_uri_path = () => {};
 
 // node_modules/@smithy/util-uri-escape/dist-es/index.js
-var init_dist_es2 = __esm(() => {
+var init_dist_es5 = __esm(() => {
   init_escape_uri_path();
 });
 
@@ -49493,8 +49594,8 @@ function buildQueryString(query) {
   }
   return parts.join("&");
 }
-var init_dist_es3 = __esm(() => {
-  init_dist_es2();
+var init_dist_es6 = __esm(() => {
+  init_dist_es5();
 });
 
 // node_modules/@smithy/node-http-handler/dist-es/constants.js
@@ -49864,7 +49965,7 @@ or increase socketAcquisitionWarningTimeout=(millis) in the NodeHttpHandler conf
 var DEFAULT_REQUEST_TIMEOUT = 0;
 var init_node_http_handler = __esm(() => {
   init_dist_es();
-  init_dist_es3();
+  init_dist_es6();
   init_constants();
   init_get_transformed_headers();
   init_set_connection_timeout();
@@ -49885,7 +49986,7 @@ var init_node_http2_connection_manager = __esm(() => {
 // node_modules/@smithy/node-http-handler/dist-es/node-http2-handler.js
 var init_node_http2_handler = __esm(() => {
   init_dist_es();
-  init_dist_es3();
+  init_dist_es6();
   init_get_transformed_headers();
   init_node_http2_connection_manager();
   init_write_request_body();
@@ -49952,39 +50053,21 @@ var init_stream_collector = __esm(() => {
 });
 
 // node_modules/@smithy/node-http-handler/dist-es/index.js
-var init_dist_es4 = __esm(() => {
+var init_dist_es7 = __esm(() => {
   init_node_http_handler();
   init_node_http2_handler();
   init_stream_collector();
 });
-
-// node_modules/@smithy/is-array-buffer/dist-es/index.js
-var isArrayBuffer = (arg) => typeof ArrayBuffer === "function" && arg instanceof ArrayBuffer || Object.prototype.toString.call(arg) === "[object ArrayBuffer]";
-
-// node_modules/@smithy/util-buffer-from/dist-es/index.js
-import { Buffer as Buffer2 } from "buffer";
-var fromArrayBuffer = (input, offset = 0, length = input.byteLength - offset) => {
-  if (!isArrayBuffer(input)) {
-    throw new TypeError(`The "input" argument must be ArrayBuffer. Received type ${typeof input} (${input})`);
-  }
-  return Buffer2.from(input, offset, length);
-}, fromString = (input, encoding) => {
-  if (typeof input !== "string") {
-    throw new TypeError(`The "input" argument must be of type string. Received type ${typeof input} (${input})`);
-  }
-  return encoding ? Buffer2.from(input, encoding) : Buffer2.from(input);
-};
-var init_dist_es5 = () => {};
 // node_modules/@smithy/fetch-http-handler/dist-es/fetch-http-handler.js
 var init_fetch_http_handler = __esm(() => {
   init_dist_es();
-  init_dist_es3();
+  init_dist_es6();
 });
 
 // node_modules/@smithy/fetch-http-handler/dist-es/stream-collector.js
 async function collectBlob(blob) {
   const base64 = await readToBase64(blob);
-  const arrayBuffer = import_util_base644.fromBase64(base64);
+  const arrayBuffer = fromBase642(base64);
   return new Uint8Array(arrayBuffer);
 }
 async function collectStream(stream) {
@@ -50025,7 +50108,7 @@ function readToBase64(blob) {
     reader.readAsDataURL(blob);
   });
 }
-var import_util_base644, streamCollector2 = async (stream) => {
+var streamCollector2 = async (stream) => {
   if (typeof Blob === "function" && stream instanceof Blob || stream.constructor?.name === "Blob") {
     if (Blob.prototype.arrayBuffer !== undefined) {
       return new Uint8Array(await stream.arrayBuffer());
@@ -50035,11 +50118,11 @@ var import_util_base644, streamCollector2 = async (stream) => {
   return collectStream(stream);
 };
 var init_stream_collector2 = __esm(() => {
-  import_util_base644 = __toESM(require_dist_cjs8(), 1);
+  init_dist_es4();
 });
 
 // node_modules/@smithy/fetch-http-handler/dist-es/index.js
-var init_dist_es6 = __esm(() => {
+var init_dist_es8 = __esm(() => {
   init_fetch_http_handler();
   init_stream_collector2();
 });
@@ -50068,7 +50151,7 @@ function toHex(bytes) {
   return out;
 }
 var SHORT_TO_HEX, HEX_TO_SHORT;
-var init_dist_es7 = __esm(() => {
+var init_dist_es9 = __esm(() => {
   SHORT_TO_HEX = {};
   HEX_TO_SHORT = {};
   for (let i = 0;i < 256; i++) {
@@ -50082,7 +50165,7 @@ var init_dist_es7 = __esm(() => {
 });
 
 // node_modules/@smithy/util-stream/dist-es/sdk-stream-mixin.browser.js
-var import_util_base645, import_util_utf82, ERR_MSG_STREAM_HAS_BEEN_TRANSFORMED = "The stream has already been transformed.", sdkStreamMixin2 = (stream) => {
+var ERR_MSG_STREAM_HAS_BEEN_TRANSFORMED = "The stream has already been transformed.", sdkStreamMixin2 = (stream) => {
   if (!isBlobInstance(stream) && !isReadableStream2(stream)) {
     const name = stream?.__proto__?.constructor?.name || stream;
     throw new Error(`Unexpected stream implementation, expect Blob or ReadableStream, got ${name}`);
@@ -50107,11 +50190,11 @@ var import_util_base645, import_util_utf82, ERR_MSG_STREAM_HAS_BEEN_TRANSFORMED 
     transformToString: async (encoding) => {
       const buf = await transformToByteArray();
       if (encoding === "base64") {
-        return import_util_base645.toBase64(buf);
+        return toBase642(buf);
       } else if (encoding === "hex") {
         return toHex(buf);
       } else if (encoding === undefined || encoding === "utf8" || encoding === "utf-8") {
-        return import_util_utf82.toUtf8(buf);
+        return toUtf8(buf);
       } else if (typeof TextDecoder === "function") {
         return new TextDecoder(encoding).decode(buf);
       } else {
@@ -50134,10 +50217,10 @@ var import_util_base645, import_util_utf82, ERR_MSG_STREAM_HAS_BEEN_TRANSFORMED 
   });
 }, isBlobInstance = (stream) => typeof Blob === "function" && stream instanceof Blob;
 var init_sdk_stream_mixin_browser = __esm(() => {
-  init_dist_es6();
-  import_util_base645 = __toESM(require_dist_cjs8(), 1);
-  init_dist_es7();
-  import_util_utf82 = __toESM(require_dist_cjs7(), 1);
+  init_dist_es8();
+  init_dist_es4();
+  init_dist_es9();
+  init_dist_es3();
 });
 
 // node_modules/@smithy/util-stream/dist-es/sdk-stream-mixin.js
@@ -50186,8 +50269,8 @@ var ERR_MSG_STREAM_HAS_BEEN_TRANSFORMED2 = "The stream has already been transfor
   });
 };
 var init_sdk_stream_mixin = __esm(() => {
-  init_dist_es4();
-  init_dist_es5();
+  init_dist_es7();
+  init_dist_es2();
   init_sdk_stream_mixin_browser();
 });
 
@@ -50215,7 +50298,7 @@ async function splitStream3(stream) {
 var init_splitStream = () => {};
 
 // node_modules/@smithy/util-stream/dist-es/index.js
-var init_dist_es8 = __esm(() => {
+var init_dist_es10 = __esm(() => {
   init_Uint8ArrayBlobAdapter();
   init_ChecksumStream();
   init_createChecksumStream();
@@ -50224,25 +50307,6 @@ var init_dist_es8 = __esm(() => {
   init_headStream();
   init_sdk_stream_mixin();
   init_splitStream();
-});
-
-// node_modules/@smithy/util-middleware/dist-es/getSmithyContext.js
-var import_types4, getSmithyContext = (context) => context[import_types4.SMITHY_CONTEXT_KEY] || (context[import_types4.SMITHY_CONTEXT_KEY] = {});
-var init_getSmithyContext = __esm(() => {
-  import_types4 = __toESM(require_dist_cjs(), 1);
-});
-
-// node_modules/@smithy/util-middleware/dist-es/normalizeProvider.js
-var normalizeProvider = (input) => {
-  if (typeof input === "function")
-    return input;
-  const promisified = Promise.resolve(input);
-  return () => promisified;
-};
-
-// node_modules/@smithy/util-middleware/dist-es/index.js
-var init_dist_es9 = __esm(() => {
-  init_getSmithyContext();
 });
 
 // node_modules/@aws-sdk/middleware-host-header/dist-es/index.js
@@ -50269,7 +50333,7 @@ var hostHeaderMiddleware = (options) => (next) => async (args) => {
     clientStack.add(hostHeaderMiddleware(options), hostHeaderMiddlewareOptions);
   }
 });
-var init_dist_es10 = __esm(() => {
+var init_dist_es11 = __esm(() => {
   init_dist_es();
   hostHeaderMiddlewareOptions = {
     name: "hostHeaderMiddleware",
@@ -50325,7 +50389,7 @@ var init_loggerMiddleware = __esm(() => {
 });
 
 // node_modules/@aws-sdk/middleware-logger/dist-es/index.js
-var init_dist_es11 = __esm(() => {
+var init_dist_es12 = __esm(() => {
   init_loggerMiddleware();
 });
 
@@ -50354,7 +50418,7 @@ var TRACE_ID_HEADER_NAME = "X-Amzn-Trace-Id", ENV_LAMBDA_FUNCTION_NAME = "AWS_LA
     clientStack.add(recursionDetectionMiddleware(options), addRecursionDetectionMiddlewareOptions);
   }
 });
-var init_dist_es12 = __esm(() => {
+var init_dist_es13 = __esm(() => {
   init_dist_es();
   addRecursionDetectionMiddlewareOptions = {
     step: "build",
@@ -50631,7 +50695,7 @@ var init_MiddlewareStack = __esm(() => {
 });
 
 // node_modules/@smithy/middleware-stack/dist-es/index.js
-var init_dist_es13 = __esm(() => {
+var init_dist_es14 = __esm(() => {
   init_MiddlewareStack();
 });
 
@@ -50673,7 +50737,7 @@ class Client {
   }
 }
 var init_client = __esm(() => {
-  init_dist_es13();
+  init_dist_es14();
 });
 
 // node_modules/@smithy/smithy-client/dist-es/collect-stream-body.js
@@ -50702,7 +50766,7 @@ class Command {
       commandName,
       inputFilterSensitiveLog,
       outputFilterSensitiveLog,
-      [import_types5.SMITHY_CONTEXT_KEY]: {
+      [import_types4.SMITHY_CONTEXT_KEY]: {
         commandInstance: this,
         ...smithyContext
       },
@@ -50803,10 +50867,10 @@ class ClassBuilder {
     };
   }
 }
-var import_types5;
+var import_types4;
 var init_command = __esm(() => {
-  init_dist_es13();
-  import_types5 = __toESM(require_dist_cjs(), 1);
+  init_dist_es14();
+  import_types4 = __toESM(require_dist_cjs(), 1);
 });
 
 // node_modules/@smithy/smithy-client/dist-es/constants.js
@@ -50944,10 +51008,10 @@ var init_extended_encode_uri_component = __esm(() => {
 });
 
 // node_modules/@smithy/smithy-client/dist-es/extensions/checksum.js
-var import_types6, getChecksumConfiguration = (runtimeConfig) => {
+var import_types5, getChecksumConfiguration = (runtimeConfig) => {
   const checksumAlgorithms = [];
-  for (const id in import_types6.AlgorithmId) {
-    const algorithmId = import_types6.AlgorithmId[id];
+  for (const id in import_types5.AlgorithmId) {
+    const algorithmId = import_types5.AlgorithmId[id];
     if (runtimeConfig[algorithmId] === undefined) {
       continue;
     }
@@ -50972,7 +51036,7 @@ var import_types6, getChecksumConfiguration = (runtimeConfig) => {
   return runtimeConfig;
 };
 var init_checksum = __esm(() => {
-  import_types6 = __toESM(require_dist_cjs(), 1);
+  import_types5 = __toESM(require_dist_cjs(), 1);
 });
 
 // node_modules/@smithy/smithy-client/dist-es/extensions/retry.js
@@ -51192,7 +51256,7 @@ __export(exports_dist_es, {
   Command: () => Command,
   Client: () => Client
 });
-var init_dist_es14 = __esm(() => {
+var init_dist_es15 = __esm(() => {
   init_client();
   init_collect_stream_body();
   init_command();
@@ -51224,7 +51288,7 @@ var init_types2 = __esm(() => {
 });
 
 // node_modules/@smithy/util-config-provider/dist-es/index.js
-var init_dist_es15 = __esm(() => {
+var init_dist_es16 = __esm(() => {
   init_types2();
 });
 
@@ -51451,7 +51515,7 @@ var isSet = (value) => value != null;
 var not = (value) => !value;
 
 // node_modules/@smithy/util-endpoints/dist-es/lib/parseURL.js
-var import_types10, DEFAULT_PORTS, parseURL = (value) => {
+var import_types9, DEFAULT_PORTS, parseURL = (value) => {
   const whatwgURL = (() => {
     try {
       if (value instanceof URL) {
@@ -51478,7 +51542,7 @@ var import_types10, DEFAULT_PORTS, parseURL = (value) => {
     return null;
   }
   const scheme = protocol.slice(0, -1);
-  if (!Object.values(import_types10.EndpointURLScheme).includes(scheme)) {
+  if (!Object.values(import_types9.EndpointURLScheme).includes(scheme)) {
     return null;
   }
   const isIp = isIpAddress2(hostname);
@@ -51493,11 +51557,11 @@ var import_types10, DEFAULT_PORTS, parseURL = (value) => {
   };
 };
 var init_parseURL = __esm(() => {
-  import_types10 = __toESM(require_dist_cjs(), 1);
+  import_types9 = __toESM(require_dist_cjs(), 1);
   init_isIpAddress();
   DEFAULT_PORTS = {
-    [import_types10.EndpointURLScheme.HTTP]: 80,
-    [import_types10.EndpointURLScheme.HTTPS]: 443
+    [import_types9.EndpointURLScheme.HTTP]: 80,
+    [import_types9.EndpointURLScheme.HTTPS]: 443
   };
 });
 
@@ -51862,7 +51926,7 @@ var init_resolveEndpoint = __esm(() => {
 });
 
 // node_modules/@smithy/util-endpoints/dist-es/index.js
-var init_dist_es16 = __esm(() => {
+var init_dist_es17 = __esm(() => {
   init_isIpAddress();
   init_isValidHostLabel();
   init_customEndpointFunctions();
@@ -51872,7 +51936,7 @@ var init_dist_es16 = __esm(() => {
 
 // node_modules/@aws-sdk/util-endpoints/dist-es/lib/isIpAddress.js
 var init_isIpAddress2 = __esm(() => {
-  init_dist_es16();
+  init_dist_es17();
 });
 
 // node_modules/@aws-sdk/util-endpoints/dist-es/lib/aws/isVirtualHostableS3Bucket.js
@@ -51900,7 +51964,7 @@ var isVirtualHostableS3Bucket = (value, allowSubDomains = false) => {
   return true;
 };
 var init_isVirtualHostableS3Bucket = __esm(() => {
-  init_dist_es16();
+  init_dist_es17();
   init_isIpAddress2();
 });
 
@@ -52226,7 +52290,7 @@ var init_partition = __esm(() => {
 // node_modules/@aws-sdk/util-endpoints/dist-es/aws.js
 var awsEndpointFunctions;
 var init_aws = __esm(() => {
-  init_dist_es16();
+  init_dist_es17();
   init_isVirtualHostableS3Bucket();
   init_partition();
   awsEndpointFunctions = {
@@ -52239,12 +52303,12 @@ var init_aws = __esm(() => {
 
 // node_modules/@aws-sdk/util-endpoints/dist-es/resolveEndpoint.js
 var init_resolveEndpoint2 = __esm(() => {
-  init_dist_es16();
+  init_dist_es17();
 });
 
 // node_modules/@aws-sdk/util-endpoints/dist-es/types/EndpointError.js
 var init_EndpointError2 = __esm(() => {
-  init_dist_es16();
+  init_dist_es17();
 });
 
 // node_modules/@aws-sdk/util-endpoints/dist-es/types/EndpointRuleObject.js
@@ -52273,7 +52337,7 @@ var init_types4 = __esm(() => {
 });
 
 // node_modules/@aws-sdk/util-endpoints/dist-es/index.js
-var init_dist_es17 = __esm(() => {
+var init_dist_es18 = __esm(() => {
   init_aws();
   init_partition();
   init_isIpAddress2();
@@ -52419,7 +52483,7 @@ var userAgentMiddleware = (options) => (next, context) => async (args) => {
   }
 });
 var init_user_agent_middleware = __esm(() => {
-  init_dist_es17();
+  init_dist_es18();
   init_dist_es();
   init_check_features();
   init_constants2();
@@ -52433,7 +52497,7 @@ var init_user_agent_middleware = __esm(() => {
 });
 
 // node_modules/@aws-sdk/middleware-user-agent/dist-es/index.js
-var init_dist_es18 = __esm(() => {
+var init_dist_es19 = __esm(() => {
   init_configurations();
   init_user_agent_middleware();
 });
@@ -52441,7 +52505,7 @@ var init_dist_es18 = __esm(() => {
 // node_modules/@smithy/config-resolver/dist-es/endpointsConfig/NodeUseDualstackEndpointConfigOptions.js
 var ENV_USE_DUALSTACK_ENDPOINT = "AWS_USE_DUALSTACK_ENDPOINT", CONFIG_USE_DUALSTACK_ENDPOINT = "use_dualstack_endpoint", NODE_USE_DUALSTACK_ENDPOINT_CONFIG_OPTIONS;
 var init_NodeUseDualstackEndpointConfigOptions = __esm(() => {
-  init_dist_es15();
+  init_dist_es16();
   NODE_USE_DUALSTACK_ENDPOINT_CONFIG_OPTIONS = {
     environmentVariableSelector: (env) => booleanSelector(env, ENV_USE_DUALSTACK_ENDPOINT, SelectorType2.ENV),
     configFileSelector: (profile) => booleanSelector(profile, CONFIG_USE_DUALSTACK_ENDPOINT, SelectorType2.CONFIG),
@@ -52452,7 +52516,7 @@ var init_NodeUseDualstackEndpointConfigOptions = __esm(() => {
 // node_modules/@smithy/config-resolver/dist-es/endpointsConfig/NodeUseFipsEndpointConfigOptions.js
 var ENV_USE_FIPS_ENDPOINT = "AWS_USE_FIPS_ENDPOINT", CONFIG_USE_FIPS_ENDPOINT = "use_fips_endpoint", NODE_USE_FIPS_ENDPOINT_CONFIG_OPTIONS;
 var init_NodeUseFipsEndpointConfigOptions = __esm(() => {
-  init_dist_es15();
+  init_dist_es16();
   NODE_USE_FIPS_ENDPOINT_CONFIG_OPTIONS = {
     environmentVariableSelector: (env) => booleanSelector(env, ENV_USE_FIPS_ENDPOINT, SelectorType2.ENV),
     configFileSelector: (profile) => booleanSelector(profile, CONFIG_USE_FIPS_ENDPOINT, SelectorType2.CONFIG),
@@ -52461,12 +52525,14 @@ var init_NodeUseFipsEndpointConfigOptions = __esm(() => {
 });
 
 // node_modules/@smithy/config-resolver/dist-es/endpointsConfig/resolveCustomEndpointsConfig.js
+var import_util_middleware4;
 var init_resolveCustomEndpointsConfig = __esm(() => {
-  init_dist_es9();
+  import_util_middleware4 = __toESM(require_dist_cjs3(), 1);
 });
 // node_modules/@smithy/config-resolver/dist-es/endpointsConfig/resolveEndpointsConfig.js
+var import_util_middleware5;
 var init_resolveEndpointsConfig = __esm(() => {
-  init_dist_es9();
+  import_util_middleware5 = __toESM(require_dist_cjs3(), 1);
 });
 
 // node_modules/@smithy/config-resolver/dist-es/endpointsConfig/index.js
@@ -52548,7 +52614,7 @@ var init_regionInfo = __esm(() => {
 });
 
 // node_modules/@smithy/config-resolver/dist-es/index.js
-var init_dist_es19 = __esm(() => {
+var init_dist_es20 = __esm(() => {
   init_endpointsConfig();
   init_regionConfig();
   init_regionInfo();
@@ -52581,7 +52647,7 @@ var CONTENT_LENGTH_HEADER2 = "content-length", contentLengthMiddlewareOptions, g
     clientStack.add(contentLengthMiddleware(options.bodyLengthChecker), contentLengthMiddlewareOptions);
   }
 });
-var init_dist_es20 = __esm(() => {
+var init_dist_es21 = __esm(() => {
   init_dist_es();
   contentLengthMiddlewareOptions = {
     step: "build",
@@ -52796,7 +52862,7 @@ var memoize = (provider, isExpired, requiresRefresh) => {
 };
 
 // node_modules/@smithy/property-provider/dist-es/index.js
-var init_dist_es21 = __esm(() => {
+var init_dist_es22 = __esm(() => {
   init_CredentialsProviderError();
   init_ProviderError();
   init_TokenProviderError();
@@ -52829,7 +52895,7 @@ var fromEnv = (envVarSelector, options) => async () => {
   }
 };
 var init_fromEnv = __esm(() => {
-  init_dist_es21();
+  init_dist_es22();
 });
 
 // node_modules/@smithy/shared-ini-file-loader/dist-es/getHomeDir.js
@@ -52885,22 +52951,22 @@ var init_getSSOTokenFromFile = __esm(() => {
 });
 
 // node_modules/@smithy/shared-ini-file-loader/dist-es/getConfigData.js
-var import_types19, getConfigData = (data) => Object.entries(data).filter(([key]) => {
+var import_types18, getConfigData = (data) => Object.entries(data).filter(([key]) => {
   const indexOfSeparator = key.indexOf(CONFIG_PREFIX_SEPARATOR);
   if (indexOfSeparator === -1) {
     return false;
   }
-  return Object.values(import_types19.IniSectionType).includes(key.substring(0, indexOfSeparator));
+  return Object.values(import_types18.IniSectionType).includes(key.substring(0, indexOfSeparator));
 }).reduce((acc, [key, value]) => {
   const indexOfSeparator = key.indexOf(CONFIG_PREFIX_SEPARATOR);
-  const updatedKey = key.substring(0, indexOfSeparator) === import_types19.IniSectionType.PROFILE ? key.substring(indexOfSeparator + 1) : key;
+  const updatedKey = key.substring(0, indexOfSeparator) === import_types18.IniSectionType.PROFILE ? key.substring(indexOfSeparator + 1) : key;
   acc[updatedKey] = value;
   return acc;
 }, {
   ...data.default && { default: data.default }
 });
 var init_getConfigData = __esm(() => {
-  import_types19 = __toESM(require_dist_cjs(), 1);
+  import_types18 = __toESM(require_dist_cjs(), 1);
   init_loadSharedConfigFiles();
 });
 
@@ -52919,7 +52985,7 @@ var init_getCredentialsFilepath = __esm(() => {
 });
 
 // node_modules/@smithy/shared-ini-file-loader/dist-es/parseIni.js
-var import_types20, prefixKeyRegex, profileNameBlockList, parseIni = (iniData) => {
+var import_types19, prefixKeyRegex, profileNameBlockList, parseIni = (iniData) => {
   const map2 = {};
   let currentSection;
   let currentSubSection;
@@ -52933,7 +52999,7 @@ var import_types20, prefixKeyRegex, profileNameBlockList, parseIni = (iniData) =
       const matches = prefixKeyRegex.exec(sectionName);
       if (matches) {
         const [, prefix, , name] = matches;
-        if (Object.values(import_types20.IniSectionType).includes(prefix)) {
+        if (Object.values(import_types19.IniSectionType).includes(prefix)) {
           currentSection = [prefix, name].join(CONFIG_PREFIX_SEPARATOR);
         }
       } else {
@@ -52965,7 +53031,7 @@ var import_types20, prefixKeyRegex, profileNameBlockList, parseIni = (iniData) =
   return map2;
 };
 var init_parseIni = __esm(() => {
-  import_types20 = __toESM(require_dist_cjs(), 1);
+  import_types19 = __toESM(require_dist_cjs(), 1);
   init_loadSharedConfigFiles();
   prefixKeyRegex = /^([\w-]+)\s(["'])?([\w-@\+\.%:/]+)\2$/;
   profileNameBlockList = ["__proto__", "profile __proto__"];
@@ -53021,9 +53087,9 @@ var init_loadSharedConfigFiles = __esm(() => {
 });
 
 // node_modules/@smithy/shared-ini-file-loader/dist-es/getSsoSessionData.js
-var import_types21, getSsoSessionData = (data) => Object.entries(data).filter(([key]) => key.startsWith(import_types21.IniSectionType.SSO_SESSION + CONFIG_PREFIX_SEPARATOR)).reduce((acc, [key, value]) => ({ ...acc, [key.substring(key.indexOf(CONFIG_PREFIX_SEPARATOR) + 1)]: value }), {});
+var import_types20, getSsoSessionData = (data) => Object.entries(data).filter(([key]) => key.startsWith(import_types20.IniSectionType.SSO_SESSION + CONFIG_PREFIX_SEPARATOR)).reduce((acc, [key, value]) => ({ ...acc, [key.substring(key.indexOf(CONFIG_PREFIX_SEPARATOR) + 1)]: value }), {});
 var init_getSsoSessionData = __esm(() => {
-  import_types21 = __toESM(require_dist_cjs(), 1);
+  import_types20 = __toESM(require_dist_cjs(), 1);
   init_loadSharedConfigFiles();
 });
 
@@ -53064,7 +53130,7 @@ var init_parseKnownFiles = __esm(() => {
 var init_types5 = () => {};
 
 // node_modules/@smithy/shared-ini-file-loader/dist-es/index.js
-var init_dist_es22 = __esm(() => {
+var init_dist_es23 = __esm(() => {
   init_getHomeDir();
   init_getSSOTokenFilepath();
   init_getSSOTokenFromFile();
@@ -53093,14 +53159,14 @@ var fromSharedConfigFiles = (configSelector, { preferredFile = "config", ...init
   }
 };
 var init_fromSharedConfigFiles = __esm(() => {
-  init_dist_es21();
   init_dist_es22();
+  init_dist_es23();
 });
 
 // node_modules/@smithy/node-config-provider/dist-es/fromStatic.js
 var isFunction = (func) => typeof func === "function", fromStatic3 = (defaultValue) => isFunction(defaultValue) ? async () => await defaultValue() : fromStatic(defaultValue);
 var init_fromStatic = __esm(() => {
-  init_dist_es21();
+  init_dist_es22();
 });
 
 // node_modules/@smithy/node-config-provider/dist-es/configLoader.js
@@ -53110,14 +53176,14 @@ var loadConfig = ({ environmentVariableSelector, configFileSelector, default: de
   return memoize(chain(fromEnv(environmentVariableSelector, envOptions), fromSharedConfigFiles(configFileSelector, configuration), fromStatic3(defaultValue)));
 };
 var init_configLoader = __esm(() => {
-  init_dist_es21();
+  init_dist_es22();
   init_fromEnv();
   init_fromSharedConfigFiles();
   init_fromStatic();
 });
 
 // node_modules/@smithy/node-config-provider/dist-es/index.js
-var init_dist_es23 = __esm(() => {
+var init_dist_es24 = __esm(() => {
   init_configLoader();
 });
 
@@ -53151,13 +53217,13 @@ var ENV_ENDPOINT_URL = "AWS_ENDPOINT_URL", CONFIG_ENDPOINT_URL = "endpoint_url",
   default: undefined
 });
 var init_getEndpointUrlConfig = __esm(() => {
-  init_dist_es22();
+  init_dist_es23();
 });
 
 // node_modules/@smithy/middleware-endpoint/dist-es/adaptors/getEndpointFromConfig.js
 var getEndpointFromConfig = async (serviceId) => loadConfig(getEndpointUrlConfig(serviceId ?? ""))();
 var init_getEndpointFromConfig = __esm(() => {
-  init_dist_es23();
+  init_dist_es24();
   init_getEndpointUrlConfig();
 });
 
@@ -53202,7 +53268,7 @@ var parseUrl = (url) => {
     query
   };
 };
-var init_dist_es24 = () => {};
+var init_dist_es25 = () => {};
 
 // node_modules/@smithy/middleware-endpoint/dist-es/adaptors/toEndpointV1.js
 var toEndpointV1 = (endpoint) => {
@@ -53215,7 +53281,7 @@ var toEndpointV1 = (endpoint) => {
   return parseUrl(endpoint);
 };
 var init_toEndpointV1 = __esm(() => {
-  init_dist_es24();
+  init_dist_es25();
 });
 
 // node_modules/@smithy/middleware-endpoint/dist-es/adaptors/getEndpointFromInstructions.js
@@ -53280,7 +53346,7 @@ var init_adaptors = __esm(() => {
 });
 
 // node_modules/@smithy/middleware-endpoint/dist-es/endpointMiddleware.js
-var import_core7, endpointMiddleware = ({ config: config2, instructions }) => {
+var import_core7, import_util_middleware6, endpointMiddleware = ({ config: config2, instructions }) => {
   return (next, context) => async (args) => {
     if (config2.endpoint) {
       import_core7.setFeature(context, "ENDPOINT_OVERRIDE", "N");
@@ -53296,7 +53362,7 @@ var import_core7, endpointMiddleware = ({ config: config2, instructions }) => {
     if (authScheme) {
       context["signing_region"] = authScheme.signingRegion;
       context["signing_service"] = authScheme.signingName;
-      const smithyContext = getSmithyContext(context);
+      const smithyContext = import_util_middleware6.getSmithyContext(context);
       const httpAuthOption = smithyContext?.selectedHttpAuthScheme?.httpAuthOption;
       if (httpAuthOption) {
         httpAuthOption.signingProperties = Object.assign(httpAuthOption.signingProperties || {}, {
@@ -53315,112 +53381,12 @@ var import_core7, endpointMiddleware = ({ config: config2, instructions }) => {
 };
 var init_endpointMiddleware = __esm(() => {
   import_core7 = __toESM(require_dist_cjs15(), 1);
-  init_dist_es9();
+  import_util_middleware6 = __toESM(require_dist_cjs3(), 1);
   init_getEndpointFromInstructions();
 });
 
-// node_modules/@smithy/middleware-serde/dist-es/deserializerMiddleware.js
-var deserializerMiddleware = (options, deserializer) => (next, context) => async (args) => {
-  const { response } = await next(args);
-  try {
-    const parsed = await deserializer(response, options);
-    return {
-      response,
-      output: parsed
-    };
-  } catch (error) {
-    Object.defineProperty(error, "$response", {
-      value: response
-    });
-    if (!("$metadata" in error)) {
-      const hint = `Deserialization error: to see the raw response, inspect the hidden field {error}.$response on this object.`;
-      try {
-        error.message += `
-  ` + hint;
-      } catch (e) {
-        if (!context.logger || context.logger?.constructor?.name === "NoOpLogger") {
-          console.warn(hint);
-        } else {
-          context.logger?.warn?.(hint);
-        }
-      }
-      if (typeof error.$responseBodyText !== "undefined") {
-        if (error.$response) {
-          error.$response.body = error.$responseBodyText;
-        }
-      }
-      try {
-        if (HttpResponse.isInstance(response)) {
-          const { headers = {} } = response;
-          const headerEntries = Object.entries(headers);
-          error.$metadata = {
-            httpStatusCode: response.statusCode,
-            requestId: findHeader(/^x-[\w-]+-request-?id$/, headerEntries),
-            extendedRequestId: findHeader(/^x-[\w-]+-id-2$/, headerEntries),
-            cfId: findHeader(/^x-[\w-]+-cf-id$/, headerEntries)
-          };
-        }
-      } catch (e) {}
-    }
-    throw error;
-  }
-}, findHeader = (pattern, headers) => {
-  return (headers.find(([k]) => {
-    return k.match(pattern);
-  }) || [undefined, undefined])[1];
-};
-var init_deserializerMiddleware = __esm(() => {
-  init_dist_es();
-});
-
-// node_modules/@smithy/middleware-serde/dist-es/serializerMiddleware.js
-var serializerMiddleware = (options, serializer) => (next, context) => async (args) => {
-  const endpointConfig = options;
-  const endpoint = context.endpointV2?.url && endpointConfig.urlParser ? async () => endpointConfig.urlParser(context.endpointV2.url) : endpointConfig.endpoint;
-  if (!endpoint) {
-    throw new Error("No valid endpoint provider available.");
-  }
-  const request = await serializer(args.input, { ...options, endpoint });
-  return next({
-    ...args,
-    request
-  });
-};
-
-// node_modules/@smithy/middleware-serde/dist-es/serdePlugin.js
-function getSerdePlugin(config2, serializer, deserializer) {
-  return {
-    applyToStack: (commandStack) => {
-      commandStack.add(deserializerMiddleware(config2, deserializer), deserializerMiddlewareOption);
-      commandStack.add(serializerMiddleware(config2, serializer), serializerMiddlewareOption);
-    }
-  };
-}
-var deserializerMiddlewareOption, serializerMiddlewareOption;
-var init_serdePlugin = __esm(() => {
-  init_deserializerMiddleware();
-  deserializerMiddlewareOption = {
-    name: "deserializerMiddleware",
-    step: "deserialize",
-    tags: ["DESERIALIZER"],
-    override: true
-  };
-  serializerMiddlewareOption = {
-    name: "serializerMiddleware",
-    step: "serialize",
-    tags: ["SERIALIZER"],
-    override: true
-  };
-});
-
-// node_modules/@smithy/middleware-serde/dist-es/index.js
-var init_dist_es25 = __esm(() => {
-  init_deserializerMiddleware();
-  init_serdePlugin();
-});
-
 // node_modules/@smithy/middleware-endpoint/dist-es/getEndpointPlugin.js
-var endpointMiddlewareOptions, getEndpointPlugin = (config2, instructions) => ({
+var import_middleware_serde, endpointMiddlewareOptions, getEndpointPlugin = (config2, instructions) => ({
   applyToStack: (clientStack) => {
     clientStack.addRelativeTo(endpointMiddleware({
       config: config2,
@@ -53429,7 +53395,7 @@ var endpointMiddlewareOptions, getEndpointPlugin = (config2, instructions) => ({
   }
 });
 var init_getEndpointPlugin = __esm(() => {
-  init_dist_es25();
+  import_middleware_serde = __toESM(require_dist_cjs4(), 1);
   init_endpointMiddleware();
   endpointMiddlewareOptions = {
     step: "serialize",
@@ -53437,22 +53403,22 @@ var init_getEndpointPlugin = __esm(() => {
     name: "endpointV2Middleware",
     override: true,
     relation: "before",
-    toMiddleware: serializerMiddlewareOption.name
+    toMiddleware: import_middleware_serde.serializerMiddlewareOption.name
   };
 });
 
 // node_modules/@smithy/middleware-endpoint/dist-es/resolveEndpointConfig.js
-var resolveEndpointConfig = (input) => {
+var import_util_middleware7, resolveEndpointConfig = (input) => {
   const tls = input.tls ?? true;
   const { endpoint, useDualstackEndpoint, useFipsEndpoint } = input;
-  const customEndpointProvider = endpoint != null ? async () => toEndpointV1(await normalizeProvider(endpoint)()) : undefined;
+  const customEndpointProvider = endpoint != null ? async () => toEndpointV1(await import_util_middleware7.normalizeProvider(endpoint)()) : undefined;
   const isCustomEndpoint = !!endpoint;
   const resolvedConfig = Object.assign(input, {
     endpoint: customEndpointProvider,
     tls,
     isCustomEndpoint,
-    useDualstackEndpoint: normalizeProvider(useDualstackEndpoint ?? false),
-    useFipsEndpoint: normalizeProvider(useFipsEndpoint ?? false)
+    useDualstackEndpoint: import_util_middleware7.normalizeProvider(useDualstackEndpoint ?? false),
+    useFipsEndpoint: import_util_middleware7.normalizeProvider(useFipsEndpoint ?? false)
   });
   let configuredEndpointPromise = undefined;
   resolvedConfig.serviceConfiguredEndpoint = async () => {
@@ -53464,7 +53430,7 @@ var resolveEndpointConfig = (input) => {
   return resolvedConfig;
 };
 var init_resolveEndpointConfig = __esm(() => {
-  init_dist_es9();
+  import_util_middleware7 = __toESM(require_dist_cjs3(), 1);
   init_getEndpointFromConfig();
   init_toEndpointV1();
 });
@@ -54325,16 +54291,16 @@ var init_AdaptiveRetryStrategy2 = __esm(() => {
 });
 
 // node_modules/@smithy/middleware-retry/dist-es/configurations.js
-var ENV_MAX_ATTEMPTS = "AWS_MAX_ATTEMPTS", CONFIG_MAX_ATTEMPTS = "max_attempts", NODE_MAX_ATTEMPT_CONFIG_OPTIONS, resolveRetryConfig = (input) => {
+var import_util_middleware8, ENV_MAX_ATTEMPTS = "AWS_MAX_ATTEMPTS", CONFIG_MAX_ATTEMPTS = "max_attempts", NODE_MAX_ATTEMPT_CONFIG_OPTIONS, resolveRetryConfig = (input) => {
   const { retryStrategy, retryMode: _retryMode, maxAttempts: _maxAttempts } = input;
-  const maxAttempts = normalizeProvider(_maxAttempts ?? DEFAULT_MAX_ATTEMPTS);
+  const maxAttempts = import_util_middleware8.normalizeProvider(_maxAttempts ?? DEFAULT_MAX_ATTEMPTS);
   return Object.assign(input, {
     maxAttempts,
     retryStrategy: async () => {
       if (retryStrategy) {
         return retryStrategy;
       }
-      const retryMode = await normalizeProvider(_retryMode)();
+      const retryMode = await import_util_middleware8.normalizeProvider(_retryMode)();
       if (retryMode === RETRY_MODES.ADAPTIVE) {
         return new AdaptiveRetryStrategy(maxAttempts);
       }
@@ -54343,7 +54309,7 @@ var ENV_MAX_ATTEMPTS = "AWS_MAX_ATTEMPTS", CONFIG_MAX_ATTEMPTS = "max_attempts",
   });
 }, ENV_RETRY_MODE = "AWS_RETRY_MODE", CONFIG_RETRY_MODE = "retry_mode", NODE_RETRY_MODE_CONFIG_OPTIONS;
 var init_configurations2 = __esm(() => {
-  init_dist_es9();
+  import_util_middleware8 = __toESM(require_dist_cjs3(), 1);
   init_dist_es28();
   NODE_MAX_ATTEMPT_CONFIG_OPTIONS = {
     environmentVariableSelector: (env) => {
@@ -54478,7 +54444,7 @@ var retryMiddleware = (options) => (next, context) => async (args) => {
 var init_retryMiddleware = __esm(() => {
   init_dist_es();
   init_dist_es27();
-  init_dist_es14();
+  init_dist_es15();
   init_dist_es28();
   init_wrapper();
   init_isStreamingPayload();
@@ -54527,7 +54493,7 @@ var import_client, ENV_KEY = "AWS_ACCESS_KEY_ID", ENV_SECRET = "AWS_SECRET_ACCES
 };
 var init_fromEnv2 = __esm(() => {
   import_client = __toESM(require_client(), 1);
-  init_dist_es21();
+  init_dist_es22();
 });
 
 // node_modules/@aws-sdk/credential-provider-env/dist-es/index.js
@@ -54582,7 +54548,7 @@ function httpRequest2(options) {
   });
 }
 var init_httpRequest = __esm(() => {
-  init_dist_es21();
+  init_dist_es22();
 });
 
 // node_modules/@smithy/credential-provider-imds/dist-es/remoteProvider/ImdsCredentials.js
@@ -54664,7 +54630,7 @@ var ENV_CMDS_FULL_URI = "AWS_CONTAINER_CREDENTIALS_FULL_URI", ENV_CMDS_RELATIVE_
   });
 };
 var init_fromContainerMetadata = __esm(() => {
-  init_dist_es21();
+  init_dist_es22();
   init_httpRequest();
   GREENGRASS_HOSTS = {
     localhost: true,
@@ -54679,7 +54645,7 @@ var init_fromContainerMetadata = __esm(() => {
 // node_modules/@smithy/credential-provider-imds/dist-es/error/InstanceMetadataV1FallbackError.js
 var InstanceMetadataV1FallbackError;
 var init_InstanceMetadataV1FallbackError = __esm(() => {
-  init_dist_es21();
+  init_dist_es22();
   InstanceMetadataV1FallbackError = class InstanceMetadataV1FallbackError extends CredentialsProviderError {
     constructor(message, tryNextLink = true) {
       super(message, tryNextLink);
@@ -54742,8 +54708,8 @@ var getInstanceMetadataEndpoint = async () => parseUrl(await getFromEndpointConf
   }
 };
 var init_getInstanceMetadataEndpoint = __esm(() => {
-  init_dist_es23();
   init_dist_es24();
+  init_dist_es25();
   init_Endpoint();
   init_EndpointConfigOptions();
   init_EndpointMode();
@@ -54908,8 +54874,8 @@ var IMDS_PATH = "/latest/meta-data/iam/security-credentials/", IMDS_TOKEN_PATH =
   return fromImdsCredentials(credentialsResponse);
 };
 var init_fromInstanceMetadata = __esm(() => {
-  init_dist_es23();
-  init_dist_es21();
+  init_dist_es24();
+  init_dist_es22();
   init_InstanceMetadataV1FallbackError();
   init_httpRequest();
   init_getInstanceMetadataEndpoint();
@@ -54974,7 +54940,7 @@ var ECS_CONTAINER_HOST = "169.254.170.2", EKS_CONTAINER_HOST_IPv4 = "169.254.170
   - EKS container host 169.254.170.23 or [fd00:ec2::23]`, { logger: logger2 });
 };
 var init_checkUrl = __esm(() => {
-  init_dist_es21();
+  init_dist_es22();
 });
 
 // node_modules/@aws-sdk/credential-provider-http/dist-es/fromHttp/requestHelpers.js
@@ -55019,10 +54985,10 @@ async function getCredentials(response, logger2) {
   throw new CredentialsProviderError(`Server responded with status: ${response.statusCode}`, { logger: logger2 });
 }
 var init_requestHelpers = __esm(() => {
-  init_dist_es21();
+  init_dist_es22();
   init_dist_es();
-  init_dist_es14();
-  init_dist_es8();
+  init_dist_es15();
+  init_dist_es10();
 });
 
 // node_modules/@aws-sdk/credential-provider-http/dist-es/fromHttp/retry-wrapper.js
@@ -55088,8 +55054,8 @@ Set AWS_CONTAINER_CREDENTIALS_FULL_URI or AWS_CONTAINER_CREDENTIALS_RELATIVE_URI
 };
 var init_fromHttp = __esm(() => {
   import_client2 = __toESM(require_client(), 1);
-  init_dist_es4();
-  init_dist_es21();
+  init_dist_es7();
+  init_dist_es22();
   init_checkUrl();
   init_requestHelpers();
 });
@@ -55108,7 +55074,7 @@ var isSsoProfile = (arg) => arg && (typeof arg.sso_start_url === "string" || typ
 
 // node_modules/@aws-sdk/token-providers/dist-es/fromEnvSigningName.js
 var init_fromEnvSigningName = __esm(() => {
-  init_dist_es21();
+  init_dist_es22();
 });
 
 // node_modules/@aws-sdk/token-providers/dist-es/constants.js
@@ -55145,13 +55111,13 @@ var require_dist_cjs23 = __commonJS((exports, module) => {
     resolveHostHeaderConfig: () => resolveHostHeaderConfig2
   });
   module.exports = __toCommonJS(index_exports);
-  var import_protocol_http24 = require_dist_cjs2();
+  var import_protocol_http23 = require_dist_cjs2();
   function resolveHostHeaderConfig2(input) {
     return input;
   }
   __name(resolveHostHeaderConfig2, "resolveHostHeaderConfig");
   var hostHeaderMiddleware2 = /* @__PURE__ */ __name((options) => (next) => async (args) => {
-    if (!import_protocol_http24.HttpRequest.isInstance(args.request))
+    if (!import_protocol_http23.HttpRequest.isInstance(args.request))
       return next(args);
     const { request: request2 } = args;
     const { handlerProtocol = "" } = options.requestHandler.metadata || {};
@@ -55277,13 +55243,13 @@ var require_dist_cjs25 = __commonJS((exports, module) => {
     recursionDetectionMiddleware: () => recursionDetectionMiddleware2
   });
   module.exports = __toCommonJS(index_exports);
-  var import_protocol_http24 = require_dist_cjs2();
+  var import_protocol_http23 = require_dist_cjs2();
   var TRACE_ID_HEADER_NAME2 = "X-Amzn-Trace-Id";
   var ENV_LAMBDA_FUNCTION_NAME2 = "AWS_LAMBDA_FUNCTION_NAME";
   var ENV_TRACE_ID2 = "_X_AMZN_TRACE_ID";
   var recursionDetectionMiddleware2 = /* @__PURE__ */ __name((options) => (next) => async (args) => {
     const { request: request2 } = args;
-    if (!import_protocol_http24.HttpRequest.isInstance(request2) || options.runtime !== "node") {
+    if (!import_protocol_http23.HttpRequest.isInstance(request2) || options.runtime !== "node") {
       return next(args);
     }
     const traceIdHeader = Object.keys(request2.headers ?? {}).find((h2) => h2.toLowerCase() === TRACE_ID_HEADER_NAME2.toLowerCase()) ?? TRACE_ID_HEADER_NAME2;
@@ -56219,7 +56185,7 @@ var require_dist_cjs28 = __commonJS((exports, module) => {
   }
   __name(resolveUserAgentConfig2, "resolveUserAgentConfig");
   var import_util_endpoints9 = require_dist_cjs27();
-  var import_protocol_http24 = require_dist_cjs2();
+  var import_protocol_http23 = require_dist_cjs2();
   var import_core22 = require_dist_cjs22();
   var ACCOUNT_ID_ENDPOINT_REGEX2 = /\d{12}\.ddb/;
   async function checkFeatures2(context, config3, args) {
@@ -56295,7 +56261,7 @@ var require_dist_cjs28 = __commonJS((exports, module) => {
   __name(encodeFeatures2, "encodeFeatures");
   var userAgentMiddleware2 = /* @__PURE__ */ __name((options) => (next, context) => async (args) => {
     const { request: request2 } = args;
-    if (!import_protocol_http24.HttpRequest.isInstance(request2)) {
+    if (!import_protocol_http23.HttpRequest.isInstance(request2)) {
       return next(args);
     }
     const { headers } = request2;
@@ -56616,12 +56582,12 @@ var require_dist_cjs31 = __commonJS((exports, module) => {
     getContentLengthPlugin: () => getContentLengthPlugin2
   });
   module.exports = __toCommonJS(src_exports);
-  var import_protocol_http24 = require_dist_cjs2();
+  var import_protocol_http23 = require_dist_cjs2();
   var CONTENT_LENGTH_HEADER3 = "content-length";
   function contentLengthMiddleware2(bodyLengthChecker) {
     return (next) => async (args) => {
       const request2 = args.request;
-      if (import_protocol_http24.HttpRequest.isInstance(request2)) {
+      if (import_protocol_http23.HttpRequest.isInstance(request2)) {
         const { body, headers } = request2;
         if (body && Object.keys(headers).map((str) => str.toLowerCase()).indexOf(CONTENT_LENGTH_HEADER3) === -1) {
           try {
@@ -56766,16 +56732,16 @@ var require_dist_cjs32 = __commonJS((exports, module) => {
   var getProfileName3 = /* @__PURE__ */ __name((init) => init.profile || process.env[ENV_PROFILE2] || DEFAULT_PROFILE2, "getProfileName");
   __reExport2(src_exports, require_getSSOTokenFilepath(), module.exports);
   __reExport2(src_exports, require_getSSOTokenFromFile(), module.exports);
-  var import_types22 = require_dist_cjs();
+  var import_types21 = require_dist_cjs();
   var getConfigData2 = /* @__PURE__ */ __name((data) => Object.entries(data).filter(([key]) => {
     const indexOfSeparator = key.indexOf(CONFIG_PREFIX_SEPARATOR2);
     if (indexOfSeparator === -1) {
       return false;
     }
-    return Object.values(import_types22.IniSectionType).includes(key.substring(0, indexOfSeparator));
+    return Object.values(import_types21.IniSectionType).includes(key.substring(0, indexOfSeparator));
   }).reduce((acc, [key, value]) => {
     const indexOfSeparator = key.indexOf(CONFIG_PREFIX_SEPARATOR2);
-    const updatedKey = key.substring(0, indexOfSeparator) === import_types22.IniSectionType.PROFILE ? key.substring(indexOfSeparator + 1) : key;
+    const updatedKey = key.substring(0, indexOfSeparator) === import_types21.IniSectionType.PROFILE ? key.substring(indexOfSeparator + 1) : key;
     acc[updatedKey] = value;
     return acc;
   }, {
@@ -56805,7 +56771,7 @@ var require_dist_cjs32 = __commonJS((exports, module) => {
         const matches = prefixKeyRegex2.exec(sectionName);
         if (matches) {
           const [, prefix, , name] = matches;
-          if (Object.values(import_types22.IniSectionType).includes(prefix)) {
+          if (Object.values(import_types21.IniSectionType).includes(prefix)) {
             currentSection = [prefix, name].join(CONFIG_PREFIX_SEPARATOR2);
           }
         } else {
@@ -56864,7 +56830,7 @@ var require_dist_cjs32 = __commonJS((exports, module) => {
       credentialsFile: parsedFiles[1]
     };
   }, "loadSharedConfigFiles");
-  var getSsoSessionData2 = /* @__PURE__ */ __name((data) => Object.entries(data).filter(([key]) => key.startsWith(import_types22.IniSectionType.SSO_SESSION + CONFIG_PREFIX_SEPARATOR2)).reduce((acc, [key, value]) => ({ ...acc, [key.substring(key.indexOf(CONFIG_PREFIX_SEPARATOR2) + 1)]: value }), {}), "getSsoSessionData");
+  var getSsoSessionData2 = /* @__PURE__ */ __name((data) => Object.entries(data).filter(([key]) => key.startsWith(import_types21.IniSectionType.SSO_SESSION + CONFIG_PREFIX_SEPARATOR2)).reduce((acc, [key, value]) => ({ ...acc, [key.substring(key.indexOf(CONFIG_PREFIX_SEPARATOR2) + 1)]: value }), {}), "getSsoSessionData");
   var import_slurpFile22 = require_slurpFile();
   var swallowError22 = /* @__PURE__ */ __name(() => ({}), "swallowError");
   var loadSsoSessionData3 = /* @__PURE__ */ __name(async (init = {}) => (0, import_slurpFile22.slurpFile)(init.configFilepath ?? getConfigFilepath2()).then(parseIni2).then(getSsoSessionData2).catch(swallowError22), "loadSsoSessionData");
@@ -57786,7 +57752,7 @@ var require_dist_cjs39 = __commonJS((exports, module) => {
     retryMiddlewareOptions: () => retryMiddlewareOptions2
   });
   module.exports = __toCommonJS(src_exports);
-  var import_protocol_http24 = require_dist_cjs2();
+  var import_protocol_http23 = require_dist_cjs2();
   var import_uuid2 = require_dist2();
   var import_util_retry8 = require_dist_cjs38();
   var getDefaultRetryQuota2 = /* @__PURE__ */ __name((initialRetryTokens, options) => {
@@ -57861,12 +57827,12 @@ var require_dist_cjs39 = __commonJS((exports, module) => {
       let totalDelay = 0;
       const maxAttempts = await this.getMaxAttempts();
       const { request: request2 } = args;
-      if (import_protocol_http24.HttpRequest.isInstance(request2)) {
+      if (import_protocol_http23.HttpRequest.isInstance(request2)) {
         request2.headers[import_util_retry8.INVOCATION_ID_HEADER] = (0, import_uuid2.v4)();
       }
       while (true) {
         try {
-          if (import_protocol_http24.HttpRequest.isInstance(request2)) {
+          if (import_protocol_http23.HttpRequest.isInstance(request2)) {
             request2.headers[import_util_retry8.REQUEST_HEADER] = `attempt=${attempts + 1}; max=${maxAttempts}`;
           }
           if (options?.beforeRequest) {
@@ -57903,7 +57869,7 @@ var require_dist_cjs39 = __commonJS((exports, module) => {
     }
   };
   var getDelayFromRetryAfterHeader = /* @__PURE__ */ __name((response) => {
-    if (!import_protocol_http24.HttpResponse.isInstance(response))
+    if (!import_protocol_http23.HttpResponse.isInstance(response))
       return;
     const retryAfterHeaderName = Object.keys(response.headers).find((key) => key.toLowerCase() === "retry-after");
     if (!retryAfterHeaderName)
@@ -57988,7 +57954,7 @@ var require_dist_cjs39 = __commonJS((exports, module) => {
   };
   var omitRetryHeadersMiddleware2 = /* @__PURE__ */ __name(() => (next) => async (args) => {
     const { request: request2 } = args;
-    if (import_protocol_http24.HttpRequest.isInstance(request2)) {
+    if (import_protocol_http23.HttpRequest.isInstance(request2)) {
       delete request2.headers[import_util_retry8.INVOCATION_ID_HEADER];
       delete request2.headers[import_util_retry8.REQUEST_HEADER];
     }
@@ -58018,7 +57984,7 @@ var require_dist_cjs39 = __commonJS((exports, module) => {
       let attempts = 0;
       let totalRetryDelay = 0;
       const { request: request2 } = args;
-      const isRequest = import_protocol_http24.HttpRequest.isInstance(request2);
+      const isRequest = import_protocol_http23.HttpRequest.isInstance(request2);
       if (isRequest) {
         request2.headers[import_util_retry8.INVOCATION_ID_HEADER] = (0, import_uuid2.v4)();
       }
@@ -58096,7 +58062,7 @@ var require_dist_cjs39 = __commonJS((exports, module) => {
     }
   }), "getRetryPlugin");
   var getRetryAfterHint2 = /* @__PURE__ */ __name((response) => {
-    if (!import_protocol_http24.HttpResponse.isInstance(response))
+    if (!import_protocol_http23.HttpResponse.isInstance(response))
       return;
     const retryAfterHeaderName = Object.keys(response.headers).find((key) => key.toLowerCase() === "retry-after");
     if (!retryAfterHeaderName)
@@ -58389,8 +58355,8 @@ var require_dist_cjs41 = __commonJS((exports, module) => {
     Hash: () => Hash
   });
   module.exports = __toCommonJS(src_exports);
-  var import_util_buffer_from4 = require_dist_cjs6();
-  var import_util_utf810 = require_dist_cjs7();
+  var import_util_buffer_from8 = require_dist_cjs6();
+  var import_util_utf811 = require_dist_cjs7();
   var import_buffer4 = __require("buffer");
   var import_crypto2 = __require("crypto");
   var Hash = class {
@@ -58403,7 +58369,7 @@ var require_dist_cjs41 = __commonJS((exports, module) => {
       this.reset();
     }
     update(toHash, encoding) {
-      this.hash.update((0, import_util_utf810.toUint8Array)(castSourceData(toHash, encoding)));
+      this.hash.update((0, import_util_utf811.toUint8Array)(castSourceData(toHash, encoding)));
     }
     digest() {
       return Promise.resolve(this.hash.digest());
@@ -58417,12 +58383,12 @@ var require_dist_cjs41 = __commonJS((exports, module) => {
       return toCast;
     }
     if (typeof toCast === "string") {
-      return (0, import_util_buffer_from4.fromString)(toCast, encoding);
+      return (0, import_util_buffer_from8.fromString)(toCast, encoding);
     }
     if (ArrayBuffer.isView(toCast)) {
-      return (0, import_util_buffer_from4.fromArrayBuffer)(toCast.buffer, toCast.byteOffset, toCast.byteLength);
+      return (0, import_util_buffer_from8.fromArrayBuffer)(toCast.buffer, toCast.byteOffset, toCast.byteLength);
     }
-    return (0, import_util_buffer_from4.fromArrayBuffer)(toCast);
+    return (0, import_util_buffer_from8.fromArrayBuffer)(toCast);
   }
   __name(castSourceData, "castSourceData");
 });
@@ -59246,7 +59212,7 @@ var require_sso_oidc = __commonJS((exports, module) => {
   };
   var import_runtimeConfig = require_runtimeConfig();
   var import_region_config_resolver = require_dist_cjs45();
-  var import_protocol_http24 = require_dist_cjs2();
+  var import_protocol_http23 = require_dist_cjs2();
   var import_smithy_client10 = require_dist_cjs20();
   var getHttpAuthExtensionConfiguration = /* @__PURE__ */ __name((runtimeConfig) => {
     const _httpAuthSchemes = runtimeConfig.httpAuthSchemes;
@@ -59286,9 +59252,9 @@ var require_sso_oidc = __commonJS((exports, module) => {
     };
   }, "resolveHttpAuthRuntimeConfig");
   var resolveRuntimeExtensions = /* @__PURE__ */ __name((runtimeConfig, extensions3) => {
-    const extensionConfiguration = Object.assign((0, import_region_config_resolver.getAwsRegionExtensionConfiguration)(runtimeConfig), (0, import_smithy_client10.getDefaultExtensionConfiguration)(runtimeConfig), (0, import_protocol_http24.getHttpHandlerExtensionConfiguration)(runtimeConfig), getHttpAuthExtensionConfiguration(runtimeConfig));
+    const extensionConfiguration = Object.assign((0, import_region_config_resolver.getAwsRegionExtensionConfiguration)(runtimeConfig), (0, import_smithy_client10.getDefaultExtensionConfiguration)(runtimeConfig), (0, import_protocol_http23.getHttpHandlerExtensionConfiguration)(runtimeConfig), getHttpAuthExtensionConfiguration(runtimeConfig));
     extensions3.forEach((extension) => extension.configure(extensionConfiguration));
-    return Object.assign(runtimeConfig, (0, import_region_config_resolver.resolveAwsRegionExtensionConfiguration)(extensionConfiguration), (0, import_smithy_client10.resolveDefaultRuntimeConfig)(extensionConfiguration), (0, import_protocol_http24.resolveHttpHandlerRuntimeConfig)(extensionConfiguration), resolveHttpAuthRuntimeConfig(extensionConfiguration));
+    return Object.assign(runtimeConfig, (0, import_region_config_resolver.resolveAwsRegionExtensionConfiguration)(extensionConfiguration), (0, import_smithy_client10.resolveDefaultRuntimeConfig)(extensionConfiguration), (0, import_protocol_http23.resolveHttpHandlerRuntimeConfig)(extensionConfiguration), resolveHttpAuthRuntimeConfig(extensionConfiguration));
   }, "resolveRuntimeExtensions");
   var SSOOIDCClient = class extends import_smithy_client22.Client {
     static {
@@ -59865,7 +59831,7 @@ var validateTokenExpiry = (token) => {
   }
 };
 var init_validateTokenExpiry = __esm(() => {
-  init_dist_es21();
+  init_dist_es22();
   init_constants5();
 });
 
@@ -59876,7 +59842,7 @@ var validateTokenKey = (key, value, forRefresh = false) => {
   }
 };
 var init_validateTokenKey = __esm(() => {
-  init_dist_es21();
+  init_dist_es22();
   init_constants5();
 });
 
@@ -59888,7 +59854,7 @@ var writeFile, writeSSOTokenToFile = (id, ssoToken) => {
   return writeFile(tokenFilepath, tokenString);
 };
 var init_writeSSOTokenToFile = __esm(() => {
-  init_dist_es22();
+  init_dist_es23();
   ({ writeFile } = fsPromises3);
 });
 
@@ -59969,8 +59935,8 @@ var lastRefreshAttemptTime, fromSso = (_init = {}) => async ({ callerClientConfi
   }
 };
 var init_fromSso = __esm(() => {
-  init_dist_es21();
   init_dist_es22();
+  init_dist_es23();
   init_constants5();
   init_getNewSsoOidcToken();
   init_validateTokenExpiry();
@@ -59981,12 +59947,12 @@ var init_fromSso = __esm(() => {
 
 // node_modules/@aws-sdk/token-providers/dist-es/fromStatic.js
 var init_fromStatic2 = __esm(() => {
-  init_dist_es21();
+  init_dist_es22();
 });
 
 // node_modules/@aws-sdk/token-providers/dist-es/nodeProvider.js
 var init_nodeProvider = __esm(() => {
-  init_dist_es21();
+  init_dist_es22();
 });
 
 // node_modules/@aws-sdk/token-providers/dist-es/index.js
@@ -60018,10 +59984,10 @@ function createSmithyApiNoAuthHttpAuthOption(authParameters) {
     schemeId: "smithy.api#noAuth"
   };
 }
-var import_core11, defaultSSOHttpAuthSchemeParametersProvider = async (config3, context, input) => {
+var import_core11, import_util_middleware10, defaultSSOHttpAuthSchemeParametersProvider = async (config3, context, input) => {
   return {
-    operation: getSmithyContext(context).operation,
-    region: await normalizeProvider(config3.region)() || (() => {
+    operation: import_util_middleware10.getSmithyContext(context).operation,
+    region: await import_util_middleware10.normalizeProvider(config3.region)() || (() => {
       throw new Error("expected `region` to be configured for `aws.auth#sigv4`");
     })()
   };
@@ -60052,12 +60018,12 @@ var import_core11, defaultSSOHttpAuthSchemeParametersProvider = async (config3, 
 }, resolveHttpAuthSchemeConfig2 = (config3) => {
   const config_0 = import_core11.resolveAwsSdkSigV4Config(config3);
   return Object.assign(config_0, {
-    authSchemePreference: normalizeProvider(config3.authSchemePreference ?? [])
+    authSchemePreference: import_util_middleware10.normalizeProvider(config3.authSchemePreference ?? [])
   });
 };
 var init_httpAuthSchemeProvider = __esm(() => {
   import_core11 = __toESM(require_dist_cjs22(), 1);
-  init_dist_es9();
+  import_util_middleware10 = __toESM(require_dist_cjs3(), 1);
 });
 
 // node_modules/@aws-sdk/client-sso/dist-es/endpoint/EndpointParameters.js
@@ -60234,7 +60200,7 @@ var init_defaultUserAgent = __esm(() => {
 // node_modules/@aws-sdk/util-user-agent-node/dist-es/nodeAppIdConfigOptions.js
 var UA_APP_ID_ENV_NAME = "AWS_SDK_UA_APP_ID", UA_APP_ID_INI_NAME = "sdk_ua_app_id", UA_APP_ID_INI_NAME_DEPRECATED = "sdk-ua-app-id", NODE_APP_ID_CONFIG_OPTIONS;
 var init_nodeAppIdConfigOptions = __esm(() => {
-  init_dist_es18();
+  init_dist_es19();
   NODE_APP_ID_CONFIG_OPTIONS = {
     environmentVariableSelector: (env2) => env2[UA_APP_ID_ENV_NAME],
     configFileSelector: (profile) => profile[UA_APP_ID_INI_NAME] ?? profile[UA_APP_ID_INI_NAME_DEPRECATED],
@@ -60259,7 +60225,7 @@ class Hash {
     this.reset();
   }
   update(toHash, encoding) {
-    this.hash.update(import_util_utf810.toUint8Array(castSourceData(toHash, encoding)));
+    this.hash.update(toUint8Array(castSourceData(toHash, encoding)));
   }
   digest() {
     return Promise.resolve(this.hash.digest());
@@ -60280,10 +60246,9 @@ function castSourceData(toCast, encoding) {
   }
   return fromArrayBuffer(toCast);
 }
-var import_util_utf810;
 var init_dist_es35 = __esm(() => {
-  init_dist_es5();
-  import_util_utf810 = __toESM(require_dist_cjs7(), 1);
+  init_dist_es2();
+  init_dist_es3();
 });
 
 // node_modules/@smithy/util-body-length-node/dist-es/calculateBodyLength.js
@@ -60341,8 +60306,8 @@ var cache2, defaultEndpointResolver2 = (endpointParams, context = {}) => {
   }));
 };
 var init_endpointResolver = __esm(() => {
+  init_dist_es18();
   init_dist_es17();
-  init_dist_es16();
   init_ruleset();
   cache2 = new EndpointCache({
     size: 50,
@@ -60352,11 +60317,11 @@ var init_endpointResolver = __esm(() => {
 });
 
 // node_modules/@aws-sdk/client-sso/dist-es/runtimeConfig.shared.js
-var import_core12, import_core13, import_util_base646, import_util_utf811, getRuntimeConfig = (config3) => {
+var import_core12, import_core13, getRuntimeConfig = (config3) => {
   return {
     apiVersion: "2019-06-10",
-    base64Decoder: config3?.base64Decoder ?? import_util_base646.fromBase64,
-    base64Encoder: config3?.base64Encoder ?? import_util_base646.toBase64,
+    base64Decoder: config3?.base64Decoder ?? fromBase642,
+    base64Encoder: config3?.base64Encoder ?? toBase642,
     disableHostPrefix: config3?.disableHostPrefix ?? false,
     endpointProvider: config3?.endpointProvider ?? defaultEndpointResolver2,
     extensions: config3?.extensions ?? [],
@@ -60376,17 +60341,17 @@ var import_core12, import_core13, import_util_base646, import_util_utf811, getRu
     logger: config3?.logger ?? new NoOpLogger,
     serviceId: config3?.serviceId ?? "SSO",
     urlParser: config3?.urlParser ?? parseUrl,
-    utf8Decoder: config3?.utf8Decoder ?? import_util_utf811.fromUtf8,
-    utf8Encoder: config3?.utf8Encoder ?? import_util_utf811.toUtf8
+    utf8Decoder: config3?.utf8Decoder ?? fromUtf8,
+    utf8Encoder: config3?.utf8Encoder ?? toUtf8
   };
 };
 var init_runtimeConfig_shared = __esm(() => {
   import_core12 = __toESM(require_dist_cjs22(), 1);
   import_core13 = __toESM(require_dist_cjs15(), 1);
-  init_dist_es14();
-  init_dist_es24();
-  import_util_base646 = __toESM(require_dist_cjs8(), 1);
-  import_util_utf811 = __toESM(require_dist_cjs7(), 1);
+  init_dist_es15();
+  init_dist_es25();
+  init_dist_es4();
+  init_dist_es3();
   init_httpAuthSchemeProvider();
   init_endpointResolver();
 });
@@ -60455,9 +60420,9 @@ var resolveDefaultsModeConfig = ({ region = loadConfig(NODE_REGION_CONFIG_OPTION
   }
 };
 var init_resolveDefaultsModeConfig = __esm(() => {
-  init_dist_es19();
-  init_dist_es23();
-  init_dist_es21();
+  init_dist_es20();
+  init_dist_es24();
+  init_dist_es22();
   init_constants6();
   init_defaultsModeConfig();
 });
@@ -60504,17 +60469,17 @@ var init_runtimeConfig = __esm(() => {
   init_package();
   import_core14 = __toESM(require_dist_cjs22(), 1);
   init_dist_es34();
-  init_dist_es19();
+  init_dist_es20();
   init_dist_es35();
   init_dist_es29();
-  init_dist_es23();
-  init_dist_es4();
+  init_dist_es24();
+  init_dist_es7();
   init_dist_es36();
   init_dist_es28();
   init_runtimeConfig_shared();
-  init_dist_es14();
+  init_dist_es15();
   init_dist_es37();
-  init_dist_es14();
+  init_dist_es15();
 });
 
 // node_modules/@aws-sdk/region-config-resolver/dist-es/extensions/index.js
@@ -60601,22 +60566,22 @@ var resolveRuntimeExtensions = (runtimeConfig, extensions4) => {
 var init_runtimeExtensions = __esm(() => {
   init_dist_es38();
   init_dist_es();
-  init_dist_es14();
+  init_dist_es15();
 });
 
 // node_modules/@aws-sdk/client-sso/dist-es/SSOClient.js
 var import_core15, SSOClient;
 var init_SSOClient = __esm(() => {
-  init_dist_es10();
   init_dist_es11();
   init_dist_es12();
-  init_dist_es18();
+  init_dist_es13();
   init_dist_es19();
-  import_core15 = __toESM(require_dist_cjs15(), 1);
   init_dist_es20();
+  import_core15 = __toESM(require_dist_cjs15(), 1);
+  init_dist_es21();
   init_dist_es26();
   init_dist_es29();
-  init_dist_es14();
+  init_dist_es15();
   init_httpAuthSchemeProvider();
   init_EndpointParameters();
   init_runtimeConfig();
@@ -60659,7 +60624,7 @@ var init_SSOClient = __esm(() => {
 // node_modules/@aws-sdk/client-sso/dist-es/models/SSOServiceException.js
 var SSOServiceException;
 var init_SSOServiceException = __esm(() => {
-  init_dist_es14();
+  init_dist_es15();
   SSOServiceException = class SSOServiceException extends ServiceException {
     constructor(options) {
       super(options);
@@ -60690,7 +60655,7 @@ var InvalidRequestException, ResourceNotFoundException, TooManyRequestsException
   ...obj.accessToken && { accessToken: SENSITIVE_STRING }
 });
 var init_models_0 = __esm(() => {
-  init_dist_es14();
+  init_dist_es15();
   init_SSOServiceException();
   InvalidRequestException = class InvalidRequestException extends SSOServiceException {
     name = "InvalidRequestException";
@@ -60926,24 +60891,24 @@ var import_core16, import_core17, se_GetRoleCredentialsCommand = async (input, c
 var init_Aws_restJson1 = __esm(() => {
   import_core16 = __toESM(require_dist_cjs22(), 1);
   import_core17 = __toESM(require_dist_cjs15(), 1);
-  init_dist_es14();
+  init_dist_es15();
   init_models_0();
   init_SSOServiceException();
   throwDefaultError3 = withBaseException(SSOServiceException);
 });
 
 // node_modules/@aws-sdk/client-sso/dist-es/commands/GetRoleCredentialsCommand.js
-var GetRoleCredentialsCommand;
+var import_middleware_serde3, GetRoleCredentialsCommand;
 var init_GetRoleCredentialsCommand = __esm(() => {
   init_dist_es26();
-  init_dist_es25();
-  init_dist_es14();
+  import_middleware_serde3 = __toESM(require_dist_cjs4(), 1);
+  init_dist_es15();
   init_EndpointParameters();
   init_models_0();
   init_Aws_restJson1();
   GetRoleCredentialsCommand = class GetRoleCredentialsCommand extends Command.classBuilder().ep(commonParams2).m(function(Command2, cs2, config4, o3) {
     return [
-      getSerdePlugin(config4, this.serialize, this.deserialize),
+      import_middleware_serde3.getSerdePlugin(config4, this.serialize, this.deserialize),
       getEndpointPlugin(config4, Command2.getEndpointParameterInstructions())
     ];
   }).s("SWBPortalService", "GetRoleCredentials", {}).n("SSOClient", "GetRoleCredentialsCommand").f(GetRoleCredentialsRequestFilterSensitiveLog, GetRoleCredentialsResponseFilterSensitiveLog).ser(se_GetRoleCredentialsCommand).de(de_GetRoleCredentialsCommand).build() {
@@ -60951,17 +60916,17 @@ var init_GetRoleCredentialsCommand = __esm(() => {
 });
 
 // node_modules/@aws-sdk/client-sso/dist-es/commands/ListAccountRolesCommand.js
-var ListAccountRolesCommand;
+var import_middleware_serde4, ListAccountRolesCommand;
 var init_ListAccountRolesCommand = __esm(() => {
   init_dist_es26();
-  init_dist_es25();
-  init_dist_es14();
+  import_middleware_serde4 = __toESM(require_dist_cjs4(), 1);
+  init_dist_es15();
   init_EndpointParameters();
   init_models_0();
   init_Aws_restJson1();
   ListAccountRolesCommand = class ListAccountRolesCommand extends Command.classBuilder().ep(commonParams2).m(function(Command2, cs2, config4, o3) {
     return [
-      getSerdePlugin(config4, this.serialize, this.deserialize),
+      import_middleware_serde4.getSerdePlugin(config4, this.serialize, this.deserialize),
       getEndpointPlugin(config4, Command2.getEndpointParameterInstructions())
     ];
   }).s("SWBPortalService", "ListAccountRoles", {}).n("SSOClient", "ListAccountRolesCommand").f(ListAccountRolesRequestFilterSensitiveLog, undefined).ser(se_ListAccountRolesCommand).de(de_ListAccountRolesCommand).build() {
@@ -60969,17 +60934,17 @@ var init_ListAccountRolesCommand = __esm(() => {
 });
 
 // node_modules/@aws-sdk/client-sso/dist-es/commands/ListAccountsCommand.js
-var ListAccountsCommand;
+var import_middleware_serde5, ListAccountsCommand;
 var init_ListAccountsCommand = __esm(() => {
   init_dist_es26();
-  init_dist_es25();
-  init_dist_es14();
+  import_middleware_serde5 = __toESM(require_dist_cjs4(), 1);
+  init_dist_es15();
   init_EndpointParameters();
   init_models_0();
   init_Aws_restJson1();
   ListAccountsCommand = class ListAccountsCommand extends Command.classBuilder().ep(commonParams2).m(function(Command2, cs2, config4, o3) {
     return [
-      getSerdePlugin(config4, this.serialize, this.deserialize),
+      import_middleware_serde5.getSerdePlugin(config4, this.serialize, this.deserialize),
       getEndpointPlugin(config4, Command2.getEndpointParameterInstructions())
     ];
   }).s("SWBPortalService", "ListAccounts", {}).n("SSOClient", "ListAccountsCommand").f(ListAccountsRequestFilterSensitiveLog, undefined).ser(se_ListAccountsCommand).de(de_ListAccountsCommand).build() {
@@ -60987,17 +60952,17 @@ var init_ListAccountsCommand = __esm(() => {
 });
 
 // node_modules/@aws-sdk/client-sso/dist-es/commands/LogoutCommand.js
-var LogoutCommand;
+var import_middleware_serde6, LogoutCommand;
 var init_LogoutCommand = __esm(() => {
   init_dist_es26();
-  init_dist_es25();
-  init_dist_es14();
+  import_middleware_serde6 = __toESM(require_dist_cjs4(), 1);
+  init_dist_es15();
   init_EndpointParameters();
   init_models_0();
   init_Aws_restJson1();
   LogoutCommand = class LogoutCommand extends Command.classBuilder().ep(commonParams2).m(function(Command2, cs2, config4, o3) {
     return [
-      getSerdePlugin(config4, this.serialize, this.deserialize),
+      import_middleware_serde6.getSerdePlugin(config4, this.serialize, this.deserialize),
       getEndpointPlugin(config4, Command2.getEndpointParameterInstructions())
     ];
   }).s("SWBPortalService", "Logout", {}).n("SSOClient", "LogoutCommand").f(LogoutRequestFilterSensitiveLog, undefined).ser(se_LogoutCommand).de(de_LogoutCommand).build() {
@@ -61007,7 +60972,7 @@ var init_LogoutCommand = __esm(() => {
 // node_modules/@aws-sdk/client-sso/dist-es/SSO.js
 var commands, SSO;
 var init_SSO = __esm(() => {
-  init_dist_es14();
+  init_dist_es15();
   init_GetRoleCredentialsCommand();
   init_ListAccountRolesCommand();
   init_ListAccountsCommand();
@@ -61161,8 +61126,8 @@ var import_client3, SHOULD_FAIL_CREDENTIAL_CHAIN = false, resolveSSOCredentials 
 var init_resolveSSOCredentials = __esm(() => {
   import_client3 = __toESM(require_client(), 1);
   init_dist_es33();
-  init_dist_es21();
   init_dist_es22();
+  init_dist_es23();
 });
 
 // node_modules/@aws-sdk/credential-provider-sso/dist-es/validateSsoProfile.js
@@ -61175,7 +61140,7 @@ Reference: https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.ht
   return profile;
 };
 var init_validateSsoProfile = __esm(() => {
-  init_dist_es21();
+  init_dist_es22();
 });
 
 // node_modules/@aws-sdk/credential-provider-sso/dist-es/fromSSO.js
@@ -61245,8 +61210,8 @@ var fromSSO = (init = {}) => async ({ callerClientConfig } = {}) => {
   }
 };
 var init_fromSSO = __esm(() => {
-  init_dist_es21();
   init_dist_es22();
+  init_dist_es23();
   init_resolveSSOCredentials();
   init_validateSsoProfile();
 });
@@ -61295,7 +61260,7 @@ var import_client4, resolveCredentialSource = (credentialSource, profileName, lo
 }, setNamedProvider = (creds) => import_client4.setCredentialFeature(creds, "CREDENTIALS_PROFILE_NAMED_PROVIDER", "p");
 var init_resolveCredentialSource = __esm(() => {
   import_client4 = __toESM(require_client(), 1);
-  init_dist_es21();
+  init_dist_es22();
 });
 
 // node_modules/@aws-sdk/nested-clients/dist-cjs/submodules/sts/auth/httpAuthSchemeProvider.js
@@ -61861,7 +61826,7 @@ var require_sts = __commonJS((exports, module) => {
     }
   };
   var import_core20 = require_dist_cjs22();
-  var import_protocol_http25 = require_dist_cjs2();
+  var import_protocol_http24 = require_dist_cjs2();
   var import_smithy_client32 = require_dist_cjs20();
   var se_AssumeRoleCommand = /* @__PURE__ */ __name(async (input, context) => {
     const headers = SHARED_HEADERS;
@@ -62332,7 +62297,7 @@ var require_sts = __commonJS((exports, module) => {
     if (body !== undefined) {
       contents.body = body;
     }
-    return new import_protocol_http25.HttpRequest(contents);
+    return new import_protocol_http24.HttpRequest(contents);
   }, "buildHttpRpcRequest");
   var SHARED_HEADERS = {
     "content-type": "application/x-www-form-urlencoded"
@@ -62606,8 +62571,8 @@ var import_client5, isAssumeRoleProfile = (arg, { profile = "default", logger: l
 };
 var init_resolveAssumeRoleCredentials = __esm(() => {
   import_client5 = __toESM(require_client(), 1);
-  init_dist_es21();
   init_dist_es22();
+  init_dist_es23();
   init_resolveCredentialSource();
   init_resolveProfileData();
 });
@@ -62677,7 +62642,7 @@ var resolveProcessCredentials = async (profileName, profiles, logger2) => {
   }
 };
 var init_resolveProcessCredentials = __esm(() => {
-  init_dist_es21();
+  init_dist_es22();
   init_getValidatedProcessCredentials();
 });
 
@@ -62690,7 +62655,7 @@ var fromProcess = (init = {}) => async ({ callerClientConfig } = {}) => {
   }), profiles, init.logger);
 };
 var init_fromProcess = __esm(() => {
-  init_dist_es22();
+  init_dist_es23();
   init_resolveProcessCredentials();
 });
 
@@ -62800,7 +62765,7 @@ var import_client10, ENV_TOKEN_FILE = "AWS_WEB_IDENTITY_TOKEN_FILE", ENV_ROLE_AR
 };
 var init_fromTokenFile = __esm(() => {
   import_client10 = __toESM(require_client(), 1);
-  init_dist_es21();
+  init_dist_es22();
 });
 
 // node_modules/@aws-sdk/credential-provider-web-identity/dist-es/index.js
@@ -62850,7 +62815,7 @@ var resolveProfileData = async (profileName, profiles, options, visitedProfiles 
   throw new CredentialsProviderError(`Could not resolve credentials using profile: [${profileName}] in configuration/credentials file(s).`, { logger: options.logger });
 };
 var init_resolveProfileData = __esm(() => {
-  init_dist_es21();
+  init_dist_es22();
   init_resolveAssumeRoleCredentials();
   init_resolveProcessCredentials2();
   init_resolveSsoCredentials();
@@ -62874,7 +62839,7 @@ var fromIni = (_init = {}) => async ({ callerClientConfig } = {}) => {
   }), profiles, init);
 };
 var init_fromIni = __esm(() => {
-  init_dist_es22();
+  init_dist_es23();
   init_resolveProfileData();
 });
 
@@ -62996,7 +62961,7 @@ var crc64NvmeCrtContainer = {
 // node_modules/@aws-sdk/middleware-flexible-checksums/dist-es/flexibleChecksumsMiddleware.js
 var import_core = __toESM(require_dist_cjs22(), 1);
 init_dist_es();
-init_dist_es8();
+init_dist_es10();
 
 // node_modules/@aws-sdk/middleware-flexible-checksums/dist-es/types.js
 var CLIENT_SUPPORTED_ALGORITHMS = [
@@ -63104,19 +63069,19 @@ var fromString2 = (input, encoding) => {
 };
 
 // node_modules/@aws-crypto/util/node_modules/@smithy/util-utf8/dist-es/fromUtf8.js
-var fromUtf82 = (input) => {
+var fromUtf83 = (input) => {
   const buf = fromString2(input, "utf8");
   return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength / Uint8Array.BYTES_PER_ELEMENT);
 };
 // node_modules/@aws-crypto/util/build/module/convertToBuffer.js
-var fromUtf84 = typeof Buffer !== "undefined" && Buffer.from ? function(input) {
+var fromUtf85 = typeof Buffer !== "undefined" && Buffer.from ? function(input) {
   return Buffer.from(input, "utf8");
-} : fromUtf82;
+} : fromUtf83;
 function convertToBuffer(data) {
   if (data instanceof Uint8Array)
     return data;
   if (typeof data === "string") {
-    return fromUtf84(data);
+    return fromUtf85(data);
   }
   if (ArrayBuffer.isView(data)) {
     return new Uint8Array(data.buffer, data.byteOffset, data.byteLength / Uint8Array.BYTES_PER_ELEMENT);
@@ -63824,10 +63789,10 @@ var selectChecksumAlgorithmFunction = (checksumAlgorithm, config) => {
 };
 
 // node_modules/@aws-sdk/middleware-flexible-checksums/dist-es/stringHasher.js
-var import_util_utf84 = __toESM(require_dist_cjs7(), 1);
+init_dist_es3();
 var stringHasher = (checksumAlgorithmFn, body) => {
   const hash = new checksumAlgorithmFn;
-  hash.update(import_util_utf84.toUint8Array(body || ""));
+  hash.update(toUint8Array(body || ""));
   return hash.digest();
 };
 
@@ -63992,7 +63957,7 @@ var isChecksumWithPartNumber = (checksum) => {
 };
 
 // node_modules/@aws-sdk/middleware-flexible-checksums/dist-es/validateChecksumFromResponse.js
-init_dist_es8();
+init_dist_es10();
 
 // node_modules/@aws-sdk/middleware-flexible-checksums/dist-es/getChecksum.js
 var getChecksum = async (body, { checksumAlgorithmFn, base64Encoder }) => base64Encoder(await stringHasher(checksumAlgorithmFn, body));
@@ -64079,23 +64044,23 @@ var getFlexibleChecksumsPlugin = (config, middlewareConfig) => ({
   }
 });
 // node_modules/@aws-sdk/middleware-flexible-checksums/dist-es/resolveFlexibleChecksumsConfig.js
-init_dist_es9();
+var import_util_middleware = __toESM(require_dist_cjs3(), 1);
 var resolveFlexibleChecksumsConfig = (input) => {
   const { requestChecksumCalculation, responseChecksumValidation, requestStreamBufferSize } = input;
   return Object.assign(input, {
-    requestChecksumCalculation: normalizeProvider(requestChecksumCalculation ?? DEFAULT_REQUEST_CHECKSUM_CALCULATION),
-    responseChecksumValidation: normalizeProvider(responseChecksumValidation ?? DEFAULT_RESPONSE_CHECKSUM_VALIDATION),
+    requestChecksumCalculation: import_util_middleware.normalizeProvider(requestChecksumCalculation ?? DEFAULT_REQUEST_CHECKSUM_CALCULATION),
+    responseChecksumValidation: import_util_middleware.normalizeProvider(responseChecksumValidation ?? DEFAULT_RESPONSE_CHECKSUM_VALIDATION),
     requestStreamBufferSize: Number(requestStreamBufferSize ?? 0)
   });
 };
 // node_modules/@aws-sdk/client-s3/dist-es/S3Client.js
-init_dist_es10();
 init_dist_es11();
 init_dist_es12();
+init_dist_es13();
 
 // node_modules/@aws-sdk/middleware-sdk-s3/dist-es/check-content-length-header.js
 init_dist_es();
-init_dist_es14();
+init_dist_es15();
 var CONTENT_LENGTH_HEADER = "content-length";
 var DECODED_CONTENT_LENGTH_HEADER = "x-amz-decoded-content-length";
 function checkContentLengthHeader() {
@@ -64202,7 +64167,7 @@ var getRegionRedirectMiddlewarePlugin = (clientConfig) => ({
 });
 // node_modules/@aws-sdk/middleware-sdk-s3/dist-es/s3-expires-middleware.js
 init_dist_es();
-init_dist_es14();
+init_dist_es15();
 var s3ExpiresMiddleware = (config) => {
   return (next, context) => async (args) => {
     const result = await next(args);
@@ -64338,8 +64303,8 @@ class S3ExpressIdentityProviderImpl {
   }
 }
 // node_modules/@smithy/signature-v4/dist-es/SignatureV4.js
-init_dist_es7();
-var import_util_utf89 = __toESM(require_dist_cjs7(), 1);
+init_dist_es9();
+init_dist_es3();
 
 // node_modules/@smithy/signature-v4/dist-es/constants.js
 var ALGORITHM_QUERY_PARAM = "X-Amz-Algorithm";
@@ -64383,8 +64348,8 @@ var KEY_TYPE_IDENTIFIER = "aws4_request";
 var MAX_PRESIGNED_TTL = 60 * 60 * 24 * 7;
 
 // node_modules/@smithy/signature-v4/dist-es/credentialDerivation.js
-init_dist_es7();
-var import_util_utf85 = __toESM(require_dist_cjs7(), 1);
+init_dist_es9();
+init_dist_es3();
 var signingKeyCache = {};
 var cacheQueue = [];
 var createScope = (shortDate, region, service) => `${shortDate}/${region}/${service}/${KEY_TYPE_IDENTIFIER}`;
@@ -64406,7 +64371,7 @@ var getSigningKey = async (sha256Constructor, credentials, shortDate, region, se
 };
 var hmac = (ctor, secret, data) => {
   const hash = new ctor(secret);
-  hash.update(import_util_utf85.toUint8Array(data));
+  hash.update(toUint8Array(data));
   return hash.digest();
 };
 
@@ -64429,8 +64394,8 @@ var getCanonicalHeaders = ({ headers }, unsignableHeaders, signableHeaders) => {
 };
 
 // node_modules/@smithy/signature-v4/dist-es/getPayloadHash.js
-init_dist_es7();
-var import_util_utf86 = __toESM(require_dist_cjs7(), 1);
+init_dist_es9();
+init_dist_es3();
 var getPayloadHash = async ({ headers, body }, hashConstructor) => {
   for (const headerName of Object.keys(headers)) {
     if (headerName.toLowerCase() === SHA256_HEADER) {
@@ -64441,21 +64406,21 @@ var getPayloadHash = async ({ headers, body }, hashConstructor) => {
     return "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
   } else if (typeof body === "string" || ArrayBuffer.isView(body) || isArrayBuffer(body)) {
     const hashCtor = new hashConstructor;
-    hashCtor.update(import_util_utf86.toUint8Array(body));
+    hashCtor.update(toUint8Array(body));
     return toHex(await hashCtor.digest());
   }
   return UNSIGNED_PAYLOAD;
 };
 
 // node_modules/@smithy/signature-v4/dist-es/HeaderFormatter.js
-init_dist_es7();
-var import_util_utf87 = __toESM(require_dist_cjs7(), 1);
+init_dist_es9();
+init_dist_es3();
 
 class HeaderFormatter {
   format(headers) {
     const chunks = [];
     for (const headerName of Object.keys(headers)) {
-      const bytes = import_util_utf87.fromUtf8(headerName);
+      const bytes = fromUtf8(headerName);
       chunks.push(Uint8Array.from([bytes.byteLength]), bytes, this.formatHeaderValue(headers[headerName]));
     }
     const out = new Uint8Array(chunks.reduce((carry, bytes) => carry + bytes.byteLength, 0));
@@ -64495,7 +64460,7 @@ class HeaderFormatter {
         binBytes.set(header.value, 3);
         return binBytes;
       case "string":
-        const utf8Bytes = import_util_utf87.fromUtf8(header.value);
+        const utf8Bytes = fromUtf8(header.value);
         const strView = new DataView(new ArrayBuffer(3 + utf8Bytes.byteLength));
         strView.setUint8(0, 7);
         strView.setUint16(1, utf8Bytes.byteLength, false);
@@ -64618,13 +64583,13 @@ var prepareRequest = (request) => {
 };
 
 // node_modules/@smithy/signature-v4/dist-es/SignatureV4Base.js
-init_dist_es7();
 init_dist_es9();
-init_dist_es2();
-var import_util_utf88 = __toESM(require_dist_cjs7(), 1);
+var import_util_middleware2 = __toESM(require_dist_cjs3(), 1);
+init_dist_es5();
+init_dist_es3();
 
 // node_modules/@smithy/signature-v4/dist-es/getCanonicalQuery.js
-init_dist_es2();
+init_dist_es5();
 var getCanonicalQuery = ({ query = {} }) => {
   const keys = [];
   const serialized = {};
@@ -64666,8 +64631,8 @@ class SignatureV4Base {
     this.sha256 = sha256;
     this.uriEscapePath = uriEscapePath;
     this.applyChecksum = typeof applyChecksum === "boolean" ? applyChecksum : true;
-    this.regionProvider = normalizeProvider(region);
-    this.credentialProvider = normalizeProvider(credentials);
+    this.regionProvider = import_util_middleware2.normalizeProvider(region);
+    this.credentialProvider = import_util_middleware2.normalizeProvider(credentials);
   }
   createCanonicalRequest(request, canonicalHeaders, payloadHash) {
     const sortedHeaders = Object.keys(canonicalHeaders).sort();
@@ -64682,7 +64647,7 @@ ${payloadHash}`;
   }
   async createStringToSign(longDate, credentialScope, canonicalRequest, algorithmIdentifier) {
     const hash = new this.sha256;
-    hash.update(import_util_utf88.toUint8Array(canonicalRequest));
+    hash.update(toUint8Array(canonicalRequest));
     const hashedRequest = await hash.digest();
     return `${algorithmIdentifier}
 ${longDate}
@@ -64812,7 +64777,7 @@ class SignatureV4 extends SignatureV4Base {
     const region = signingRegion ?? await this.regionProvider();
     const { shortDate } = this.formatDate(signingDate);
     const hash = new this.sha256(await this.getSigningKey(credentials, region, shortDate, signingService));
-    hash.update(import_util_utf89.toUint8Array(stringToSign));
+    hash.update(toUint8Array(stringToSign));
     return toHex(await hash.digest());
   }
   async signRequest(requestToSign, { signingDate = new Date, signableHeaders, unsignableHeaders, signingRegion, signingService } = {}) {
@@ -64838,7 +64803,7 @@ class SignatureV4 extends SignatureV4Base {
   async getSignature(longDate, credentialScope, keyPromise, canonicalRequest) {
     const stringToSign = await this.createStringToSign(longDate, credentialScope, canonicalRequest, ALGORITHM_IDENTIFIER);
     const hash = new this.sha256(await keyPromise);
-    hash.update(import_util_utf89.toUint8Array(stringToSign));
+    hash.update(toUint8Array(stringToSign));
     return toHex(await hash.digest());
   }
   getSigningKey(credentials, region, shortDate, service) {
@@ -64850,7 +64815,7 @@ var signatureV4aContainer = {
   SignatureV4a: null
 };
 // node_modules/@aws-sdk/middleware-sdk-s3/dist-es/s3-express/constants.js
-init_dist_es15();
+init_dist_es16();
 var S3_EXPRESS_BUCKET_TYPE = "Directory";
 var S3_EXPRESS_BACKEND = "S3Express";
 var S3_EXPRESS_AUTH_SCHEME = "sigv4-s3express";
@@ -64947,8 +64912,8 @@ var getS3ExpressPlugin = (options) => ({
 // node_modules/@aws-sdk/middleware-sdk-s3/dist-es/s3-express/functions/s3ExpressHttpSigningMiddleware.js
 var import_core4 = __toESM(require_dist_cjs15(), 1);
 init_dist_es();
-var import_types7 = __toESM(require_dist_cjs(), 1);
-init_dist_es9();
+var import_types6 = __toESM(require_dist_cjs(), 1);
+var import_util_middleware3 = __toESM(require_dist_cjs3(), 1);
 
 // node_modules/@aws-sdk/middleware-sdk-s3/dist-es/s3-express/functions/signS3Express.js
 var signS3Express = async (s3ExpressIdentity, signingOptions, request, sigV4MultiRegionSigner) => {
@@ -64968,7 +64933,7 @@ var s3ExpressHttpSigningMiddleware = (config) => (next, context) => async (args)
   if (!HttpRequest.isInstance(args.request)) {
     return next(args);
   }
-  const smithyContext = getSmithyContext(context);
+  const smithyContext = import_util_middleware3.getSmithyContext(context);
   const scheme = smithyContext.selectedHttpAuthScheme;
   if (!scheme) {
     throw new Error(`No HttpAuthScheme was selected: unable to sign request`);
@@ -65009,7 +64974,7 @@ var resolveS3Config = (input, { session }) => {
 };
 // node_modules/@aws-sdk/middleware-sdk-s3/dist-es/throw-200-exceptions.js
 init_dist_es();
-init_dist_es8();
+init_dist_es10();
 var THROW_IF_EMPTY_BODY = {
   CopyObjectCommand: true,
   UploadPartCopyCommand: true,
@@ -65137,8 +65102,8 @@ var getValidateBucketNamePlugin = (options) => ({
   }
 });
 // node_modules/@aws-sdk/client-s3/dist-es/S3Client.js
-init_dist_es18();
 init_dist_es19();
+init_dist_es20();
 var import_core22 = __toESM(require_dist_cjs15(), 1);
 
 // node_modules/@smithy/eventstream-serde-config-resolver/dist-es/EventStreamSerdeConfig.js
@@ -65146,10 +65111,10 @@ var resolveEventStreamSerdeConfig = (input) => Object.assign(input, {
   eventStreamMarshaller: input.eventStreamSerdeProvider(input)
 });
 // node_modules/@aws-sdk/client-s3/dist-es/S3Client.js
-init_dist_es20();
+init_dist_es21();
 init_dist_es26();
 init_dist_es29();
-init_dist_es14();
+init_dist_es15();
 
 // node_modules/@aws-sdk/client-s3/dist-es/auth/httpAuthSchemeProvider.js
 var import_core8 = __toESM(require_dist_cjs22(), 1);
@@ -65246,11 +65211,11 @@ class SignatureV4MultiRegion {
 }
 // node_modules/@aws-sdk/client-s3/dist-es/auth/httpAuthSchemeProvider.js
 init_dist_es26();
-init_dist_es9();
+var import_util_middleware9 = __toESM(require_dist_cjs3(), 1);
 
 // node_modules/@aws-sdk/client-s3/dist-es/endpoint/endpointResolver.js
+init_dist_es18();
 init_dist_es17();
-init_dist_es16();
 
 // node_modules/@aws-sdk/client-s3/dist-es/endpoint/ruleset.js
 var cp = "required";
@@ -65478,7 +65443,7 @@ var createEndpointRuleSetHttpAuthSchemeParametersProvider = (defaultHttpAuthSche
     throw new Error(`Could not find \`input\` for \`defaultEndpointRuleSetHttpAuthSchemeParametersProvider\``);
   }
   const defaultParameters = await defaultHttpAuthSchemeParametersProvider(config3, context, input);
-  const instructionsFn = getSmithyContext(context)?.commandInstance?.constructor?.getEndpointParameterInstructions;
+  const instructionsFn = import_util_middleware9.getSmithyContext(context)?.commandInstance?.constructor?.getEndpointParameterInstructions;
   if (!instructionsFn) {
     throw new Error(`getEndpointParameterInstructions() is not defined on \`${context.commandName}\``);
   }
@@ -65487,8 +65452,8 @@ var createEndpointRuleSetHttpAuthSchemeParametersProvider = (defaultHttpAuthSche
 };
 var _defaultS3HttpAuthSchemeParametersProvider = async (config3, context, input) => {
   return {
-    operation: getSmithyContext(context).operation,
-    region: await normalizeProvider(config3.region)() || (() => {
+    operation: import_util_middleware9.getSmithyContext(context).operation,
+    region: await import_util_middleware9.normalizeProvider(config3.region)() || (() => {
       throw new Error("expected `region` to be configured for `aws.auth#sigv4`");
     })()
   };
@@ -65584,14 +65549,14 @@ var resolveHttpAuthSchemeConfig = (config3) => {
   const config_0 = import_core8.resolveAwsSdkSigV4Config(config3);
   const config_1 = import_core8.resolveAwsSdkSigV4AConfig(config_0);
   return Object.assign(config_1, {
-    authSchemePreference: normalizeProvider(config3.authSchemePreference ?? [])
+    authSchemePreference: import_util_middleware9.normalizeProvider(config3.authSchemePreference ?? [])
   });
 };
 
 // node_modules/@aws-sdk/client-s3/dist-es/commands/CreateSessionCommand.js
 init_dist_es26();
-init_dist_es25();
-init_dist_es14();
+var import_middleware_serde2 = __toESM(require_dist_cjs4(), 1);
+init_dist_es15();
 
 // node_modules/@aws-sdk/client-s3/dist-es/endpoint/EndpointParameters.js
 var resolveClientEndpointParameters = (options) => {
@@ -65619,10 +65584,10 @@ var commonParams = {
 };
 
 // node_modules/@aws-sdk/client-s3/dist-es/models/models_0.js
-init_dist_es14();
+init_dist_es15();
 
 // node_modules/@aws-sdk/client-s3/dist-es/models/S3ServiceException.js
-init_dist_es14();
+init_dist_es15();
 class S3ServiceException extends ServiceException {
   constructor(options) {
     super(options);
@@ -65797,10 +65762,10 @@ var HeadObjectRequestFilterSensitiveLog = (obj) => ({
 var import_core9 = __toESM(require_dist_cjs22(), 1);
 var import_core10 = __toESM(require_dist_cjs15(), 1);
 init_dist_es();
-init_dist_es14();
+init_dist_es15();
 
 // node_modules/@aws-sdk/client-s3/dist-es/models/models_1.js
-init_dist_es14();
+init_dist_es15();
 class EncryptionTypeMismatch extends S3ServiceException {
   name = "EncryptionTypeMismatch";
   $fault = "client";
@@ -66794,7 +66759,7 @@ class CreateSessionCommand extends Command.classBuilder().ep({
   Bucket: { type: "contextParams", name: "Bucket" }
 }).m(function(Command2, cs2, config3, o2) {
   return [
-    getSerdePlugin(config3, this.serialize, this.deserialize),
+    import_middleware_serde2.getSerdePlugin(config3, this.serialize, this.deserialize),
     getEndpointPlugin(config3, Command2.getEndpointParameterInstructions()),
     getThrow200ExceptionsPlugin(config3)
   ];
@@ -66934,11 +66899,11 @@ var import_core21 = __toESM(require_dist_cjs22(), 1);
 
 // node_modules/@aws-sdk/credential-provider-node/dist-es/defaultProvider.js
 init_dist_es30();
-init_dist_es21();
 init_dist_es22();
+init_dist_es23();
 
 // node_modules/@aws-sdk/credential-provider-node/dist-es/remoteProvider.js
-init_dist_es21();
+init_dist_es22();
 var ENV_IMDS_DISABLED = "AWS_EC2_METADATA_DISABLED";
 var remoteProvider = async (init) => {
   const { ENV_CMDS_FULL_URI: ENV_CMDS_FULL_URI2, ENV_CMDS_RELATIVE_URI: ENV_CMDS_RELATIVE_URI2, fromContainerMetadata: fromContainerMetadata3, fromInstanceMetadata: fromInstanceMetadata3 } = await Promise.resolve().then(() => (init_dist_es31(), exports_dist_es3));
@@ -67016,9 +66981,9 @@ var defaultProvider = (init = {}) => memoize(chain(async () => {
 var credentialsWillNeedRefresh = (credentials) => credentials?.expiration !== undefined;
 var credentialsTreatedAsExpired = (credentials) => credentials?.expiration !== undefined && credentials.expiration.getTime() - Date.now() < 300000;
 // node_modules/@aws-sdk/middleware-bucket-endpoint/dist-es/NodeDisableMultiregionAccessPointConfigOptions.js
-init_dist_es15();
+init_dist_es16();
 // node_modules/@aws-sdk/middleware-bucket-endpoint/dist-es/NodeUseArnRegionConfigOptions.js
-init_dist_es15();
+init_dist_es16();
 var NODE_USE_ARN_REGION_ENV_NAME = "AWS_S3_USE_ARN_REGION";
 var NODE_USE_ARN_REGION_INI_NAME = "s3_use_arn_region";
 var NODE_USE_ARN_REGION_CONFIG_OPTIONS = {
@@ -67030,13 +66995,13 @@ var NODE_USE_ARN_REGION_CONFIG_OPTIONS = {
 init_dist_es();
 // node_modules/@aws-sdk/client-s3/dist-es/runtimeConfig.js
 init_dist_es34();
-init_dist_es19();
+init_dist_es20();
 
 // node_modules/@smithy/eventstream-codec/dist-es/HeaderMarshaller.js
-init_dist_es7();
+init_dist_es9();
 
 // node_modules/@smithy/eventstream-codec/dist-es/Int64.js
-init_dist_es7();
+init_dist_es9();
 
 class Int642 {
   constructor(bytes) {
@@ -67083,9 +67048,9 @@ function negate2(bytes) {
 
 // node_modules/@smithy/eventstream-codec/dist-es/HeaderMarshaller.js
 class HeaderMarshaller {
-  constructor(toUtf85, fromUtf87) {
-    this.toUtf8 = toUtf85;
-    this.fromUtf8 = fromUtf87;
+  constructor(toUtf84, fromUtf86) {
+    this.toUtf8 = toUtf84;
+    this.fromUtf8 = fromUtf86;
   }
   format(headers) {
     const chunks = [];
@@ -67296,8 +67261,8 @@ function splitMessage({ byteLength, byteOffset, buffer }) {
 
 // node_modules/@smithy/eventstream-codec/dist-es/EventStreamCodec.js
 class EventStreamCodec {
-  constructor(toUtf85, fromUtf87) {
-    this.headerMarshaller = new HeaderMarshaller(toUtf85, fromUtf87);
+  constructor(toUtf84, fromUtf86) {
+    this.headerMarshaller = new HeaderMarshaller(toUtf84, fromUtf86);
     this.messageBuffer = [];
     this.isEndOfStream = false;
   }
@@ -67486,7 +67451,7 @@ function getChunkedStream(source) {
 }
 
 // node_modules/@smithy/eventstream-serde-universal/dist-es/getUnmarshalledStream.js
-function getMessageUnmarshaller(deserializer, toUtf85) {
+function getMessageUnmarshaller(deserializer, toUtf84) {
   return async function(message) {
     const { value: messageType } = message.headers[":message-type"];
     if (messageType === "error") {
@@ -67498,7 +67463,7 @@ function getMessageUnmarshaller(deserializer, toUtf85) {
       const exception = { [code]: message };
       const deserializedException = await deserializer(exception);
       if (deserializedException.$unknown) {
-        const error = new Error(toUtf85(message.body));
+        const error = new Error(toUtf84(message.body));
         error.name = code;
         throw error;
       }
@@ -67591,7 +67556,7 @@ var eventStreamSerdeProvider = (options) => new EventStreamMarshaller3(options);
 init_dist_es35();
 
 // node_modules/@smithy/hash-stream-node/dist-es/HashCalculator.js
-var import_util_utf812 = __toESM(require_dist_cjs7(), 1);
+init_dist_es3();
 import { Writable as Writable3 } from "stream";
 
 class HashCalculator extends Writable3 {
@@ -67601,7 +67566,7 @@ class HashCalculator extends Writable3 {
   }
   _write(chunk, encoding, callback) {
     try {
-      this.hash.update(import_util_utf812.toUint8Array(chunk));
+      this.hash.update(toUint8Array(chunk));
     } catch (err) {
       return callback(err);
     }
@@ -67629,23 +67594,23 @@ var readableStreamHasher = (hashCtor, readableStream) => {
 };
 // node_modules/@aws-sdk/client-s3/dist-es/runtimeConfig.js
 init_dist_es29();
-init_dist_es23();
-init_dist_es4();
+init_dist_es24();
+init_dist_es7();
 init_dist_es36();
 init_dist_es28();
 
 // node_modules/@aws-sdk/client-s3/dist-es/runtimeConfig.shared.js
 var import_core20 = __toESM(require_dist_cjs22(), 1);
-init_dist_es14();
-init_dist_es24();
-var import_util_base647 = __toESM(require_dist_cjs8(), 1);
-init_dist_es8();
-var import_util_utf813 = __toESM(require_dist_cjs7(), 1);
+init_dist_es15();
+init_dist_es25();
+init_dist_es4();
+init_dist_es10();
+init_dist_es3();
 var getRuntimeConfig3 = (config4) => {
   return {
     apiVersion: "2006-03-01",
-    base64Decoder: config4?.base64Decoder ?? import_util_base647.fromBase64,
-    base64Encoder: config4?.base64Encoder ?? import_util_base647.toBase64,
+    base64Decoder: config4?.base64Decoder ?? fromBase642,
+    base64Encoder: config4?.base64Encoder ?? toBase642,
     disableHostPrefix: config4?.disableHostPrefix ?? false,
     endpointProvider: config4?.endpointProvider ?? defaultEndpointResolver,
     extensions: config4?.extensions ?? [],
@@ -67670,15 +67635,15 @@ var getRuntimeConfig3 = (config4) => {
     signingEscapePath: config4?.signingEscapePath ?? false,
     urlParser: config4?.urlParser ?? parseUrl,
     useArnRegion: config4?.useArnRegion ?? undefined,
-    utf8Decoder: config4?.utf8Decoder ?? import_util_utf813.fromUtf8,
-    utf8Encoder: config4?.utf8Encoder ?? import_util_utf813.toUtf8
+    utf8Decoder: config4?.utf8Decoder ?? fromUtf8,
+    utf8Encoder: config4?.utf8Encoder ?? toUtf8
   };
 };
 
 // node_modules/@aws-sdk/client-s3/dist-es/runtimeConfig.js
-init_dist_es14();
+init_dist_es15();
 init_dist_es37();
-init_dist_es14();
+init_dist_es15();
 var getRuntimeConfig4 = (config4) => {
   emitWarningIfUnsupportedVersion(process.version);
   const defaultsMode = resolveDefaultsModeConfig(config4);
@@ -67725,7 +67690,7 @@ var getRuntimeConfig4 = (config4) => {
 // node_modules/@aws-sdk/client-s3/dist-es/runtimeExtensions.js
 init_dist_es38();
 init_dist_es();
-init_dist_es14();
+init_dist_es15();
 
 // node_modules/@aws-sdk/client-s3/dist-es/auth/httpAuthExtensionConfiguration.js
 var getHttpAuthExtensionConfiguration2 = (runtimeConfig) => {
@@ -67882,15 +67847,15 @@ function isValidBase64EncodedSSECustomerKey(str, options) {
 
 // node_modules/@aws-sdk/client-s3/dist-es/commands/DeleteObjectCommand.js
 init_dist_es26();
-init_dist_es25();
-init_dist_es14();
+var import_middleware_serde7 = __toESM(require_dist_cjs4(), 1);
+init_dist_es15();
 class DeleteObjectCommand extends Command.classBuilder().ep({
   ...commonParams,
   Bucket: { type: "contextParams", name: "Bucket" },
   Key: { type: "contextParams", name: "Key" }
 }).m(function(Command2, cs2, config4, o3) {
   return [
-    getSerdePlugin(config4, this.serialize, this.deserialize),
+    import_middleware_serde7.getSerdePlugin(config4, this.serialize, this.deserialize),
     getEndpointPlugin(config4, Command2.getEndpointParameterInstructions()),
     getThrow200ExceptionsPlugin(config4)
   ];
@@ -67899,15 +67864,15 @@ class DeleteObjectCommand extends Command.classBuilder().ep({
 
 // node_modules/@aws-sdk/client-s3/dist-es/commands/GetObjectCommand.js
 init_dist_es26();
-init_dist_es25();
-init_dist_es14();
+var import_middleware_serde8 = __toESM(require_dist_cjs4(), 1);
+init_dist_es15();
 class GetObjectCommand extends Command.classBuilder().ep({
   ...commonParams,
   Bucket: { type: "contextParams", name: "Bucket" },
   Key: { type: "contextParams", name: "Key" }
 }).m(function(Command2, cs2, config4, o3) {
   return [
-    getSerdePlugin(config4, this.serialize, this.deserialize),
+    import_middleware_serde8.getSerdePlugin(config4, this.serialize, this.deserialize),
     getEndpointPlugin(config4, Command2.getEndpointParameterInstructions()),
     getFlexibleChecksumsPlugin(config4, {
       requestChecksumRequired: false,
@@ -67922,15 +67887,15 @@ class GetObjectCommand extends Command.classBuilder().ep({
 
 // node_modules/@aws-sdk/client-s3/dist-es/commands/HeadObjectCommand.js
 init_dist_es26();
-init_dist_es25();
-init_dist_es14();
+var import_middleware_serde9 = __toESM(require_dist_cjs4(), 1);
+init_dist_es15();
 class HeadObjectCommand extends Command.classBuilder().ep({
   ...commonParams,
   Bucket: { type: "contextParams", name: "Bucket" },
   Key: { type: "contextParams", name: "Key" }
 }).m(function(Command2, cs2, config4, o3) {
   return [
-    getSerdePlugin(config4, this.serialize, this.deserialize),
+    import_middleware_serde9.getSerdePlugin(config4, this.serialize, this.deserialize),
     getEndpointPlugin(config4, Command2.getEndpointParameterInstructions()),
     getThrow200ExceptionsPlugin(config4),
     getSsecPlugin(config4),
@@ -67941,15 +67906,15 @@ class HeadObjectCommand extends Command.classBuilder().ep({
 
 // node_modules/@aws-sdk/client-s3/dist-es/commands/ListObjectsV2Command.js
 init_dist_es26();
-init_dist_es25();
-init_dist_es14();
+var import_middleware_serde10 = __toESM(require_dist_cjs4(), 1);
+init_dist_es15();
 class ListObjectsV2Command extends Command.classBuilder().ep({
   ...commonParams,
   Bucket: { type: "contextParams", name: "Bucket" },
   Prefix: { type: "contextParams", name: "Prefix" }
 }).m(function(Command2, cs2, config4, o3) {
   return [
-    getSerdePlugin(config4, this.serialize, this.deserialize),
+    import_middleware_serde10.getSerdePlugin(config4, this.serialize, this.deserialize),
     getEndpointPlugin(config4, Command2.getEndpointParameterInstructions()),
     getThrow200ExceptionsPlugin(config4)
   ];
@@ -67958,15 +67923,15 @@ class ListObjectsV2Command extends Command.classBuilder().ep({
 
 // node_modules/@aws-sdk/client-s3/dist-es/commands/PutObjectCommand.js
 init_dist_es26();
-init_dist_es25();
-init_dist_es14();
+var import_middleware_serde11 = __toESM(require_dist_cjs4(), 1);
+init_dist_es15();
 class PutObjectCommand extends Command.classBuilder().ep({
   ...commonParams,
   Bucket: { type: "contextParams", name: "Bucket" },
   Key: { type: "contextParams", name: "Key" }
 }).m(function(Command2, cs2, config4, o3) {
   return [
-    getSerdePlugin(config4, this.serialize, this.deserialize),
+    import_middleware_serde11.getSerdePlugin(config4, this.serialize, this.deserialize),
     getEndpointPlugin(config4, Command2.getEndpointParameterInstructions()),
     getFlexibleChecksumsPlugin(config4, {
       requestAlgorithmMember: { httpHeader: "x-amz-sdk-checksum-algorithm", name: "ChecksumAlgorithm" },
@@ -68793,9 +68758,6 @@ function formatSizeModern(bytes) {
 function sanitizeSlug(raw = "") {
   return String(raw).toLowerCase().trim().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48);
 }
-function sanitizeFilename(raw = "file.jar") {
-  return path2.basename(String(raw)).replace(/[^a-zA-Z0-9._-]+/g, "_");
-}
 function formatCommentTextHtml(rawText = "") {
   const escaped = escapeHtml(String(rawText));
   const urlRegex = /(https?:\/\/[^\s<]+)/gi;
@@ -68812,22 +68774,43 @@ async function uploadBufferToR2(key, buffer, contentType) {
     ContentType: contentType || "application/octet-stream"
   }));
 }
-async function isJarMissingInR2(r2Key) {
-  if (!r2Key)
-    return true;
+async function r2ObjectExists(key) {
   try {
     await s32.send(new HeadObjectCommand({
       Bucket: process.env.R2_BUCKET_NAME,
-      Key: r2Key
+      Key: key
     }));
-    return false;
+    return true;
   } catch (err) {
     const code = err?.name || err?.$metadata?.httpStatusCode;
     if (code === "NotFound" || code === 404 || err?.$metadata?.httpStatusCode === 404) {
-      return true;
+      return false;
     }
     throw err;
   }
+}
+async function resolveUniqueR2Key(folderPrefix, originalFilename, defaultExt = ".png") {
+  const cleanFolder = String(folderPrefix).replace(/^\/+|\/+$/g, "");
+  const rawBase = path2.basename(String(originalFilename || `file${defaultExt}`));
+  const sanitized = rawBase.replace(/[^a-zA-Z0-9._-]+/g, "_") || `file${defaultExt}`;
+  const parsed = path2.parse(sanitized);
+  const stem = parsed.name || "file";
+  const ext = parsed.ext || defaultExt;
+  let candidateName = `${stem}${ext}`;
+  let candidateKey = `${cleanFolder}/${candidateName}`;
+  let counter = 2;
+  while (await r2ObjectExists(candidateKey)) {
+    candidateName = `${stem}${counter}${ext}`;
+    candidateKey = `${cleanFolder}/${candidateName}`;
+    counter += 1;
+  }
+  return { filename: candidateName, key: candidateKey };
+}
+async function isJarMissingInR2(r2Key) {
+  if (!r2Key)
+    return true;
+  const exists = await r2ObjectExists(r2Key);
+  return !exists;
 }
 async function deleteOptionalR2Key(key) {
   if (!key)
@@ -70073,22 +70056,24 @@ app.post("/upload", uploadMiddleware.fields([
     if (getGameById(slug)) {
       return renderUploadError(`ID game "${slug}" sudah terdaftar. Gunakan ID lain atau edit game yang sudah ada.`, 409);
     }
-    const jarCleanName = sanitizeFilename(jarFile.originalname || `${slug}.jar`);
-    const finalJarName = jarCleanName.toLowerCase().endsWith(".jar") ? jarCleanName : `${jarCleanName}.jar`;
-    const r2Key = `games/${slug}/${Date.now()}_${finalJarName}`;
+    const rawJarName = jarFile.originalname || `${slug}.jar`;
+    const jarWithExt = rawJarName.toLowerCase().endsWith(".jar") ? rawJarName : `${rawJarName}.jar`;
+    const jarTarget = await resolveUniqueR2Key("games", jarWithExt, ".jar");
+    const r2Key = jarTarget.key;
     await uploadBufferToR2(r2Key, jarFile.buffer, "application/java-archive");
     let coverUrl = "/image/default.png";
     const coverFile = req.files?.cover_file?.[0];
     if (coverFile) {
-      const coverName = `${slug}_${Date.now()}_${sanitizeFilename(coverFile.originalname)}`;
-      await uploadBufferToR2(`covers/${coverName}`, coverFile.buffer, coverFile.mimetype || import_mime_types.default.lookup(coverName) || "image/png");
-      coverUrl = `/image/${coverName}`;
+      const coverTarget = await resolveUniqueR2Key("covers", coverFile.originalname || "cover.png", ".png");
+      await uploadBufferToR2(coverTarget.key, coverFile.buffer, coverFile.mimetype || import_mime_types.default.lookup(coverTarget.filename) || "image/png");
+      coverUrl = `/image/${coverTarget.filename}`;
     }
     let iconName = "default.png";
     const iconFile = req.files?.icon_file?.[0];
     if (iconFile) {
-      iconName = `${slug}_${Date.now()}_${sanitizeFilename(iconFile.originalname)}`;
-      await uploadBufferToR2(`icons/${iconName}`, iconFile.buffer, iconFile.mimetype || import_mime_types.default.lookup(iconName) || "image/png");
+      const iconTarget = await resolveUniqueR2Key("icons", iconFile.originalname || "icon.png", ".png");
+      iconName = iconTarget.filename;
+      await uploadBufferToR2(iconTarget.key, iconFile.buffer, iconFile.mimetype || import_mime_types.default.lookup(iconTarget.filename) || "image/png");
     }
     const version2 = (req.body.version || "1.0").trim();
     const description = (req.body.description || "").trim();
@@ -70178,9 +70163,10 @@ app.post("/edit-game", uploadMiddleware.fields([{ name: "jar_file", maxCount: 1 
     let nextSize = game.size;
     const jarFile = req.files?.jar_file?.[0];
     if (jarFile) {
-      const jarCleanName = sanitizeFilename(jarFile.originalname || `${game.id}.jar`);
-      const finalJarName = jarCleanName.toLowerCase().endsWith(".jar") ? jarCleanName : `${jarCleanName}.jar`;
-      nextR2Key = `games/${game.id}/${Date.now()}_${finalJarName}`;
+      const rawJarName = jarFile.originalname || `${game.id}.jar`;
+      const jarWithExt = rawJarName.toLowerCase().endsWith(".jar") ? rawJarName : `${rawJarName}.jar`;
+      const jarTarget = await resolveUniqueR2Key("games", jarWithExt, ".jar");
+      nextR2Key = jarTarget.key;
       nextSize = jarFile.size || jarFile.buffer.length;
       await uploadBufferToR2(nextR2Key, jarFile.buffer, "application/java-archive");
     }
@@ -70296,9 +70282,9 @@ app.post("/comment", uploadMiddleware.fields([{ name: "comment_image", maxCount:
   let imageKey = null;
   const imgFile = req.files?.comment_image?.[0];
   if (imgFile) {
-    const cleanName = sanitizeFilename(imgFile.originalname || "comment.png");
-    imageKey = `comments/${target_type}/${Date.now()}_${cleanName}`;
-    await uploadBufferToR2(imageKey, imgFile.buffer, imgFile.mimetype || import_mime_types.default.lookup(cleanName) || "image/png");
+    const imgTarget = await resolveUniqueR2Key(`comments/${target_type}`, imgFile.originalname || "comment.png", ".png");
+    imageKey = imgTarget.key;
+    await uploadBufferToR2(imageKey, imgFile.buffer, imgFile.mimetype || import_mime_types.default.lookup(imgTarget.filename) || "image/png");
   }
   createComment({
     userId: req.currentUser.id,
@@ -70346,9 +70332,9 @@ app.post("/forum/post", uploadMiddleware.fields([{ name: "post_image", maxCount:
   let imageKey = null;
   const imgFile = req.files?.post_image?.[0];
   if (imgFile) {
-    const cleanName = sanitizeFilename(imgFile.originalname || "forum.png");
-    imageKey = `forum/${Date.now()}_${cleanName}`;
-    await uploadBufferToR2(imageKey, imgFile.buffer, imgFile.mimetype || import_mime_types.default.lookup(cleanName) || "image/png");
+    const imgTarget = await resolveUniqueR2Key("forum", imgFile.originalname || "forum.png", ".png");
+    imageKey = imgTarget.key;
+    await uploadBufferToR2(imageKey, imgFile.buffer, imgFile.mimetype || import_mime_types.default.lookup(imgTarget.filename) || "image/png");
   }
   createForumPost({
     userId: req.currentUser.id,

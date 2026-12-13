@@ -190,23 +190,49 @@ async function uploadBufferToR2(key, buffer, contentType) {
   );
 }
 
-async function isJarMissingInR2(r2Key) {
-  if (!r2Key) return true;
+async function r2ObjectExists(key) {
   try {
     await s3.send(
       new HeadObjectCommand({
         Bucket: process.env.R2_BUCKET_NAME,
-        Key: r2Key,
+        Key: key,
       })
     );
-    return false;
+    return true;
   } catch (err) {
     const code = err?.name || err?.$metadata?.httpStatusCode;
     if (code === "NotFound" || code === 404 || err?.$metadata?.httpStatusCode === 404) {
-      return true;
+      return false;
     }
     throw err;
   }
+}
+
+async function resolveUniqueR2Key(folderPrefix, originalFilename, defaultExt = ".png") {
+  const cleanFolder = String(folderPrefix).replace(/^\/+|\/+$/g, "");
+  const rawBase = path.basename(String(originalFilename || `file${defaultExt}`));
+  const sanitized = rawBase.replace(/[^a-zA-Z0-9._-]+/g, "_") || `file${defaultExt}`;
+  const parsed = path.parse(sanitized);
+  const stem = parsed.name || "file";
+  const ext = parsed.ext || defaultExt;
+
+  let candidateName = `${stem}${ext}`;
+  let candidateKey = `${cleanFolder}/${candidateName}`;
+  let counter = 2;
+
+  while (await r2ObjectExists(candidateKey)) {
+    candidateName = `${stem}${counter}${ext}`;
+    candidateKey = `${cleanFolder}/${candidateName}`;
+    counter += 1;
+  }
+
+  return { filename: candidateName, key: candidateKey };
+}
+
+async function isJarMissingInR2(r2Key) {
+  if (!r2Key) return true;
+  const exists = await r2ObjectExists(r2Key);
+  return !exists;
 }
 
 async function deleteOptionalR2Key(key) {
@@ -1680,34 +1706,44 @@ app.post(
         );
       }
 
-      const jarCleanName = sanitizeFilename(jarFile.originalname || `${slug}.jar`);
-      const finalJarName = jarCleanName.toLowerCase().endsWith(".jar")
-        ? jarCleanName
-        : `${jarCleanName}.jar`;
-      const r2Key = `games/${slug}/${Date.now()}_${finalJarName}`;
+      const rawJarName = jarFile.originalname || `${slug}.jar`;
+      const jarWithExt = rawJarName.toLowerCase().endsWith(".jar")
+        ? rawJarName
+        : `${rawJarName}.jar`;
+      const jarTarget = await resolveUniqueR2Key("games", jarWithExt, ".jar");
+      const r2Key = jarTarget.key;
 
       await uploadBufferToR2(r2Key, jarFile.buffer, "application/java-archive");
 
       let coverUrl = "/image/default.png";
       const coverFile = req.files?.cover_file?.[0];
       if (coverFile) {
-        const coverName = `${slug}_${Date.now()}_${sanitizeFilename(coverFile.originalname)}`;
-        await uploadBufferToR2(
-          `covers/${coverName}`,
-          coverFile.buffer,
-          coverFile.mimetype || mime.lookup(coverName) || "image/png"
+        const coverTarget = await resolveUniqueR2Key(
+          "covers",
+          coverFile.originalname || "cover.png",
+          ".png"
         );
-        coverUrl = `/image/${coverName}`;
+        await uploadBufferToR2(
+          coverTarget.key,
+          coverFile.buffer,
+          coverFile.mimetype || mime.lookup(coverTarget.filename) || "image/png"
+        );
+        coverUrl = `/image/${coverTarget.filename}`;
       }
 
       let iconName = "default.png";
       const iconFile = req.files?.icon_file?.[0];
       if (iconFile) {
-        iconName = `${slug}_${Date.now()}_${sanitizeFilename(iconFile.originalname)}`;
+        const iconTarget = await resolveUniqueR2Key(
+          "icons",
+          iconFile.originalname || "icon.png",
+          ".png"
+        );
+        iconName = iconTarget.filename;
         await uploadBufferToR2(
-          `icons/${iconName}`,
+          iconTarget.key,
           iconFile.buffer,
-          iconFile.mimetype || mime.lookup(iconName) || "image/png"
+          iconFile.mimetype || mime.lookup(iconTarget.filename) || "image/png"
         );
       }
 
@@ -1822,11 +1858,12 @@ app.post(
       const jarFile = req.files?.jar_file?.[0];
 
       if (jarFile) {
-        const jarCleanName = sanitizeFilename(jarFile.originalname || `${game.id}.jar`);
-        const finalJarName = jarCleanName.toLowerCase().endsWith(".jar")
-          ? jarCleanName
-          : `${jarCleanName}.jar`;
-        nextR2Key = `games/${game.id}/${Date.now()}_${finalJarName}`;
+        const rawJarName = jarFile.originalname || `${game.id}.jar`;
+        const jarWithExt = rawJarName.toLowerCase().endsWith(".jar")
+          ? rawJarName
+          : `${rawJarName}.jar`;
+        const jarTarget = await resolveUniqueR2Key("games", jarWithExt, ".jar");
+        nextR2Key = jarTarget.key;
         nextSize = jarFile.size || jarFile.buffer.length;
         await uploadBufferToR2(nextR2Key, jarFile.buffer, "application/java-archive");
       }
@@ -1973,12 +2010,16 @@ app.post(
     let imageKey = null;
     const imgFile = req.files?.comment_image?.[0];
     if (imgFile) {
-      const cleanName = sanitizeFilename(imgFile.originalname || "comment.png");
-      imageKey = `comments/${target_type}/${Date.now()}_${cleanName}`;
+      const imgTarget = await resolveUniqueR2Key(
+        `comments/${target_type}`,
+        imgFile.originalname || "comment.png",
+        ".png"
+      );
+      imageKey = imgTarget.key;
       await uploadBufferToR2(
         imageKey,
         imgFile.buffer,
-        imgFile.mimetype || mime.lookup(cleanName) || "image/png"
+        imgFile.mimetype || mime.lookup(imgTarget.filename) || "image/png"
       );
     }
 
@@ -2042,12 +2083,16 @@ app.post(
     let imageKey = null;
     const imgFile = req.files?.post_image?.[0];
     if (imgFile) {
-      const cleanName = sanitizeFilename(imgFile.originalname || "forum.png");
-      imageKey = `forum/${Date.now()}_${cleanName}`;
+      const imgTarget = await resolveUniqueR2Key(
+        "forum",
+        imgFile.originalname || "forum.png",
+        ".png"
+      );
+      imageKey = imgTarget.key;
       await uploadBufferToR2(
         imageKey,
         imgFile.buffer,
-        imgFile.mimetype || mime.lookup(cleanName) || "image/png"
+        imgFile.mimetype || mime.lookup(imgTarget.filename) || "image/png"
       );
     }
 

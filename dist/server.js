@@ -49563,39 +49563,29 @@ var init_headStream = __esm(() => {
   };
 });
 
-// node_modules/@smithy/util-uri-escape/dist-es/escape-uri.js
-var escapeUri = (uri) => encodeURIComponent(uri).replace(/[!'()*]/g, hexEncode), hexEncode = (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`;
-
-// node_modules/@smithy/util-uri-escape/dist-es/escape-uri-path.js
-var init_escape_uri_path = () => {};
-
-// node_modules/@smithy/util-uri-escape/dist-es/index.js
-var init_dist_es5 = __esm(() => {
-  init_escape_uri_path();
-});
-
 // node_modules/@smithy/querystring-builder/dist-es/index.js
 function buildQueryString(query) {
   const parts = [];
   for (let key of Object.keys(query).sort()) {
     const value = query[key];
-    key = escapeUri(key);
+    key = import_util_uri_escape.escapeUri(key);
     if (Array.isArray(value)) {
       for (let i = 0, iLen = value.length;i < iLen; i++) {
-        parts.push(`${key}=${escapeUri(value[i])}`);
+        parts.push(`${key}=${import_util_uri_escape.escapeUri(value[i])}`);
       }
     } else {
       let qsEntry = key;
       if (value || typeof value === "string") {
-        qsEntry += `=${escapeUri(value)}`;
+        qsEntry += `=${import_util_uri_escape.escapeUri(value)}`;
       }
       parts.push(qsEntry);
     }
   }
   return parts.join("&");
 }
-var init_dist_es6 = __esm(() => {
-  init_dist_es5();
+var import_util_uri_escape;
+var init_dist_es5 = __esm(() => {
+  import_util_uri_escape = __toESM(require_dist_cjs9(), 1);
 });
 
 // node_modules/@smithy/node-http-handler/dist-es/constants.js
@@ -49965,7 +49955,7 @@ or increase socketAcquisitionWarningTimeout=(millis) in the NodeHttpHandler conf
 var DEFAULT_REQUEST_TIMEOUT = 0;
 var init_node_http_handler = __esm(() => {
   init_dist_es();
-  init_dist_es6();
+  init_dist_es5();
   init_constants();
   init_get_transformed_headers();
   init_set_connection_timeout();
@@ -49986,7 +49976,7 @@ var init_node_http2_connection_manager = __esm(() => {
 // node_modules/@smithy/node-http-handler/dist-es/node-http2-handler.js
 var init_node_http2_handler = __esm(() => {
   init_dist_es();
-  init_dist_es6();
+  init_dist_es5();
   init_get_transformed_headers();
   init_node_http2_connection_manager();
   init_write_request_body();
@@ -50053,7 +50043,7 @@ var init_stream_collector = __esm(() => {
 });
 
 // node_modules/@smithy/node-http-handler/dist-es/index.js
-var init_dist_es7 = __esm(() => {
+var init_dist_es6 = __esm(() => {
   init_node_http_handler();
   init_node_http2_handler();
   init_stream_collector();
@@ -50061,7 +50051,7 @@ var init_dist_es7 = __esm(() => {
 // node_modules/@smithy/fetch-http-handler/dist-es/fetch-http-handler.js
 var init_fetch_http_handler = __esm(() => {
   init_dist_es();
-  init_dist_es6();
+  init_dist_es5();
 });
 
 // node_modules/@smithy/fetch-http-handler/dist-es/stream-collector.js
@@ -50122,50 +50112,13 @@ var init_stream_collector2 = __esm(() => {
 });
 
 // node_modules/@smithy/fetch-http-handler/dist-es/index.js
-var init_dist_es8 = __esm(() => {
+var init_dist_es7 = __esm(() => {
   init_fetch_http_handler();
   init_stream_collector2();
 });
 
-// node_modules/@smithy/util-hex-encoding/dist-es/index.js
-function fromHex(encoded) {
-  if (encoded.length % 2 !== 0) {
-    throw new Error("Hex encoded strings must have an even number length");
-  }
-  const out = new Uint8Array(encoded.length / 2);
-  for (let i = 0;i < encoded.length; i += 2) {
-    const encodedByte = encoded.slice(i, i + 2).toLowerCase();
-    if (encodedByte in HEX_TO_SHORT) {
-      out[i / 2] = HEX_TO_SHORT[encodedByte];
-    } else {
-      throw new Error(`Cannot decode unrecognized sequence ${encodedByte} as hexadecimal`);
-    }
-  }
-  return out;
-}
-function toHex(bytes) {
-  let out = "";
-  for (let i = 0;i < bytes.byteLength; i++) {
-    out += SHORT_TO_HEX[bytes[i]];
-  }
-  return out;
-}
-var SHORT_TO_HEX, HEX_TO_SHORT;
-var init_dist_es9 = __esm(() => {
-  SHORT_TO_HEX = {};
-  HEX_TO_SHORT = {};
-  for (let i = 0;i < 256; i++) {
-    let encodedByte = i.toString(16).toLowerCase();
-    if (encodedByte.length === 1) {
-      encodedByte = `0${encodedByte}`;
-    }
-    SHORT_TO_HEX[i] = encodedByte;
-    HEX_TO_SHORT[encodedByte] = i;
-  }
-});
-
 // node_modules/@smithy/util-stream/dist-es/sdk-stream-mixin.browser.js
-var ERR_MSG_STREAM_HAS_BEEN_TRANSFORMED = "The stream has already been transformed.", sdkStreamMixin2 = (stream) => {
+var import_util_hex_encoding, ERR_MSG_STREAM_HAS_BEEN_TRANSFORMED = "The stream has already been transformed.", sdkStreamMixin2 = (stream) => {
   if (!isBlobInstance(stream) && !isReadableStream2(stream)) {
     const name = stream?.__proto__?.constructor?.name || stream;
     throw new Error(`Unexpected stream implementation, expect Blob or ReadableStream, got ${name}`);
@@ -50192,7 +50145,7 @@ var ERR_MSG_STREAM_HAS_BEEN_TRANSFORMED = "The stream has already been transform
       if (encoding === "base64") {
         return toBase642(buf);
       } else if (encoding === "hex") {
-        return toHex(buf);
+        return import_util_hex_encoding.toHex(buf);
       } else if (encoding === undefined || encoding === "utf8" || encoding === "utf-8") {
         return toUtf8(buf);
       } else if (typeof TextDecoder === "function") {
@@ -50217,9 +50170,9 @@ var ERR_MSG_STREAM_HAS_BEEN_TRANSFORMED = "The stream has already been transform
   });
 }, isBlobInstance = (stream) => typeof Blob === "function" && stream instanceof Blob;
 var init_sdk_stream_mixin_browser = __esm(() => {
-  init_dist_es8();
+  init_dist_es7();
   init_dist_es4();
-  init_dist_es9();
+  import_util_hex_encoding = __toESM(require_dist_cjs13(), 1);
   init_dist_es3();
 });
 
@@ -50269,7 +50222,7 @@ var ERR_MSG_STREAM_HAS_BEEN_TRANSFORMED2 = "The stream has already been transfor
   });
 };
 var init_sdk_stream_mixin = __esm(() => {
-  init_dist_es7();
+  init_dist_es6();
   init_dist_es2();
   init_sdk_stream_mixin_browser();
 });
@@ -50298,7 +50251,7 @@ async function splitStream3(stream) {
 var init_splitStream = () => {};
 
 // node_modules/@smithy/util-stream/dist-es/index.js
-var init_dist_es10 = __esm(() => {
+var init_dist_es8 = __esm(() => {
   init_Uint8ArrayBlobAdapter();
   init_ChecksumStream();
   init_createChecksumStream();
@@ -50307,6 +50260,25 @@ var init_dist_es10 = __esm(() => {
   init_headStream();
   init_sdk_stream_mixin();
   init_splitStream();
+});
+
+// node_modules/@smithy/util-middleware/dist-es/getSmithyContext.js
+var import_types4, getSmithyContext = (context) => context[import_types4.SMITHY_CONTEXT_KEY] || (context[import_types4.SMITHY_CONTEXT_KEY] = {});
+var init_getSmithyContext = __esm(() => {
+  import_types4 = __toESM(require_dist_cjs(), 1);
+});
+
+// node_modules/@smithy/util-middleware/dist-es/normalizeProvider.js
+var normalizeProvider = (input) => {
+  if (typeof input === "function")
+    return input;
+  const promisified = Promise.resolve(input);
+  return () => promisified;
+};
+
+// node_modules/@smithy/util-middleware/dist-es/index.js
+var init_dist_es9 = __esm(() => {
+  init_getSmithyContext();
 });
 
 // node_modules/@aws-sdk/middleware-host-header/dist-es/index.js
@@ -50333,7 +50305,7 @@ var hostHeaderMiddleware = (options) => (next) => async (args) => {
     clientStack.add(hostHeaderMiddleware(options), hostHeaderMiddlewareOptions);
   }
 });
-var init_dist_es11 = __esm(() => {
+var init_dist_es10 = __esm(() => {
   init_dist_es();
   hostHeaderMiddlewareOptions = {
     name: "hostHeaderMiddleware",
@@ -50389,7 +50361,7 @@ var init_loggerMiddleware = __esm(() => {
 });
 
 // node_modules/@aws-sdk/middleware-logger/dist-es/index.js
-var init_dist_es12 = __esm(() => {
+var init_dist_es11 = __esm(() => {
   init_loggerMiddleware();
 });
 
@@ -50418,7 +50390,7 @@ var TRACE_ID_HEADER_NAME = "X-Amzn-Trace-Id", ENV_LAMBDA_FUNCTION_NAME = "AWS_LA
     clientStack.add(recursionDetectionMiddleware(options), addRecursionDetectionMiddlewareOptions);
   }
 });
-var init_dist_es13 = __esm(() => {
+var init_dist_es12 = __esm(() => {
   init_dist_es();
   addRecursionDetectionMiddlewareOptions = {
     step: "build",
@@ -50695,7 +50667,7 @@ var init_MiddlewareStack = __esm(() => {
 });
 
 // node_modules/@smithy/middleware-stack/dist-es/index.js
-var init_dist_es14 = __esm(() => {
+var init_dist_es13 = __esm(() => {
   init_MiddlewareStack();
 });
 
@@ -50737,7 +50709,7 @@ class Client {
   }
 }
 var init_client = __esm(() => {
-  init_dist_es14();
+  init_dist_es13();
 });
 
 // node_modules/@smithy/smithy-client/dist-es/collect-stream-body.js
@@ -50766,7 +50738,7 @@ class Command {
       commandName,
       inputFilterSensitiveLog,
       outputFilterSensitiveLog,
-      [import_types4.SMITHY_CONTEXT_KEY]: {
+      [import_types5.SMITHY_CONTEXT_KEY]: {
         commandInstance: this,
         ...smithyContext
       },
@@ -50867,10 +50839,10 @@ class ClassBuilder {
     };
   }
 }
-var import_types4;
+var import_types5;
 var init_command = __esm(() => {
-  init_dist_es14();
-  import_types4 = __toESM(require_dist_cjs(), 1);
+  init_dist_es13();
+  import_types5 = __toESM(require_dist_cjs(), 1);
 });
 
 // node_modules/@smithy/smithy-client/dist-es/constants.js
@@ -51008,10 +50980,10 @@ var init_extended_encode_uri_component = __esm(() => {
 });
 
 // node_modules/@smithy/smithy-client/dist-es/extensions/checksum.js
-var import_types5, getChecksumConfiguration = (runtimeConfig) => {
+var import_types6, getChecksumConfiguration = (runtimeConfig) => {
   const checksumAlgorithms = [];
-  for (const id in import_types5.AlgorithmId) {
-    const algorithmId = import_types5.AlgorithmId[id];
+  for (const id in import_types6.AlgorithmId) {
+    const algorithmId = import_types6.AlgorithmId[id];
     if (runtimeConfig[algorithmId] === undefined) {
       continue;
     }
@@ -51036,7 +51008,7 @@ var import_types5, getChecksumConfiguration = (runtimeConfig) => {
   return runtimeConfig;
 };
 var init_checksum = __esm(() => {
-  import_types5 = __toESM(require_dist_cjs(), 1);
+  import_types6 = __toESM(require_dist_cjs(), 1);
 });
 
 // node_modules/@smithy/smithy-client/dist-es/extensions/retry.js
@@ -51256,7 +51228,7 @@ __export(exports_dist_es, {
   Command: () => Command,
   Client: () => Client
 });
-var init_dist_es15 = __esm(() => {
+var init_dist_es14 = __esm(() => {
   init_client();
   init_collect_stream_body();
   init_command();
@@ -51288,7 +51260,7 @@ var init_types2 = __esm(() => {
 });
 
 // node_modules/@smithy/util-config-provider/dist-es/index.js
-var init_dist_es16 = __esm(() => {
+var init_dist_es15 = __esm(() => {
   init_types2();
 });
 
@@ -51515,7 +51487,7 @@ var isSet = (value) => value != null;
 var not = (value) => !value;
 
 // node_modules/@smithy/util-endpoints/dist-es/lib/parseURL.js
-var import_types9, DEFAULT_PORTS, parseURL = (value) => {
+var import_types10, DEFAULT_PORTS, parseURL = (value) => {
   const whatwgURL = (() => {
     try {
       if (value instanceof URL) {
@@ -51542,7 +51514,7 @@ var import_types9, DEFAULT_PORTS, parseURL = (value) => {
     return null;
   }
   const scheme = protocol.slice(0, -1);
-  if (!Object.values(import_types9.EndpointURLScheme).includes(scheme)) {
+  if (!Object.values(import_types10.EndpointURLScheme).includes(scheme)) {
     return null;
   }
   const isIp = isIpAddress2(hostname);
@@ -51557,11 +51529,11 @@ var import_types9, DEFAULT_PORTS, parseURL = (value) => {
   };
 };
 var init_parseURL = __esm(() => {
-  import_types9 = __toESM(require_dist_cjs(), 1);
+  import_types10 = __toESM(require_dist_cjs(), 1);
   init_isIpAddress();
   DEFAULT_PORTS = {
-    [import_types9.EndpointURLScheme.HTTP]: 80,
-    [import_types9.EndpointURLScheme.HTTPS]: 443
+    [import_types10.EndpointURLScheme.HTTP]: 80,
+    [import_types10.EndpointURLScheme.HTTPS]: 443
   };
 });
 
@@ -51926,7 +51898,7 @@ var init_resolveEndpoint = __esm(() => {
 });
 
 // node_modules/@smithy/util-endpoints/dist-es/index.js
-var init_dist_es17 = __esm(() => {
+var init_dist_es16 = __esm(() => {
   init_isIpAddress();
   init_isValidHostLabel();
   init_customEndpointFunctions();
@@ -51936,7 +51908,7 @@ var init_dist_es17 = __esm(() => {
 
 // node_modules/@aws-sdk/util-endpoints/dist-es/lib/isIpAddress.js
 var init_isIpAddress2 = __esm(() => {
-  init_dist_es17();
+  init_dist_es16();
 });
 
 // node_modules/@aws-sdk/util-endpoints/dist-es/lib/aws/isVirtualHostableS3Bucket.js
@@ -51964,7 +51936,7 @@ var isVirtualHostableS3Bucket = (value, allowSubDomains = false) => {
   return true;
 };
 var init_isVirtualHostableS3Bucket = __esm(() => {
-  init_dist_es17();
+  init_dist_es16();
   init_isIpAddress2();
 });
 
@@ -52290,7 +52262,7 @@ var init_partition = __esm(() => {
 // node_modules/@aws-sdk/util-endpoints/dist-es/aws.js
 var awsEndpointFunctions;
 var init_aws = __esm(() => {
-  init_dist_es17();
+  init_dist_es16();
   init_isVirtualHostableS3Bucket();
   init_partition();
   awsEndpointFunctions = {
@@ -52303,12 +52275,12 @@ var init_aws = __esm(() => {
 
 // node_modules/@aws-sdk/util-endpoints/dist-es/resolveEndpoint.js
 var init_resolveEndpoint2 = __esm(() => {
-  init_dist_es17();
+  init_dist_es16();
 });
 
 // node_modules/@aws-sdk/util-endpoints/dist-es/types/EndpointError.js
 var init_EndpointError2 = __esm(() => {
-  init_dist_es17();
+  init_dist_es16();
 });
 
 // node_modules/@aws-sdk/util-endpoints/dist-es/types/EndpointRuleObject.js
@@ -52337,7 +52309,7 @@ var init_types4 = __esm(() => {
 });
 
 // node_modules/@aws-sdk/util-endpoints/dist-es/index.js
-var init_dist_es18 = __esm(() => {
+var init_dist_es17 = __esm(() => {
   init_aws();
   init_partition();
   init_isIpAddress2();
@@ -52483,7 +52455,7 @@ var userAgentMiddleware = (options) => (next, context) => async (args) => {
   }
 });
 var init_user_agent_middleware = __esm(() => {
-  init_dist_es18();
+  init_dist_es17();
   init_dist_es();
   init_check_features();
   init_constants2();
@@ -52497,7 +52469,7 @@ var init_user_agent_middleware = __esm(() => {
 });
 
 // node_modules/@aws-sdk/middleware-user-agent/dist-es/index.js
-var init_dist_es19 = __esm(() => {
+var init_dist_es18 = __esm(() => {
   init_configurations();
   init_user_agent_middleware();
 });
@@ -52505,7 +52477,7 @@ var init_dist_es19 = __esm(() => {
 // node_modules/@smithy/config-resolver/dist-es/endpointsConfig/NodeUseDualstackEndpointConfigOptions.js
 var ENV_USE_DUALSTACK_ENDPOINT = "AWS_USE_DUALSTACK_ENDPOINT", CONFIG_USE_DUALSTACK_ENDPOINT = "use_dualstack_endpoint", NODE_USE_DUALSTACK_ENDPOINT_CONFIG_OPTIONS;
 var init_NodeUseDualstackEndpointConfigOptions = __esm(() => {
-  init_dist_es16();
+  init_dist_es15();
   NODE_USE_DUALSTACK_ENDPOINT_CONFIG_OPTIONS = {
     environmentVariableSelector: (env) => booleanSelector(env, ENV_USE_DUALSTACK_ENDPOINT, SelectorType2.ENV),
     configFileSelector: (profile) => booleanSelector(profile, CONFIG_USE_DUALSTACK_ENDPOINT, SelectorType2.CONFIG),
@@ -52516,7 +52488,7 @@ var init_NodeUseDualstackEndpointConfigOptions = __esm(() => {
 // node_modules/@smithy/config-resolver/dist-es/endpointsConfig/NodeUseFipsEndpointConfigOptions.js
 var ENV_USE_FIPS_ENDPOINT = "AWS_USE_FIPS_ENDPOINT", CONFIG_USE_FIPS_ENDPOINT = "use_fips_endpoint", NODE_USE_FIPS_ENDPOINT_CONFIG_OPTIONS;
 var init_NodeUseFipsEndpointConfigOptions = __esm(() => {
-  init_dist_es16();
+  init_dist_es15();
   NODE_USE_FIPS_ENDPOINT_CONFIG_OPTIONS = {
     environmentVariableSelector: (env) => booleanSelector(env, ENV_USE_FIPS_ENDPOINT, SelectorType2.ENV),
     configFileSelector: (profile) => booleanSelector(profile, CONFIG_USE_FIPS_ENDPOINT, SelectorType2.CONFIG),
@@ -52525,14 +52497,12 @@ var init_NodeUseFipsEndpointConfigOptions = __esm(() => {
 });
 
 // node_modules/@smithy/config-resolver/dist-es/endpointsConfig/resolveCustomEndpointsConfig.js
-var import_util_middleware4;
 var init_resolveCustomEndpointsConfig = __esm(() => {
-  import_util_middleware4 = __toESM(require_dist_cjs3(), 1);
+  init_dist_es9();
 });
 // node_modules/@smithy/config-resolver/dist-es/endpointsConfig/resolveEndpointsConfig.js
-var import_util_middleware5;
 var init_resolveEndpointsConfig = __esm(() => {
-  import_util_middleware5 = __toESM(require_dist_cjs3(), 1);
+  init_dist_es9();
 });
 
 // node_modules/@smithy/config-resolver/dist-es/endpointsConfig/index.js
@@ -52614,7 +52584,7 @@ var init_regionInfo = __esm(() => {
 });
 
 // node_modules/@smithy/config-resolver/dist-es/index.js
-var init_dist_es20 = __esm(() => {
+var init_dist_es19 = __esm(() => {
   init_endpointsConfig();
   init_regionConfig();
   init_regionInfo();
@@ -52647,7 +52617,7 @@ var CONTENT_LENGTH_HEADER2 = "content-length", contentLengthMiddlewareOptions, g
     clientStack.add(contentLengthMiddleware(options.bodyLengthChecker), contentLengthMiddlewareOptions);
   }
 });
-var init_dist_es21 = __esm(() => {
+var init_dist_es20 = __esm(() => {
   init_dist_es();
   contentLengthMiddlewareOptions = {
     step: "build",
@@ -52736,154 +52706,21 @@ var createConfigValueProvider = (configKey, canonicalEndpointParamKey, config2) 
   return configProvider;
 };
 
-// node_modules/@smithy/property-provider/dist-es/ProviderError.js
-var ProviderError;
-var init_ProviderError = __esm(() => {
-  ProviderError = class ProviderError extends Error {
-    constructor(message, options = true) {
-      let logger2;
-      let tryNextLink = true;
-      if (typeof options === "boolean") {
-        logger2 = undefined;
-        tryNextLink = options;
-      } else if (options != null && typeof options === "object") {
-        logger2 = options.logger;
-        tryNextLink = options.tryNextLink ?? true;
-      }
-      super(message);
-      this.name = "ProviderError";
-      this.tryNextLink = tryNextLink;
-      Object.setPrototypeOf(this, ProviderError.prototype);
-      logger2?.debug?.(`@smithy/property-provider ${tryNextLink ? "->" : "(!)"} ${message}`);
-    }
-    static from(error, options = true) {
-      return Object.assign(new this(error.message, options), error);
-    }
-  };
-});
-
-// node_modules/@smithy/property-provider/dist-es/CredentialsProviderError.js
-var CredentialsProviderError;
-var init_CredentialsProviderError = __esm(() => {
-  init_ProviderError();
-  CredentialsProviderError = class CredentialsProviderError extends ProviderError {
-    constructor(message, options = true) {
-      super(message, options);
-      this.name = "CredentialsProviderError";
-      Object.setPrototypeOf(this, CredentialsProviderError.prototype);
-    }
-  };
-});
-
-// node_modules/@smithy/property-provider/dist-es/TokenProviderError.js
-var TokenProviderError;
-var init_TokenProviderError = __esm(() => {
-  init_ProviderError();
-  TokenProviderError = class TokenProviderError extends ProviderError {
-    constructor(message, options = true) {
-      super(message, options);
-      this.name = "TokenProviderError";
-      Object.setPrototypeOf(this, TokenProviderError.prototype);
-    }
-  };
-});
-
-// node_modules/@smithy/property-provider/dist-es/chain.js
-var chain = (...providers) => async () => {
-  if (providers.length === 0) {
-    throw new ProviderError("No providers in chain");
-  }
-  let lastProviderError;
-  for (const provider of providers) {
-    try {
-      const credentials = await provider();
-      return credentials;
-    } catch (err) {
-      lastProviderError = err;
-      if (err?.tryNextLink) {
-        continue;
-      }
-      throw err;
-    }
-  }
-  throw lastProviderError;
-};
-var init_chain = __esm(() => {
-  init_ProviderError();
-});
-
-// node_modules/@smithy/property-provider/dist-es/fromStatic.js
-var fromStatic = (staticValue) => () => Promise.resolve(staticValue);
-
-// node_modules/@smithy/property-provider/dist-es/memoize.js
-var memoize = (provider, isExpired, requiresRefresh) => {
-  let resolved;
-  let pending;
-  let hasResult;
-  let isConstant = false;
-  const coalesceProvider = async () => {
-    if (!pending) {
-      pending = provider();
-    }
-    try {
-      resolved = await pending;
-      hasResult = true;
-      isConstant = false;
-    } finally {
-      pending = undefined;
-    }
-    return resolved;
-  };
-  if (isExpired === undefined) {
-    return async (options) => {
-      if (!hasResult || options?.forceRefresh) {
-        resolved = await coalesceProvider();
-      }
-      return resolved;
-    };
-  }
-  return async (options) => {
-    if (!hasResult || options?.forceRefresh) {
-      resolved = await coalesceProvider();
-    }
-    if (isConstant) {
-      return resolved;
-    }
-    if (requiresRefresh && !requiresRefresh(resolved)) {
-      isConstant = true;
-      return resolved;
-    }
-    if (isExpired(resolved)) {
-      await coalesceProvider();
-      return resolved;
-    }
-    return resolved;
-  };
-};
-
-// node_modules/@smithy/property-provider/dist-es/index.js
-var init_dist_es22 = __esm(() => {
-  init_CredentialsProviderError();
-  init_ProviderError();
-  init_TokenProviderError();
-  init_chain();
-});
-
 // node_modules/@smithy/node-config-provider/dist-es/getSelectorName.js
 function getSelectorName(functionString) {
   try {
-    const constants4 = new Set(Array.from(functionString.match(/([A-Z_]){3,}/g) ?? []));
-    constants4.delete("CONFIG");
-    constants4.delete("CONFIG_PREFIX_SEPARATOR");
-    constants4.delete("ENV");
-    return [...constants4].join(", ");
+    const constants3 = new Set(Array.from(functionString.match(/([A-Z_]){3,}/g) ?? []));
+    constants3.delete("CONFIG");
+    constants3.delete("CONFIG_PREFIX_SEPARATOR");
+    constants3.delete("ENV");
+    return [...constants3].join(", ");
   } catch (e) {
     return functionString;
   }
 }
 
 // node_modules/@smithy/node-config-provider/dist-es/fromEnv.js
-var fromEnv = (envVarSelector, options) => async () => {
+var import_property_provider, fromEnv = (envVarSelector, options) => async () => {
   try {
     const config2 = envVarSelector(process.env, options);
     if (config2 === undefined) {
@@ -52891,11 +52728,11 @@ var fromEnv = (envVarSelector, options) => async () => {
     }
     return config2;
   } catch (e) {
-    throw new CredentialsProviderError(e.message || `Not found in ENV: ${getSelectorName(envVarSelector.toString())}`, { logger: options?.logger });
+    throw new import_property_provider.CredentialsProviderError(e.message || `Not found in ENV: ${getSelectorName(envVarSelector.toString())}`, { logger: options?.logger });
   }
 };
 var init_fromEnv = __esm(() => {
-  init_dist_es22();
+  import_property_provider = __toESM(require_dist_cjs16(), 1);
 });
 
 // node_modules/@smithy/shared-ini-file-loader/dist-es/getHomeDir.js
@@ -52951,22 +52788,22 @@ var init_getSSOTokenFromFile = __esm(() => {
 });
 
 // node_modules/@smithy/shared-ini-file-loader/dist-es/getConfigData.js
-var import_types18, getConfigData = (data) => Object.entries(data).filter(([key]) => {
+var import_types19, getConfigData = (data) => Object.entries(data).filter(([key]) => {
   const indexOfSeparator = key.indexOf(CONFIG_PREFIX_SEPARATOR);
   if (indexOfSeparator === -1) {
     return false;
   }
-  return Object.values(import_types18.IniSectionType).includes(key.substring(0, indexOfSeparator));
+  return Object.values(import_types19.IniSectionType).includes(key.substring(0, indexOfSeparator));
 }).reduce((acc, [key, value]) => {
   const indexOfSeparator = key.indexOf(CONFIG_PREFIX_SEPARATOR);
-  const updatedKey = key.substring(0, indexOfSeparator) === import_types18.IniSectionType.PROFILE ? key.substring(indexOfSeparator + 1) : key;
+  const updatedKey = key.substring(0, indexOfSeparator) === import_types19.IniSectionType.PROFILE ? key.substring(indexOfSeparator + 1) : key;
   acc[updatedKey] = value;
   return acc;
 }, {
   ...data.default && { default: data.default }
 });
 var init_getConfigData = __esm(() => {
-  import_types18 = __toESM(require_dist_cjs(), 1);
+  import_types19 = __toESM(require_dist_cjs(), 1);
   init_loadSharedConfigFiles();
 });
 
@@ -52985,7 +52822,7 @@ var init_getCredentialsFilepath = __esm(() => {
 });
 
 // node_modules/@smithy/shared-ini-file-loader/dist-es/parseIni.js
-var import_types19, prefixKeyRegex, profileNameBlockList, parseIni = (iniData) => {
+var import_types20, prefixKeyRegex, profileNameBlockList, parseIni = (iniData) => {
   const map2 = {};
   let currentSection;
   let currentSubSection;
@@ -52999,7 +52836,7 @@ var import_types19, prefixKeyRegex, profileNameBlockList, parseIni = (iniData) =
       const matches = prefixKeyRegex.exec(sectionName);
       if (matches) {
         const [, prefix, , name] = matches;
-        if (Object.values(import_types19.IniSectionType).includes(prefix)) {
+        if (Object.values(import_types20.IniSectionType).includes(prefix)) {
           currentSection = [prefix, name].join(CONFIG_PREFIX_SEPARATOR);
         }
       } else {
@@ -53031,7 +52868,7 @@ var import_types19, prefixKeyRegex, profileNameBlockList, parseIni = (iniData) =
   return map2;
 };
 var init_parseIni = __esm(() => {
-  import_types19 = __toESM(require_dist_cjs(), 1);
+  import_types20 = __toESM(require_dist_cjs(), 1);
   init_loadSharedConfigFiles();
   prefixKeyRegex = /^([\w-]+)\s(["'])?([\w-@\+\.%:/]+)\2$/;
   profileNameBlockList = ["__proto__", "profile __proto__"];
@@ -53087,9 +52924,9 @@ var init_loadSharedConfigFiles = __esm(() => {
 });
 
 // node_modules/@smithy/shared-ini-file-loader/dist-es/getSsoSessionData.js
-var import_types20, getSsoSessionData = (data) => Object.entries(data).filter(([key]) => key.startsWith(import_types20.IniSectionType.SSO_SESSION + CONFIG_PREFIX_SEPARATOR)).reduce((acc, [key, value]) => ({ ...acc, [key.substring(key.indexOf(CONFIG_PREFIX_SEPARATOR) + 1)]: value }), {});
+var import_types21, getSsoSessionData = (data) => Object.entries(data).filter(([key]) => key.startsWith(import_types21.IniSectionType.SSO_SESSION + CONFIG_PREFIX_SEPARATOR)).reduce((acc, [key, value]) => ({ ...acc, [key.substring(key.indexOf(CONFIG_PREFIX_SEPARATOR) + 1)]: value }), {});
 var init_getSsoSessionData = __esm(() => {
-  import_types20 = __toESM(require_dist_cjs(), 1);
+  import_types21 = __toESM(require_dist_cjs(), 1);
   init_loadSharedConfigFiles();
 });
 
@@ -53130,7 +52967,7 @@ var init_parseKnownFiles = __esm(() => {
 var init_types5 = () => {};
 
 // node_modules/@smithy/shared-ini-file-loader/dist-es/index.js
-var init_dist_es23 = __esm(() => {
+var init_dist_es21 = __esm(() => {
   init_getHomeDir();
   init_getSSOTokenFilepath();
   init_getSSOTokenFromFile();
@@ -53141,7 +52978,7 @@ var init_dist_es23 = __esm(() => {
 });
 
 // node_modules/@smithy/node-config-provider/dist-es/fromSharedConfigFiles.js
-var fromSharedConfigFiles = (configSelector, { preferredFile = "config", ...init } = {}) => async () => {
+var import_property_provider2, fromSharedConfigFiles = (configSelector, { preferredFile = "config", ...init } = {}) => async () => {
   const profile = getProfileName(init);
   const { configFile, credentialsFile } = await loadSharedConfigFiles(init);
   const profileFromCredentials = credentialsFile[profile] || {};
@@ -53155,35 +52992,35 @@ var fromSharedConfigFiles = (configSelector, { preferredFile = "config", ...init
     }
     return configValue;
   } catch (e) {
-    throw new CredentialsProviderError(e.message || `Not found in config files w/ profile [${profile}]: ${getSelectorName(configSelector.toString())}`, { logger: init.logger });
+    throw new import_property_provider2.CredentialsProviderError(e.message || `Not found in config files w/ profile [${profile}]: ${getSelectorName(configSelector.toString())}`, { logger: init.logger });
   }
 };
 var init_fromSharedConfigFiles = __esm(() => {
-  init_dist_es22();
-  init_dist_es23();
+  import_property_provider2 = __toESM(require_dist_cjs16(), 1);
+  init_dist_es21();
 });
 
 // node_modules/@smithy/node-config-provider/dist-es/fromStatic.js
-var isFunction = (func) => typeof func === "function", fromStatic3 = (defaultValue) => isFunction(defaultValue) ? async () => await defaultValue() : fromStatic(defaultValue);
+var import_property_provider3, isFunction = (func) => typeof func === "function", fromStatic = (defaultValue) => isFunction(defaultValue) ? async () => await defaultValue() : import_property_provider3.fromStatic(defaultValue);
 var init_fromStatic = __esm(() => {
-  init_dist_es22();
+  import_property_provider3 = __toESM(require_dist_cjs16(), 1);
 });
 
 // node_modules/@smithy/node-config-provider/dist-es/configLoader.js
-var loadConfig = ({ environmentVariableSelector, configFileSelector, default: defaultValue }, configuration = {}) => {
+var import_property_provider4, loadConfig = ({ environmentVariableSelector, configFileSelector, default: defaultValue }, configuration = {}) => {
   const { signingName, logger: logger2 } = configuration;
   const envOptions = { signingName, logger: logger2 };
-  return memoize(chain(fromEnv(environmentVariableSelector, envOptions), fromSharedConfigFiles(configFileSelector, configuration), fromStatic3(defaultValue)));
+  return import_property_provider4.memoize(import_property_provider4.chain(fromEnv(environmentVariableSelector, envOptions), fromSharedConfigFiles(configFileSelector, configuration), fromStatic(defaultValue)));
 };
 var init_configLoader = __esm(() => {
-  init_dist_es22();
+  import_property_provider4 = __toESM(require_dist_cjs16(), 1);
   init_fromEnv();
   init_fromSharedConfigFiles();
   init_fromStatic();
 });
 
 // node_modules/@smithy/node-config-provider/dist-es/index.js
-var init_dist_es24 = __esm(() => {
+var init_dist_es22 = __esm(() => {
   init_configLoader();
 });
 
@@ -53217,13 +53054,13 @@ var ENV_ENDPOINT_URL = "AWS_ENDPOINT_URL", CONFIG_ENDPOINT_URL = "endpoint_url",
   default: undefined
 });
 var init_getEndpointUrlConfig = __esm(() => {
-  init_dist_es23();
+  init_dist_es21();
 });
 
 // node_modules/@smithy/middleware-endpoint/dist-es/adaptors/getEndpointFromConfig.js
 var getEndpointFromConfig = async (serviceId) => loadConfig(getEndpointUrlConfig(serviceId ?? ""))();
 var init_getEndpointFromConfig = __esm(() => {
-  init_dist_es24();
+  init_dist_es22();
   init_getEndpointUrlConfig();
 });
 
@@ -53268,7 +53105,7 @@ var parseUrl = (url) => {
     query
   };
 };
-var init_dist_es25 = () => {};
+var init_dist_es23 = () => {};
 
 // node_modules/@smithy/middleware-endpoint/dist-es/adaptors/toEndpointV1.js
 var toEndpointV1 = (endpoint) => {
@@ -53281,7 +53118,7 @@ var toEndpointV1 = (endpoint) => {
   return parseUrl(endpoint);
 };
 var init_toEndpointV1 = __esm(() => {
-  init_dist_es25();
+  init_dist_es23();
 });
 
 // node_modules/@smithy/middleware-endpoint/dist-es/adaptors/getEndpointFromInstructions.js
@@ -53346,7 +53183,7 @@ var init_adaptors = __esm(() => {
 });
 
 // node_modules/@smithy/middleware-endpoint/dist-es/endpointMiddleware.js
-var import_core7, import_util_middleware6, endpointMiddleware = ({ config: config2, instructions }) => {
+var import_core7, endpointMiddleware = ({ config: config2, instructions }) => {
   return (next, context) => async (args) => {
     if (config2.endpoint) {
       import_core7.setFeature(context, "ENDPOINT_OVERRIDE", "N");
@@ -53362,7 +53199,7 @@ var import_core7, import_util_middleware6, endpointMiddleware = ({ config: confi
     if (authScheme) {
       context["signing_region"] = authScheme.signingRegion;
       context["signing_service"] = authScheme.signingName;
-      const smithyContext = import_util_middleware6.getSmithyContext(context);
+      const smithyContext = getSmithyContext(context);
       const httpAuthOption = smithyContext?.selectedHttpAuthScheme?.httpAuthOption;
       if (httpAuthOption) {
         httpAuthOption.signingProperties = Object.assign(httpAuthOption.signingProperties || {}, {
@@ -53381,12 +53218,112 @@ var import_core7, import_util_middleware6, endpointMiddleware = ({ config: confi
 };
 var init_endpointMiddleware = __esm(() => {
   import_core7 = __toESM(require_dist_cjs15(), 1);
-  import_util_middleware6 = __toESM(require_dist_cjs3(), 1);
+  init_dist_es9();
   init_getEndpointFromInstructions();
 });
 
+// node_modules/@smithy/middleware-serde/dist-es/deserializerMiddleware.js
+var deserializerMiddleware = (options, deserializer) => (next, context) => async (args) => {
+  const { response } = await next(args);
+  try {
+    const parsed = await deserializer(response, options);
+    return {
+      response,
+      output: parsed
+    };
+  } catch (error) {
+    Object.defineProperty(error, "$response", {
+      value: response
+    });
+    if (!("$metadata" in error)) {
+      const hint = `Deserialization error: to see the raw response, inspect the hidden field {error}.$response on this object.`;
+      try {
+        error.message += `
+  ` + hint;
+      } catch (e) {
+        if (!context.logger || context.logger?.constructor?.name === "NoOpLogger") {
+          console.warn(hint);
+        } else {
+          context.logger?.warn?.(hint);
+        }
+      }
+      if (typeof error.$responseBodyText !== "undefined") {
+        if (error.$response) {
+          error.$response.body = error.$responseBodyText;
+        }
+      }
+      try {
+        if (HttpResponse.isInstance(response)) {
+          const { headers = {} } = response;
+          const headerEntries = Object.entries(headers);
+          error.$metadata = {
+            httpStatusCode: response.statusCode,
+            requestId: findHeader(/^x-[\w-]+-request-?id$/, headerEntries),
+            extendedRequestId: findHeader(/^x-[\w-]+-id-2$/, headerEntries),
+            cfId: findHeader(/^x-[\w-]+-cf-id$/, headerEntries)
+          };
+        }
+      } catch (e) {}
+    }
+    throw error;
+  }
+}, findHeader = (pattern, headers) => {
+  return (headers.find(([k]) => {
+    return k.match(pattern);
+  }) || [undefined, undefined])[1];
+};
+var init_deserializerMiddleware = __esm(() => {
+  init_dist_es();
+});
+
+// node_modules/@smithy/middleware-serde/dist-es/serializerMiddleware.js
+var serializerMiddleware = (options, serializer) => (next, context) => async (args) => {
+  const endpointConfig = options;
+  const endpoint = context.endpointV2?.url && endpointConfig.urlParser ? async () => endpointConfig.urlParser(context.endpointV2.url) : endpointConfig.endpoint;
+  if (!endpoint) {
+    throw new Error("No valid endpoint provider available.");
+  }
+  const request = await serializer(args.input, { ...options, endpoint });
+  return next({
+    ...args,
+    request
+  });
+};
+
+// node_modules/@smithy/middleware-serde/dist-es/serdePlugin.js
+function getSerdePlugin(config2, serializer, deserializer) {
+  return {
+    applyToStack: (commandStack) => {
+      commandStack.add(deserializerMiddleware(config2, deserializer), deserializerMiddlewareOption);
+      commandStack.add(serializerMiddleware(config2, serializer), serializerMiddlewareOption);
+    }
+  };
+}
+var deserializerMiddlewareOption, serializerMiddlewareOption;
+var init_serdePlugin = __esm(() => {
+  init_deserializerMiddleware();
+  deserializerMiddlewareOption = {
+    name: "deserializerMiddleware",
+    step: "deserialize",
+    tags: ["DESERIALIZER"],
+    override: true
+  };
+  serializerMiddlewareOption = {
+    name: "serializerMiddleware",
+    step: "serialize",
+    tags: ["SERIALIZER"],
+    override: true
+  };
+});
+
+// node_modules/@smithy/middleware-serde/dist-es/index.js
+var init_dist_es24 = __esm(() => {
+  init_deserializerMiddleware();
+  init_serdePlugin();
+});
+
 // node_modules/@smithy/middleware-endpoint/dist-es/getEndpointPlugin.js
-var import_middleware_serde, endpointMiddlewareOptions, getEndpointPlugin = (config2, instructions) => ({
+var endpointMiddlewareOptions, getEndpointPlugin = (config2, instructions) => ({
   applyToStack: (clientStack) => {
     clientStack.addRelativeTo(endpointMiddleware({
       config: config2,
@@ -53395,7 +53332,7 @@ var import_middleware_serde, endpointMiddlewareOptions, getEndpointPlugin = (con
   }
 });
 var init_getEndpointPlugin = __esm(() => {
-  import_middleware_serde = __toESM(require_dist_cjs4(), 1);
+  init_dist_es24();
   init_endpointMiddleware();
   endpointMiddlewareOptions = {
     step: "serialize",
@@ -53403,22 +53340,22 @@ var init_getEndpointPlugin = __esm(() => {
     name: "endpointV2Middleware",
     override: true,
     relation: "before",
-    toMiddleware: import_middleware_serde.serializerMiddlewareOption.name
+    toMiddleware: serializerMiddlewareOption.name
   };
 });
 
 // node_modules/@smithy/middleware-endpoint/dist-es/resolveEndpointConfig.js
-var import_util_middleware7, resolveEndpointConfig = (input) => {
+var resolveEndpointConfig = (input) => {
   const tls = input.tls ?? true;
   const { endpoint, useDualstackEndpoint, useFipsEndpoint } = input;
-  const customEndpointProvider = endpoint != null ? async () => toEndpointV1(await import_util_middleware7.normalizeProvider(endpoint)()) : undefined;
+  const customEndpointProvider = endpoint != null ? async () => toEndpointV1(await normalizeProvider(endpoint)()) : undefined;
   const isCustomEndpoint = !!endpoint;
   const resolvedConfig = Object.assign(input, {
     endpoint: customEndpointProvider,
     tls,
     isCustomEndpoint,
-    useDualstackEndpoint: import_util_middleware7.normalizeProvider(useDualstackEndpoint ?? false),
-    useFipsEndpoint: import_util_middleware7.normalizeProvider(useFipsEndpoint ?? false)
+    useDualstackEndpoint: normalizeProvider(useDualstackEndpoint ?? false),
+    useFipsEndpoint: normalizeProvider(useFipsEndpoint ?? false)
   });
   let configuredEndpointPromise = undefined;
   resolvedConfig.serviceConfiguredEndpoint = async () => {
@@ -53430,7 +53367,7 @@ var import_util_middleware7, resolveEndpointConfig = (input) => {
   return resolvedConfig;
 };
 var init_resolveEndpointConfig = __esm(() => {
-  import_util_middleware7 = __toESM(require_dist_cjs3(), 1);
+  init_dist_es9();
   init_getEndpointFromConfig();
   init_toEndpointV1();
 });
@@ -53438,7 +53375,7 @@ var init_resolveEndpointConfig = __esm(() => {
 var init_types6 = () => {};
 
 // node_modules/@smithy/middleware-endpoint/dist-es/index.js
-var init_dist_es26 = __esm(() => {
+var init_dist_es25 = __esm(() => {
   init_adaptors();
   init_endpointMiddleware();
   init_getEndpointPlugin();
@@ -53505,7 +53442,7 @@ var isClockSkewCorrectedError = (error) => error.$metadata?.clockSkewCorrected, 
   }
   return false;
 };
-var init_dist_es27 = __esm(() => {
+var init_dist_es26 = __esm(() => {
   init_constants3();
 });
 
@@ -53608,7 +53545,7 @@ class DefaultRateLimiter {
   }
 }
 var init_DefaultRateLimiter = __esm(() => {
-  init_dist_es27();
+  init_dist_es26();
   DefaultRateLimiter.setTimeoutFn = setTimeout;
 });
 
@@ -53753,7 +53690,7 @@ var init_ConfiguredRetryStrategy = __esm(() => {
 var init_types7 = () => {};
 
 // node_modules/@smithy/util-retry/dist-es/index.js
-var init_dist_es28 = __esm(() => {
+var init_dist_es27 = __esm(() => {
   init_AdaptiveRetryStrategy();
   init_ConfiguredRetryStrategy();
   init_DefaultRateLimiter();
@@ -54250,17 +54187,17 @@ var init_wrapper = __esm(() => {
 
 // node_modules/@smithy/middleware-retry/dist-es/defaultRetryQuota.js
 var init_defaultRetryQuota = __esm(() => {
-  init_dist_es28();
+  init_dist_es27();
 });
 
 // node_modules/@smithy/middleware-retry/dist-es/delayDecider.js
 var init_delayDecider = __esm(() => {
-  init_dist_es28();
+  init_dist_es27();
 });
 
 // node_modules/@smithy/middleware-retry/dist-es/retryDecider.js
 var init_retryDecider = __esm(() => {
-  init_dist_es27();
+  init_dist_es26();
 });
 
 // node_modules/@smithy/middleware-retry/dist-es/util.js
@@ -54277,8 +54214,8 @@ var asSdkError = (error) => {
 // node_modules/@smithy/middleware-retry/dist-es/StandardRetryStrategy.js
 var init_StandardRetryStrategy2 = __esm(() => {
   init_dist_es();
+  init_dist_es26();
   init_dist_es27();
-  init_dist_es28();
   init_defaultRetryQuota();
   init_delayDecider();
   init_retryDecider();
@@ -54286,21 +54223,21 @@ var init_StandardRetryStrategy2 = __esm(() => {
 
 // node_modules/@smithy/middleware-retry/dist-es/AdaptiveRetryStrategy.js
 var init_AdaptiveRetryStrategy2 = __esm(() => {
-  init_dist_es28();
+  init_dist_es27();
   init_StandardRetryStrategy2();
 });
 
 // node_modules/@smithy/middleware-retry/dist-es/configurations.js
-var import_util_middleware8, ENV_MAX_ATTEMPTS = "AWS_MAX_ATTEMPTS", CONFIG_MAX_ATTEMPTS = "max_attempts", NODE_MAX_ATTEMPT_CONFIG_OPTIONS, resolveRetryConfig = (input) => {
+var ENV_MAX_ATTEMPTS = "AWS_MAX_ATTEMPTS", CONFIG_MAX_ATTEMPTS = "max_attempts", NODE_MAX_ATTEMPT_CONFIG_OPTIONS, resolveRetryConfig = (input) => {
   const { retryStrategy, retryMode: _retryMode, maxAttempts: _maxAttempts } = input;
-  const maxAttempts = import_util_middleware8.normalizeProvider(_maxAttempts ?? DEFAULT_MAX_ATTEMPTS);
+  const maxAttempts = normalizeProvider(_maxAttempts ?? DEFAULT_MAX_ATTEMPTS);
   return Object.assign(input, {
     maxAttempts,
     retryStrategy: async () => {
       if (retryStrategy) {
         return retryStrategy;
       }
-      const retryMode = await import_util_middleware8.normalizeProvider(_retryMode)();
+      const retryMode = await normalizeProvider(_retryMode)();
       if (retryMode === RETRY_MODES.ADAPTIVE) {
         return new AdaptiveRetryStrategy(maxAttempts);
       }
@@ -54309,8 +54246,8 @@ var import_util_middleware8, ENV_MAX_ATTEMPTS = "AWS_MAX_ATTEMPTS", CONFIG_MAX_A
   });
 }, ENV_RETRY_MODE = "AWS_RETRY_MODE", CONFIG_RETRY_MODE = "retry_mode", NODE_RETRY_MODE_CONFIG_OPTIONS;
 var init_configurations2 = __esm(() => {
-  import_util_middleware8 = __toESM(require_dist_cjs3(), 1);
-  init_dist_es28();
+  init_dist_es9();
+  init_dist_es27();
   NODE_MAX_ATTEMPT_CONFIG_OPTIONS = {
     environmentVariableSelector: (env) => {
       const value = env[ENV_MAX_ATTEMPTS];
@@ -54344,7 +54281,7 @@ var init_configurations2 = __esm(() => {
 // node_modules/@smithy/middleware-retry/dist-es/omitRetryHeadersMiddleware.js
 var init_omitRetryHeadersMiddleware = __esm(() => {
   init_dist_es();
-  init_dist_es28();
+  init_dist_es27();
 });
 
 // node_modules/@smithy/middleware-retry/dist-es/isStreamingPayload/isStreamingPayload.js
@@ -54443,9 +54380,9 @@ var retryMiddleware = (options) => (next, context) => async (args) => {
 };
 var init_retryMiddleware = __esm(() => {
   init_dist_es();
+  init_dist_es26();
+  init_dist_es14();
   init_dist_es27();
-  init_dist_es15();
-  init_dist_es28();
   init_wrapper();
   init_isStreamingPayload();
   retryMiddlewareOptions = {
@@ -54458,7 +54395,7 @@ var init_retryMiddleware = __esm(() => {
 });
 
 // node_modules/@smithy/middleware-retry/dist-es/index.js
-var init_dist_es29 = __esm(() => {
+var init_dist_es28 = __esm(() => {
   init_AdaptiveRetryStrategy2();
   init_StandardRetryStrategy2();
   init_configurations2();
@@ -54469,7 +54406,7 @@ var init_dist_es29 = __esm(() => {
 });
 
 // node_modules/@aws-sdk/credential-provider-env/dist-es/fromEnv.js
-var import_client, ENV_KEY = "AWS_ACCESS_KEY_ID", ENV_SECRET = "AWS_SECRET_ACCESS_KEY", ENV_SESSION = "AWS_SESSION_TOKEN", ENV_EXPIRATION = "AWS_CREDENTIAL_EXPIRATION", ENV_CREDENTIAL_SCOPE = "AWS_CREDENTIAL_SCOPE", ENV_ACCOUNT_ID = "AWS_ACCOUNT_ID", fromEnv2 = (init) => async () => {
+var import_client, import_property_provider5, ENV_KEY = "AWS_ACCESS_KEY_ID", ENV_SECRET = "AWS_SECRET_ACCESS_KEY", ENV_SESSION = "AWS_SESSION_TOKEN", ENV_EXPIRATION = "AWS_CREDENTIAL_EXPIRATION", ENV_CREDENTIAL_SCOPE = "AWS_CREDENTIAL_SCOPE", ENV_ACCOUNT_ID = "AWS_ACCOUNT_ID", fromEnv2 = (init) => async () => {
   init?.logger?.debug("@aws-sdk/credential-provider-env - fromEnv");
   const accessKeyId = process.env[ENV_KEY];
   const secretAccessKey = process.env[ENV_SECRET];
@@ -54489,11 +54426,11 @@ var import_client, ENV_KEY = "AWS_ACCESS_KEY_ID", ENV_SECRET = "AWS_SECRET_ACCES
     import_client.setCredentialFeature(credentials, "CREDENTIALS_ENV_VARS", "g");
     return credentials;
   }
-  throw new CredentialsProviderError("Unable to find environment variable credentials.", { logger: init?.logger });
+  throw new import_property_provider5.CredentialsProviderError("Unable to find environment variable credentials.", { logger: init?.logger });
 };
 var init_fromEnv2 = __esm(() => {
   import_client = __toESM(require_client(), 1);
-  init_dist_es22();
+  import_property_provider5 = __toESM(require_dist_cjs16(), 1);
 });
 
 // node_modules/@aws-sdk/credential-provider-env/dist-es/index.js
@@ -54507,7 +54444,7 @@ __export(exports_dist_es2, {
   ENV_CREDENTIAL_SCOPE: () => ENV_CREDENTIAL_SCOPE,
   ENV_ACCOUNT_ID: () => ENV_ACCOUNT_ID
 });
-var init_dist_es30 = __esm(() => {
+var init_dist_es29 = __esm(() => {
   init_fromEnv2();
 });
 
@@ -54522,17 +54459,17 @@ function httpRequest2(options) {
       hostname: options.hostname?.replace(/^\[(.+)\]$/, "$1")
     });
     req.on("error", (err) => {
-      reject(Object.assign(new ProviderError("Unable to connect to instance metadata service"), err));
+      reject(Object.assign(new import_property_provider6.ProviderError("Unable to connect to instance metadata service"), err));
       req.destroy();
     });
     req.on("timeout", () => {
-      reject(new ProviderError("TimeoutError from instance metadata service"));
+      reject(new import_property_provider6.ProviderError("TimeoutError from instance metadata service"));
       req.destroy();
     });
     req.on("response", (res) => {
       const { statusCode = 400 } = res;
       if (statusCode < 200 || 300 <= statusCode) {
-        reject(Object.assign(new ProviderError("Error response received from instance metadata service"), { statusCode }));
+        reject(Object.assign(new import_property_provider6.ProviderError("Error response received from instance metadata service"), { statusCode }));
         req.destroy();
       }
       const chunks = [];
@@ -54547,8 +54484,9 @@ function httpRequest2(options) {
     req.end();
   });
 }
+var import_property_provider6;
 var init_httpRequest = __esm(() => {
-  init_dist_es22();
+  import_property_provider6 = __toESM(require_dist_cjs16(), 1);
 });
 
 // node_modules/@smithy/credential-provider-imds/dist-es/remoteProvider/ImdsCredentials.js
@@ -54574,13 +54512,13 @@ var retry = (toRetry, maxRetries) => {
 
 // node_modules/@smithy/credential-provider-imds/dist-es/fromContainerMetadata.js
 import { parse as parse2 } from "url";
-var ENV_CMDS_FULL_URI = "AWS_CONTAINER_CREDENTIALS_FULL_URI", ENV_CMDS_RELATIVE_URI = "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI", ENV_CMDS_AUTH_TOKEN = "AWS_CONTAINER_AUTHORIZATION_TOKEN", fromContainerMetadata = (init = {}) => {
+var import_property_provider7, ENV_CMDS_FULL_URI = "AWS_CONTAINER_CREDENTIALS_FULL_URI", ENV_CMDS_RELATIVE_URI = "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI", ENV_CMDS_AUTH_TOKEN = "AWS_CONTAINER_AUTHORIZATION_TOKEN", fromContainerMetadata = (init = {}) => {
   const { timeout, maxRetries } = providerConfigFromInit(init);
   return () => retry(async () => {
     const requestOptions = await getCmdsUri({ logger: init.logger });
     const credsResponse = JSON.parse(await requestFromEcsImds(timeout, requestOptions));
     if (!isImdsCredentials(credsResponse)) {
-      throw new CredentialsProviderError("Invalid response received from instance metadata service.", {
+      throw new import_property_provider7.CredentialsProviderError("Invalid response received from instance metadata service.", {
         logger: init.logger
       });
     }
@@ -54608,13 +54546,13 @@ var ENV_CMDS_FULL_URI = "AWS_CONTAINER_CREDENTIALS_FULL_URI", ENV_CMDS_RELATIVE_
   if (process.env[ENV_CMDS_FULL_URI]) {
     const parsed = parse2(process.env[ENV_CMDS_FULL_URI]);
     if (!parsed.hostname || !(parsed.hostname in GREENGRASS_HOSTS)) {
-      throw new CredentialsProviderError(`${parsed.hostname} is not a valid container metadata service hostname`, {
+      throw new import_property_provider7.CredentialsProviderError(`${parsed.hostname} is not a valid container metadata service hostname`, {
         tryNextLink: false,
         logger: logger2
       });
     }
     if (!parsed.protocol || !(parsed.protocol in GREENGRASS_PROTOCOLS)) {
-      throw new CredentialsProviderError(`${parsed.protocol} is not a valid container metadata service protocol`, {
+      throw new import_property_provider7.CredentialsProviderError(`${parsed.protocol} is not a valid container metadata service protocol`, {
         tryNextLink: false,
         logger: logger2
       });
@@ -54624,13 +54562,13 @@ var ENV_CMDS_FULL_URI = "AWS_CONTAINER_CREDENTIALS_FULL_URI", ENV_CMDS_RELATIVE_
       port: parsed.port ? parseInt(parsed.port, 10) : undefined
     };
   }
-  throw new CredentialsProviderError("The container metadata credential provider cannot be used unless" + ` the ${ENV_CMDS_RELATIVE_URI} or ${ENV_CMDS_FULL_URI} environment` + " variable is set", {
+  throw new import_property_provider7.CredentialsProviderError("The container metadata credential provider cannot be used unless" + ` the ${ENV_CMDS_RELATIVE_URI} or ${ENV_CMDS_FULL_URI} environment` + " variable is set", {
     tryNextLink: false,
     logger: logger2
   });
 };
 var init_fromContainerMetadata = __esm(() => {
-  init_dist_es22();
+  import_property_provider7 = __toESM(require_dist_cjs16(), 1);
   init_httpRequest();
   GREENGRASS_HOSTS = {
     localhost: true,
@@ -54643,10 +54581,10 @@ var init_fromContainerMetadata = __esm(() => {
 });
 
 // node_modules/@smithy/credential-provider-imds/dist-es/error/InstanceMetadataV1FallbackError.js
-var InstanceMetadataV1FallbackError;
+var import_property_provider8, InstanceMetadataV1FallbackError;
 var init_InstanceMetadataV1FallbackError = __esm(() => {
-  init_dist_es22();
-  InstanceMetadataV1FallbackError = class InstanceMetadataV1FallbackError extends CredentialsProviderError {
+  import_property_provider8 = __toESM(require_dist_cjs16(), 1);
+  InstanceMetadataV1FallbackError = class InstanceMetadataV1FallbackError extends import_property_provider8.CredentialsProviderError {
     constructor(message, tryNextLink = true) {
       super(message, tryNextLink);
       this.tryNextLink = tryNextLink;
@@ -54708,8 +54646,8 @@ var getInstanceMetadataEndpoint = async () => parseUrl(await getFromEndpointConf
   }
 };
 var init_getInstanceMetadataEndpoint = __esm(() => {
-  init_dist_es24();
-  init_dist_es25();
+  init_dist_es22();
+  init_dist_es23();
   init_Endpoint();
   init_EndpointConfigOptions();
   init_EndpointMode();
@@ -54762,7 +54700,7 @@ var init_staticStabilityProvider = __esm(() => {
 });
 
 // node_modules/@smithy/credential-provider-imds/dist-es/fromInstanceMetadata.js
-var IMDS_PATH = "/latest/meta-data/iam/security-credentials/", IMDS_TOKEN_PATH = "/latest/api/token", AWS_EC2_METADATA_V1_DISABLED = "AWS_EC2_METADATA_V1_DISABLED", PROFILE_AWS_EC2_METADATA_V1_DISABLED = "ec2_metadata_v1_disabled", X_AWS_EC2_METADATA_TOKEN = "x-aws-ec2-metadata-token", fromInstanceMetadata = (init = {}) => staticStabilityProvider(getInstanceMetadataProvider(init), { logger: init.logger }), getInstanceMetadataProvider = (init = {}) => {
+var import_property_provider9, IMDS_PATH = "/latest/meta-data/iam/security-credentials/", IMDS_TOKEN_PATH = "/latest/api/token", AWS_EC2_METADATA_V1_DISABLED = "AWS_EC2_METADATA_V1_DISABLED", PROFILE_AWS_EC2_METADATA_V1_DISABLED = "ec2_metadata_v1_disabled", X_AWS_EC2_METADATA_TOKEN = "x-aws-ec2-metadata-token", fromInstanceMetadata = (init = {}) => staticStabilityProvider(getInstanceMetadataProvider(init), { logger: init.logger }), getInstanceMetadataProvider = (init = {}) => {
   let disableFetchToken = false;
   const { logger: logger2, profile } = init;
   const { timeout, maxRetries } = providerConfigFromInit(init);
@@ -54776,7 +54714,7 @@ var IMDS_PATH = "/latest/meta-data/iam/security-credentials/", IMDS_TOKEN_PATH =
           const envValue = env[AWS_EC2_METADATA_V1_DISABLED];
           fallbackBlockedFromProcessEnv = !!envValue && envValue !== "false";
           if (envValue === undefined) {
-            throw new CredentialsProviderError(`${AWS_EC2_METADATA_V1_DISABLED} not set in env, checking config file next.`, { logger: init.logger });
+            throw new import_property_provider9.CredentialsProviderError(`${AWS_EC2_METADATA_V1_DISABLED} not set in env, checking config file next.`, { logger: init.logger });
           }
           return fallbackBlockedFromProcessEnv;
         },
@@ -54867,15 +54805,15 @@ var IMDS_PATH = "/latest/meta-data/iam/security-credentials/", IMDS_TOKEN_PATH =
     path: IMDS_PATH + profile
   })).toString());
   if (!isImdsCredentials(credentialsResponse)) {
-    throw new CredentialsProviderError("Invalid response received from instance metadata service.", {
+    throw new import_property_provider9.CredentialsProviderError("Invalid response received from instance metadata service.", {
       logger: init.logger
     });
   }
   return fromImdsCredentials(credentialsResponse);
 };
 var init_fromInstanceMetadata = __esm(() => {
-  init_dist_es24();
   init_dist_es22();
+  import_property_provider9 = __toESM(require_dist_cjs16(), 1);
   init_InstanceMetadataV1FallbackError();
   init_httpRequest();
   init_getInstanceMetadataEndpoint();
@@ -54900,7 +54838,7 @@ __export(exports_dist_es3, {
   DEFAULT_TIMEOUT: () => DEFAULT_TIMEOUT,
   DEFAULT_MAX_RETRIES: () => DEFAULT_MAX_RETRIES
 });
-var init_dist_es31 = __esm(() => {
+var init_dist_es30 = __esm(() => {
   init_fromContainerMetadata();
   init_fromInstanceMetadata();
   init_types8();
@@ -54910,7 +54848,7 @@ var init_dist_es31 = __esm(() => {
 });
 
 // node_modules/@aws-sdk/credential-provider-http/dist-es/fromHttp/checkUrl.js
-var ECS_CONTAINER_HOST = "169.254.170.2", EKS_CONTAINER_HOST_IPv4 = "169.254.170.23", EKS_CONTAINER_HOST_IPv6 = "[fd00:ec2::23]", checkUrl = (url, logger2) => {
+var import_property_provider10, ECS_CONTAINER_HOST = "169.254.170.2", EKS_CONTAINER_HOST_IPv4 = "169.254.170.23", EKS_CONTAINER_HOST_IPv6 = "[fd00:ec2::23]", checkUrl = (url, logger2) => {
   if (url.protocol === "https:") {
     return;
   }
@@ -54934,13 +54872,13 @@ var ECS_CONTAINER_HOST = "169.254.170.2", EKS_CONTAINER_HOST_IPv4 = "169.254.170
       return;
     }
   }
-  throw new CredentialsProviderError(`URL not accepted. It must either be HTTPS or match one of the following:
+  throw new import_property_provider10.CredentialsProviderError(`URL not accepted. It must either be HTTPS or match one of the following:
   - loopback CIDR 127.0.0.0/8 or [::1/128]
   - ECS container host 169.254.170.2
   - EKS container host 169.254.170.23 or [fd00:ec2::23]`, { logger: logger2 });
 };
 var init_checkUrl = __esm(() => {
-  init_dist_es22();
+  import_property_provider10 = __toESM(require_dist_cjs16(), 1);
 });
 
 // node_modules/@aws-sdk/credential-provider-http/dist-es/fromHttp/requestHelpers.js
@@ -54963,7 +54901,7 @@ async function getCredentials(response, logger2) {
   if (response.statusCode === 200) {
     const parsed = JSON.parse(str);
     if (typeof parsed.AccessKeyId !== "string" || typeof parsed.SecretAccessKey !== "string" || typeof parsed.Token !== "string" || typeof parsed.Expiration !== "string") {
-      throw new CredentialsProviderError("HTTP credential provider response not of the required format, an object matching: " + "{ AccessKeyId: string, SecretAccessKey: string, Token: string, Expiration: string(rfc3339) }", { logger: logger2 });
+      throw new import_property_provider11.CredentialsProviderError("HTTP credential provider response not of the required format, an object matching: " + "{ AccessKeyId: string, SecretAccessKey: string, Token: string, Expiration: string(rfc3339) }", { logger: logger2 });
     }
     return {
       accessKeyId: parsed.AccessKeyId,
@@ -54977,18 +54915,19 @@ async function getCredentials(response, logger2) {
     try {
       parsedBody = JSON.parse(str);
     } catch (e2) {}
-    throw Object.assign(new CredentialsProviderError(`Server responded with status: ${response.statusCode}`, { logger: logger2 }), {
+    throw Object.assign(new import_property_provider11.CredentialsProviderError(`Server responded with status: ${response.statusCode}`, { logger: logger2 }), {
       Code: parsedBody.Code,
       Message: parsedBody.Message
     });
   }
-  throw new CredentialsProviderError(`Server responded with status: ${response.statusCode}`, { logger: logger2 });
+  throw new import_property_provider11.CredentialsProviderError(`Server responded with status: ${response.statusCode}`, { logger: logger2 });
 }
+var import_property_provider11;
 var init_requestHelpers = __esm(() => {
-  init_dist_es22();
+  import_property_provider11 = __toESM(require_dist_cjs16(), 1);
   init_dist_es();
-  init_dist_es15();
-  init_dist_es10();
+  init_dist_es14();
+  init_dist_es8();
 });
 
 // node_modules/@aws-sdk/credential-provider-http/dist-es/fromHttp/retry-wrapper.js
@@ -55007,7 +54946,7 @@ var retryWrapper = (toRetry, maxRetries, delayMs) => {
 
 // node_modules/@aws-sdk/credential-provider-http/dist-es/fromHttp/fromHttp.js
 import fs from "fs/promises";
-var import_client2, AWS_CONTAINER_CREDENTIALS_RELATIVE_URI = "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI", DEFAULT_LINK_LOCAL_HOST = "http://169.254.170.2", AWS_CONTAINER_CREDENTIALS_FULL_URI = "AWS_CONTAINER_CREDENTIALS_FULL_URI", AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE = "AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE", AWS_CONTAINER_AUTHORIZATION_TOKEN = "AWS_CONTAINER_AUTHORIZATION_TOKEN", fromHttp = (options = {}) => {
+var import_client2, import_property_provider12, AWS_CONTAINER_CREDENTIALS_RELATIVE_URI = "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI", DEFAULT_LINK_LOCAL_HOST = "http://169.254.170.2", AWS_CONTAINER_CREDENTIALS_FULL_URI = "AWS_CONTAINER_CREDENTIALS_FULL_URI", AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE = "AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE", AWS_CONTAINER_AUTHORIZATION_TOKEN = "AWS_CONTAINER_AUTHORIZATION_TOKEN", fromHttp = (options = {}) => {
   options.logger?.debug("@aws-sdk/credential-provider-http - fromHttp");
   let host;
   const relative = options.awsContainerCredentialsRelativeUri ?? process.env[AWS_CONTAINER_CREDENTIALS_RELATIVE_URI];
@@ -55028,7 +54967,7 @@ var import_client2, AWS_CONTAINER_CREDENTIALS_RELATIVE_URI = "AWS_CONTAINER_CRED
   } else if (relative) {
     host = `${DEFAULT_LINK_LOCAL_HOST}${relative}`;
   } else {
-    throw new CredentialsProviderError(`No HTTP credential provider host provided.
+    throw new import_property_provider12.CredentialsProviderError(`No HTTP credential provider host provided.
 Set AWS_CONTAINER_CREDENTIALS_FULL_URI or AWS_CONTAINER_CREDENTIALS_RELATIVE_URI.`, { logger: options.logger });
   }
   const url = new URL(host);
@@ -55048,14 +54987,14 @@ Set AWS_CONTAINER_CREDENTIALS_FULL_URI or AWS_CONTAINER_CREDENTIALS_RELATIVE_URI
       const result = await requestHandler.handle(request2);
       return getCredentials(result.response).then((creds) => import_client2.setCredentialFeature(creds, "CREDENTIALS_HTTP", "z"));
     } catch (e2) {
-      throw new CredentialsProviderError(String(e2), { logger: options.logger });
+      throw new import_property_provider12.CredentialsProviderError(String(e2), { logger: options.logger });
     }
   }, options.maxRetries ?? 3, options.timeout ?? 1000);
 };
 var init_fromHttp = __esm(() => {
   import_client2 = __toESM(require_client(), 1);
-  init_dist_es7();
-  init_dist_es22();
+  init_dist_es6();
+  import_property_provider12 = __toESM(require_dist_cjs16(), 1);
   init_checkUrl();
   init_requestHelpers();
 });
@@ -55065,7 +55004,7 @@ var exports_dist_es4 = {};
 __export(exports_dist_es4, {
   fromHttp: () => fromHttp
 });
-var init_dist_es32 = __esm(() => {
+var init_dist_es31 = __esm(() => {
   init_fromHttp();
 });
 
@@ -55073,8 +55012,9 @@ var init_dist_es32 = __esm(() => {
 var isSsoProfile = (arg) => arg && (typeof arg.sso_start_url === "string" || typeof arg.sso_account_id === "string" || typeof arg.sso_session === "string" || typeof arg.sso_region === "string" || typeof arg.sso_role_name === "string");
 
 // node_modules/@aws-sdk/token-providers/dist-es/fromEnvSigningName.js
+var import_property_provider14;
 var init_fromEnvSigningName = __esm(() => {
-  init_dist_es22();
+  import_property_provider14 = __toESM(require_dist_cjs16(), 1);
 });
 
 // node_modules/@aws-sdk/token-providers/dist-es/constants.js
@@ -55111,13 +55051,13 @@ var require_dist_cjs23 = __commonJS((exports, module) => {
     resolveHostHeaderConfig: () => resolveHostHeaderConfig2
   });
   module.exports = __toCommonJS(index_exports);
-  var import_protocol_http23 = require_dist_cjs2();
+  var import_protocol_http22 = require_dist_cjs2();
   function resolveHostHeaderConfig2(input) {
     return input;
   }
   __name(resolveHostHeaderConfig2, "resolveHostHeaderConfig");
   var hostHeaderMiddleware2 = /* @__PURE__ */ __name((options) => (next) => async (args) => {
-    if (!import_protocol_http23.HttpRequest.isInstance(args.request))
+    if (!import_protocol_http22.HttpRequest.isInstance(args.request))
       return next(args);
     const { request: request2 } = args;
     const { handlerProtocol = "" } = options.requestHandler.metadata || {};
@@ -55243,13 +55183,13 @@ var require_dist_cjs25 = __commonJS((exports, module) => {
     recursionDetectionMiddleware: () => recursionDetectionMiddleware2
   });
   module.exports = __toCommonJS(index_exports);
-  var import_protocol_http23 = require_dist_cjs2();
+  var import_protocol_http22 = require_dist_cjs2();
   var TRACE_ID_HEADER_NAME2 = "X-Amzn-Trace-Id";
   var ENV_LAMBDA_FUNCTION_NAME2 = "AWS_LAMBDA_FUNCTION_NAME";
   var ENV_TRACE_ID2 = "_X_AMZN_TRACE_ID";
   var recursionDetectionMiddleware2 = /* @__PURE__ */ __name((options) => (next) => async (args) => {
     const { request: request2 } = args;
-    if (!import_protocol_http23.HttpRequest.isInstance(request2) || options.runtime !== "node") {
+    if (!import_protocol_http22.HttpRequest.isInstance(request2) || options.runtime !== "node") {
       return next(args);
     }
     const traceIdHeader = Object.keys(request2.headers ?? {}).find((h2) => h2.toLowerCase() === TRACE_ID_HEADER_NAME2.toLowerCase()) ?? TRACE_ID_HEADER_NAME2;
@@ -56185,7 +56125,7 @@ var require_dist_cjs28 = __commonJS((exports, module) => {
   }
   __name(resolveUserAgentConfig2, "resolveUserAgentConfig");
   var import_util_endpoints9 = require_dist_cjs27();
-  var import_protocol_http23 = require_dist_cjs2();
+  var import_protocol_http22 = require_dist_cjs2();
   var import_core22 = require_dist_cjs22();
   var ACCOUNT_ID_ENDPOINT_REGEX2 = /\d{12}\.ddb/;
   async function checkFeatures2(context, config3, args) {
@@ -56261,7 +56201,7 @@ var require_dist_cjs28 = __commonJS((exports, module) => {
   __name(encodeFeatures2, "encodeFeatures");
   var userAgentMiddleware2 = /* @__PURE__ */ __name((options) => (next, context) => async (args) => {
     const { request: request2 } = args;
-    if (!import_protocol_http23.HttpRequest.isInstance(request2)) {
+    if (!import_protocol_http22.HttpRequest.isInstance(request2)) {
       return next(args);
     }
     const { headers } = request2;
@@ -56437,14 +56377,14 @@ var require_dist_cjs30 = __commonJS((exports, module) => {
     configFileSelector: (profile) => (0, import_util_config_provider4.booleanSelector)(profile, CONFIG_USE_FIPS_ENDPOINT2, import_util_config_provider4.SelectorType.CONFIG),
     default: false
   };
-  var import_util_middleware10 = require_dist_cjs3();
+  var import_util_middleware9 = require_dist_cjs3();
   var resolveCustomEndpointsConfig2 = /* @__PURE__ */ __name((input) => {
     const { tls, endpoint, urlParser, useDualstackEndpoint } = input;
     return Object.assign(input, {
       tls: tls ?? true,
-      endpoint: (0, import_util_middleware10.normalizeProvider)(typeof endpoint === "string" ? urlParser(endpoint) : endpoint),
+      endpoint: (0, import_util_middleware9.normalizeProvider)(typeof endpoint === "string" ? urlParser(endpoint) : endpoint),
       isCustomEndpoint: true,
-      useDualstackEndpoint: (0, import_util_middleware10.normalizeProvider)(useDualstackEndpoint ?? false)
+      useDualstackEndpoint: (0, import_util_middleware9.normalizeProvider)(useDualstackEndpoint ?? false)
     });
   }, "resolveCustomEndpointsConfig");
   var getEndpointFromRegion2 = /* @__PURE__ */ __name(async (input) => {
@@ -56463,11 +56403,11 @@ var require_dist_cjs30 = __commonJS((exports, module) => {
     return input.urlParser(`${tls ? "https:" : "http:"}//${hostname}`);
   }, "getEndpointFromRegion");
   var resolveEndpointsConfig2 = /* @__PURE__ */ __name((input) => {
-    const useDualstackEndpoint = (0, import_util_middleware10.normalizeProvider)(input.useDualstackEndpoint ?? false);
+    const useDualstackEndpoint = (0, import_util_middleware9.normalizeProvider)(input.useDualstackEndpoint ?? false);
     const { endpoint, useFipsEndpoint, urlParser, tls } = input;
     return Object.assign(input, {
       tls: tls ?? true,
-      endpoint: endpoint ? (0, import_util_middleware10.normalizeProvider)(typeof endpoint === "string" ? urlParser(endpoint) : endpoint) : () => getEndpointFromRegion2({ ...input, useDualstackEndpoint, useFipsEndpoint }),
+      endpoint: endpoint ? (0, import_util_middleware9.normalizeProvider)(typeof endpoint === "string" ? urlParser(endpoint) : endpoint) : () => getEndpointFromRegion2({ ...input, useDualstackEndpoint, useFipsEndpoint }),
       isCustomEndpoint: !!endpoint,
       useDualstackEndpoint
     });
@@ -56582,12 +56522,12 @@ var require_dist_cjs31 = __commonJS((exports, module) => {
     getContentLengthPlugin: () => getContentLengthPlugin2
   });
   module.exports = __toCommonJS(src_exports);
-  var import_protocol_http23 = require_dist_cjs2();
+  var import_protocol_http22 = require_dist_cjs2();
   var CONTENT_LENGTH_HEADER3 = "content-length";
   function contentLengthMiddleware2(bodyLengthChecker) {
     return (next) => async (args) => {
       const request2 = args.request;
-      if (import_protocol_http23.HttpRequest.isInstance(request2)) {
+      if (import_protocol_http22.HttpRequest.isInstance(request2)) {
         const { body, headers } = request2;
         if (body && Object.keys(headers).map((str) => str.toLowerCase()).indexOf(CONTENT_LENGTH_HEADER3) === -1) {
           try {
@@ -56732,16 +56672,16 @@ var require_dist_cjs32 = __commonJS((exports, module) => {
   var getProfileName3 = /* @__PURE__ */ __name((init) => init.profile || process.env[ENV_PROFILE2] || DEFAULT_PROFILE2, "getProfileName");
   __reExport2(src_exports, require_getSSOTokenFilepath(), module.exports);
   __reExport2(src_exports, require_getSSOTokenFromFile(), module.exports);
-  var import_types21 = require_dist_cjs();
+  var import_types22 = require_dist_cjs();
   var getConfigData2 = /* @__PURE__ */ __name((data) => Object.entries(data).filter(([key]) => {
     const indexOfSeparator = key.indexOf(CONFIG_PREFIX_SEPARATOR2);
     if (indexOfSeparator === -1) {
       return false;
     }
-    return Object.values(import_types21.IniSectionType).includes(key.substring(0, indexOfSeparator));
+    return Object.values(import_types22.IniSectionType).includes(key.substring(0, indexOfSeparator));
   }).reduce((acc, [key, value]) => {
     const indexOfSeparator = key.indexOf(CONFIG_PREFIX_SEPARATOR2);
-    const updatedKey = key.substring(0, indexOfSeparator) === import_types21.IniSectionType.PROFILE ? key.substring(indexOfSeparator + 1) : key;
+    const updatedKey = key.substring(0, indexOfSeparator) === import_types22.IniSectionType.PROFILE ? key.substring(indexOfSeparator + 1) : key;
     acc[updatedKey] = value;
     return acc;
   }, {
@@ -56771,7 +56711,7 @@ var require_dist_cjs32 = __commonJS((exports, module) => {
         const matches = prefixKeyRegex2.exec(sectionName);
         if (matches) {
           const [, prefix, , name] = matches;
-          if (Object.values(import_types21.IniSectionType).includes(prefix)) {
+          if (Object.values(import_types22.IniSectionType).includes(prefix)) {
             currentSection = [prefix, name].join(CONFIG_PREFIX_SEPARATOR2);
           }
         } else {
@@ -56830,7 +56770,7 @@ var require_dist_cjs32 = __commonJS((exports, module) => {
       credentialsFile: parsedFiles[1]
     };
   }, "loadSharedConfigFiles");
-  var getSsoSessionData2 = /* @__PURE__ */ __name((data) => Object.entries(data).filter(([key]) => key.startsWith(import_types21.IniSectionType.SSO_SESSION + CONFIG_PREFIX_SEPARATOR2)).reduce((acc, [key, value]) => ({ ...acc, [key.substring(key.indexOf(CONFIG_PREFIX_SEPARATOR2) + 1)]: value }), {}), "getSsoSessionData");
+  var getSsoSessionData2 = /* @__PURE__ */ __name((data) => Object.entries(data).filter(([key]) => key.startsWith(import_types22.IniSectionType.SSO_SESSION + CONFIG_PREFIX_SEPARATOR2)).reduce((acc, [key, value]) => ({ ...acc, [key.substring(key.indexOf(CONFIG_PREFIX_SEPARATOR2) + 1)]: value }), {}), "getSsoSessionData");
   var import_slurpFile22 = require_slurpFile();
   var swallowError22 = /* @__PURE__ */ __name(() => ({}), "swallowError");
   var loadSsoSessionData3 = /* @__PURE__ */ __name(async (init = {}) => (0, import_slurpFile22.slurpFile)(init.configFilepath ?? getConfigFilepath2()).then(parseIni2).then(getSsoSessionData2).catch(swallowError22), "loadSsoSessionData");
@@ -56881,11 +56821,11 @@ var require_dist_cjs33 = __commonJS((exports, module) => {
   var import_property_provider15 = require_dist_cjs16();
   function getSelectorName2(functionString) {
     try {
-      const constants5 = new Set(Array.from(functionString.match(/([A-Z_]){3,}/g) ?? []));
-      constants5.delete("CONFIG");
-      constants5.delete("CONFIG_PREFIX_SEPARATOR");
-      constants5.delete("ENV");
-      return [...constants5].join(", ");
+      const constants4 = new Set(Array.from(functionString.match(/([A-Z_]){3,}/g) ?? []));
+      constants4.delete("CONFIG");
+      constants4.delete("CONFIG_PREFIX_SEPARATOR");
+      constants4.delete("ENV");
+      return [...constants4].join(", ");
     } catch (e2) {
       return functionString;
     }
@@ -56921,11 +56861,11 @@ var require_dist_cjs33 = __commonJS((exports, module) => {
     }
   }, "fromSharedConfigFiles");
   var isFunction2 = /* @__PURE__ */ __name((func) => typeof func === "function", "isFunction");
-  var fromStatic4 = /* @__PURE__ */ __name((defaultValue) => isFunction2(defaultValue) ? async () => await defaultValue() : (0, import_property_provider15.fromStatic)(defaultValue), "fromStatic");
+  var fromStatic2 = /* @__PURE__ */ __name((defaultValue) => isFunction2(defaultValue) ? async () => await defaultValue() : (0, import_property_provider15.fromStatic)(defaultValue), "fromStatic");
   var loadConfig2 = /* @__PURE__ */ __name(({ environmentVariableSelector, configFileSelector, default: defaultValue }, configuration = {}) => {
     const { signingName, logger: logger2 } = configuration;
     const envOptions = { signingName, logger: logger2 };
-    return (0, import_property_provider15.memoize)((0, import_property_provider15.chain)(fromEnv4(environmentVariableSelector, envOptions), fromSharedConfigFiles2(configFileSelector, configuration), fromStatic4(defaultValue)));
+    return (0, import_property_provider15.memoize)((0, import_property_provider15.chain)(fromEnv4(environmentVariableSelector, envOptions), fromSharedConfigFiles2(configFileSelector, configuration), fromStatic2(defaultValue)));
   }, "loadConfig");
 });
 
@@ -57234,7 +57174,7 @@ var require_dist_cjs36 = __commonJS((exports, module) => {
     return endpointParams;
   }, "resolveParams");
   var import_core11 = require_dist_cjs15();
-  var import_util_middleware10 = require_dist_cjs3();
+  var import_util_middleware9 = require_dist_cjs3();
   var endpointMiddleware3 = /* @__PURE__ */ __name(({
     config: config3,
     instructions
@@ -57254,7 +57194,7 @@ var require_dist_cjs36 = __commonJS((exports, module) => {
       if (authScheme) {
         context["signing_region"] = authScheme.signingRegion;
         context["signing_service"] = authScheme.signingName;
-        const smithyContext = (0, import_util_middleware10.getSmithyContext)(context);
+        const smithyContext = (0, import_util_middleware9.getSmithyContext)(context);
         const httpAuthOption = smithyContext?.selectedHttpAuthScheme?.httpAuthOption;
         if (httpAuthOption) {
           httpAuthOption.signingProperties = Object.assign(httpAuthOption.signingProperties || {}, {
@@ -57292,14 +57232,14 @@ var require_dist_cjs36 = __commonJS((exports, module) => {
   var resolveEndpointConfig3 = /* @__PURE__ */ __name((input) => {
     const tls = input.tls ?? true;
     const { endpoint, useDualstackEndpoint, useFipsEndpoint } = input;
-    const customEndpointProvider = endpoint != null ? async () => toEndpointV13(await (0, import_util_middleware10.normalizeProvider)(endpoint)()) : undefined;
+    const customEndpointProvider = endpoint != null ? async () => toEndpointV13(await (0, import_util_middleware9.normalizeProvider)(endpoint)()) : undefined;
     const isCustomEndpoint = !!endpoint;
     const resolvedConfig = Object.assign(input, {
       endpoint: customEndpointProvider,
       tls,
       isCustomEndpoint,
-      useDualstackEndpoint: (0, import_util_middleware10.normalizeProvider)(useDualstackEndpoint ?? false),
-      useFipsEndpoint: (0, import_util_middleware10.normalizeProvider)(useFipsEndpoint ?? false)
+      useDualstackEndpoint: (0, import_util_middleware9.normalizeProvider)(useDualstackEndpoint ?? false),
+      useFipsEndpoint: (0, import_util_middleware9.normalizeProvider)(useFipsEndpoint ?? false)
     });
     let configuredEndpointPromise = undefined;
     resolvedConfig.serviceConfiguredEndpoint = async () => {
@@ -57752,7 +57692,7 @@ var require_dist_cjs39 = __commonJS((exports, module) => {
     retryMiddlewareOptions: () => retryMiddlewareOptions2
   });
   module.exports = __toCommonJS(src_exports);
-  var import_protocol_http23 = require_dist_cjs2();
+  var import_protocol_http22 = require_dist_cjs2();
   var import_uuid2 = require_dist2();
   var import_util_retry8 = require_dist_cjs38();
   var getDefaultRetryQuota2 = /* @__PURE__ */ __name((initialRetryTokens, options) => {
@@ -57827,12 +57767,12 @@ var require_dist_cjs39 = __commonJS((exports, module) => {
       let totalDelay = 0;
       const maxAttempts = await this.getMaxAttempts();
       const { request: request2 } = args;
-      if (import_protocol_http23.HttpRequest.isInstance(request2)) {
+      if (import_protocol_http22.HttpRequest.isInstance(request2)) {
         request2.headers[import_util_retry8.INVOCATION_ID_HEADER] = (0, import_uuid2.v4)();
       }
       while (true) {
         try {
-          if (import_protocol_http23.HttpRequest.isInstance(request2)) {
+          if (import_protocol_http22.HttpRequest.isInstance(request2)) {
             request2.headers[import_util_retry8.REQUEST_HEADER] = `attempt=${attempts + 1}; max=${maxAttempts}`;
           }
           if (options?.beforeRequest) {
@@ -57869,7 +57809,7 @@ var require_dist_cjs39 = __commonJS((exports, module) => {
     }
   };
   var getDelayFromRetryAfterHeader = /* @__PURE__ */ __name((response) => {
-    if (!import_protocol_http23.HttpResponse.isInstance(response))
+    if (!import_protocol_http22.HttpResponse.isInstance(response))
       return;
     const retryAfterHeaderName = Object.keys(response.headers).find((key) => key.toLowerCase() === "retry-after");
     if (!retryAfterHeaderName)
@@ -57902,7 +57842,7 @@ var require_dist_cjs39 = __commonJS((exports, module) => {
       });
     }
   };
-  var import_util_middleware10 = require_dist_cjs3();
+  var import_util_middleware9 = require_dist_cjs3();
   var ENV_MAX_ATTEMPTS2 = "AWS_MAX_ATTEMPTS";
   var CONFIG_MAX_ATTEMPTS2 = "max_attempts";
   var NODE_MAX_ATTEMPT_CONFIG_OPTIONS2 = {
@@ -57930,14 +57870,14 @@ var require_dist_cjs39 = __commonJS((exports, module) => {
   };
   var resolveRetryConfig2 = /* @__PURE__ */ __name((input) => {
     const { retryStrategy, retryMode: _retryMode, maxAttempts: _maxAttempts } = input;
-    const maxAttempts = (0, import_util_middleware10.normalizeProvider)(_maxAttempts ?? import_util_retry8.DEFAULT_MAX_ATTEMPTS);
+    const maxAttempts = (0, import_util_middleware9.normalizeProvider)(_maxAttempts ?? import_util_retry8.DEFAULT_MAX_ATTEMPTS);
     return Object.assign(input, {
       maxAttempts,
       retryStrategy: async () => {
         if (retryStrategy) {
           return retryStrategy;
         }
-        const retryMode = await (0, import_util_middleware10.normalizeProvider)(_retryMode)();
+        const retryMode = await (0, import_util_middleware9.normalizeProvider)(_retryMode)();
         if (retryMode === import_util_retry8.RETRY_MODES.ADAPTIVE) {
           return new import_util_retry8.AdaptiveRetryStrategy(maxAttempts);
         }
@@ -57954,7 +57894,7 @@ var require_dist_cjs39 = __commonJS((exports, module) => {
   };
   var omitRetryHeadersMiddleware2 = /* @__PURE__ */ __name(() => (next) => async (args) => {
     const { request: request2 } = args;
-    if (import_protocol_http23.HttpRequest.isInstance(request2)) {
+    if (import_protocol_http22.HttpRequest.isInstance(request2)) {
       delete request2.headers[import_util_retry8.INVOCATION_ID_HEADER];
       delete request2.headers[import_util_retry8.REQUEST_HEADER];
     }
@@ -57984,7 +57924,7 @@ var require_dist_cjs39 = __commonJS((exports, module) => {
       let attempts = 0;
       let totalRetryDelay = 0;
       const { request: request2 } = args;
-      const isRequest = import_protocol_http23.HttpRequest.isInstance(request2);
+      const isRequest = import_protocol_http22.HttpRequest.isInstance(request2);
       if (isRequest) {
         request2.headers[import_util_retry8.INVOCATION_ID_HEADER] = (0, import_uuid2.v4)();
       }
@@ -58062,7 +58002,7 @@ var require_dist_cjs39 = __commonJS((exports, module) => {
     }
   }), "getRetryPlugin");
   var getRetryAfterHint2 = /* @__PURE__ */ __name((response) => {
-    if (!import_protocol_http23.HttpResponse.isInstance(response))
+    if (!import_protocol_http22.HttpResponse.isInstance(response))
       return;
     const retryAfterHeaderName = Object.keys(response.headers).find((key) => key.toLowerCase() === "retry-after");
     if (!retryAfterHeaderName)
@@ -58356,7 +58296,7 @@ var require_dist_cjs41 = __commonJS((exports, module) => {
   });
   module.exports = __toCommonJS(src_exports);
   var import_util_buffer_from8 = require_dist_cjs6();
-  var import_util_utf811 = require_dist_cjs7();
+  var import_util_utf86 = require_dist_cjs7();
   var import_buffer4 = __require("buffer");
   var import_crypto2 = __require("crypto");
   var Hash = class {
@@ -58369,7 +58309,7 @@ var require_dist_cjs41 = __commonJS((exports, module) => {
       this.reset();
     }
     update(toHash, encoding) {
-      this.hash.update((0, import_util_utf811.toUint8Array)(castSourceData(toHash, encoding)));
+      this.hash.update((0, import_util_utf86.toUint8Array)(castSourceData(toHash, encoding)));
     }
     digest() {
       return Promise.resolve(this.hash.digest());
@@ -59212,7 +59152,7 @@ var require_sso_oidc = __commonJS((exports, module) => {
   };
   var import_runtimeConfig = require_runtimeConfig();
   var import_region_config_resolver = require_dist_cjs45();
-  var import_protocol_http23 = require_dist_cjs2();
+  var import_protocol_http22 = require_dist_cjs2();
   var import_smithy_client10 = require_dist_cjs20();
   var getHttpAuthExtensionConfiguration = /* @__PURE__ */ __name((runtimeConfig) => {
     const _httpAuthSchemes = runtimeConfig.httpAuthSchemes;
@@ -59252,9 +59192,9 @@ var require_sso_oidc = __commonJS((exports, module) => {
     };
   }, "resolveHttpAuthRuntimeConfig");
   var resolveRuntimeExtensions = /* @__PURE__ */ __name((runtimeConfig, extensions3) => {
-    const extensionConfiguration = Object.assign((0, import_region_config_resolver.getAwsRegionExtensionConfiguration)(runtimeConfig), (0, import_smithy_client10.getDefaultExtensionConfiguration)(runtimeConfig), (0, import_protocol_http23.getHttpHandlerExtensionConfiguration)(runtimeConfig), getHttpAuthExtensionConfiguration(runtimeConfig));
+    const extensionConfiguration = Object.assign((0, import_region_config_resolver.getAwsRegionExtensionConfiguration)(runtimeConfig), (0, import_smithy_client10.getDefaultExtensionConfiguration)(runtimeConfig), (0, import_protocol_http22.getHttpHandlerExtensionConfiguration)(runtimeConfig), getHttpAuthExtensionConfiguration(runtimeConfig));
     extensions3.forEach((extension) => extension.configure(extensionConfiguration));
-    return Object.assign(runtimeConfig, (0, import_region_config_resolver.resolveAwsRegionExtensionConfiguration)(extensionConfiguration), (0, import_smithy_client10.resolveDefaultRuntimeConfig)(extensionConfiguration), (0, import_protocol_http23.resolveHttpHandlerRuntimeConfig)(extensionConfiguration), resolveHttpAuthRuntimeConfig(extensionConfiguration));
+    return Object.assign(runtimeConfig, (0, import_region_config_resolver.resolveAwsRegionExtensionConfiguration)(extensionConfiguration), (0, import_smithy_client10.resolveDefaultRuntimeConfig)(extensionConfiguration), (0, import_protocol_http22.resolveHttpHandlerRuntimeConfig)(extensionConfiguration), resolveHttpAuthRuntimeConfig(extensionConfiguration));
   }, "resolveRuntimeExtensions");
   var SSOOIDCClient = class extends import_smithy_client22.Client {
     static {
@@ -59825,24 +59765,24 @@ var getNewSsoOidcToken = async (ssoToken, ssoRegion, init = {}) => {
 var init_getNewSsoOidcToken = () => {};
 
 // node_modules/@aws-sdk/token-providers/dist-es/validateTokenExpiry.js
-var validateTokenExpiry = (token) => {
+var import_property_provider15, validateTokenExpiry = (token) => {
   if (token.expiration && token.expiration.getTime() < Date.now()) {
-    throw new TokenProviderError(`Token is expired. ${REFRESH_MESSAGE}`, false);
+    throw new import_property_provider15.TokenProviderError(`Token is expired. ${REFRESH_MESSAGE}`, false);
   }
 };
 var init_validateTokenExpiry = __esm(() => {
-  init_dist_es22();
+  import_property_provider15 = __toESM(require_dist_cjs16(), 1);
   init_constants5();
 });
 
 // node_modules/@aws-sdk/token-providers/dist-es/validateTokenKey.js
-var validateTokenKey = (key, value, forRefresh = false) => {
+var import_property_provider16, validateTokenKey = (key, value, forRefresh = false) => {
   if (typeof value === "undefined") {
-    throw new TokenProviderError(`Value not present for '${key}' in SSO Token${forRefresh ? ". Cannot refresh" : ""}. ${REFRESH_MESSAGE}`, false);
+    throw new import_property_provider16.TokenProviderError(`Value not present for '${key}' in SSO Token${forRefresh ? ". Cannot refresh" : ""}. ${REFRESH_MESSAGE}`, false);
   }
 };
 var init_validateTokenKey = __esm(() => {
-  init_dist_es22();
+  import_property_provider16 = __toESM(require_dist_cjs16(), 1);
   init_constants5();
 });
 
@@ -59854,12 +59794,12 @@ var writeFile, writeSSOTokenToFile = (id, ssoToken) => {
   return writeFile(tokenFilepath, tokenString);
 };
 var init_writeSSOTokenToFile = __esm(() => {
-  init_dist_es23();
+  init_dist_es21();
   ({ writeFile } = fsPromises3);
 });
 
 // node_modules/@aws-sdk/token-providers/dist-es/fromSso.js
-var lastRefreshAttemptTime, fromSso = (_init = {}) => async ({ callerClientConfig } = {}) => {
+var import_property_provider17, lastRefreshAttemptTime, fromSso = (_init = {}) => async ({ callerClientConfig } = {}) => {
   const init = {
     ..._init,
     parentClientConfig: {
@@ -59874,19 +59814,19 @@ var lastRefreshAttemptTime, fromSso = (_init = {}) => async ({ callerClientConfi
   });
   const profile = profiles[profileName];
   if (!profile) {
-    throw new TokenProviderError(`Profile '${profileName}' could not be found in shared credentials file.`, false);
+    throw new import_property_provider17.TokenProviderError(`Profile '${profileName}' could not be found in shared credentials file.`, false);
   } else if (!profile["sso_session"]) {
-    throw new TokenProviderError(`Profile '${profileName}' is missing required property 'sso_session'.`);
+    throw new import_property_provider17.TokenProviderError(`Profile '${profileName}' is missing required property 'sso_session'.`);
   }
   const ssoSessionName = profile["sso_session"];
   const ssoSessions = await loadSsoSessionData(init);
   const ssoSession = ssoSessions[ssoSessionName];
   if (!ssoSession) {
-    throw new TokenProviderError(`Sso session '${ssoSessionName}' could not be found in shared credentials file.`, false);
+    throw new import_property_provider17.TokenProviderError(`Sso session '${ssoSessionName}' could not be found in shared credentials file.`, false);
   }
   for (const ssoSessionRequiredKey of ["sso_start_url", "sso_region"]) {
     if (!ssoSession[ssoSessionRequiredKey]) {
-      throw new TokenProviderError(`Sso session '${ssoSessionName}' is missing required property '${ssoSessionRequiredKey}'.`, false);
+      throw new import_property_provider17.TokenProviderError(`Sso session '${ssoSessionName}' is missing required property '${ssoSessionRequiredKey}'.`, false);
     }
   }
   const ssoStartUrl = ssoSession["sso_start_url"];
@@ -59895,7 +59835,7 @@ var lastRefreshAttemptTime, fromSso = (_init = {}) => async ({ callerClientConfi
   try {
     ssoToken = await getSSOTokenFromFile2(ssoSessionName);
   } catch (e2) {
-    throw new TokenProviderError(`The SSO session token associated with profile=${profileName} was not found or is invalid. ${REFRESH_MESSAGE}`, false);
+    throw new import_property_provider17.TokenProviderError(`The SSO session token associated with profile=${profileName} was not found or is invalid. ${REFRESH_MESSAGE}`, false);
   }
   validateTokenKey("accessToken", ssoToken.accessToken);
   validateTokenKey("expiresAt", ssoToken.expiresAt);
@@ -59935,8 +59875,8 @@ var lastRefreshAttemptTime, fromSso = (_init = {}) => async ({ callerClientConfi
   }
 };
 var init_fromSso = __esm(() => {
-  init_dist_es22();
-  init_dist_es23();
+  import_property_provider17 = __toESM(require_dist_cjs16(), 1);
+  init_dist_es21();
   init_constants5();
   init_getNewSsoOidcToken();
   init_validateTokenExpiry();
@@ -59946,17 +59886,19 @@ var init_fromSso = __esm(() => {
 });
 
 // node_modules/@aws-sdk/token-providers/dist-es/fromStatic.js
+var import_property_provider18;
 var init_fromStatic2 = __esm(() => {
-  init_dist_es22();
+  import_property_provider18 = __toESM(require_dist_cjs16(), 1);
 });
 
 // node_modules/@aws-sdk/token-providers/dist-es/nodeProvider.js
+var import_property_provider19;
 var init_nodeProvider = __esm(() => {
-  init_dist_es22();
+  import_property_provider19 = __toESM(require_dist_cjs16(), 1);
 });
 
 // node_modules/@aws-sdk/token-providers/dist-es/index.js
-var init_dist_es33 = __esm(() => {
+var init_dist_es32 = __esm(() => {
   init_fromEnvSigningName();
   init_fromSso();
   init_fromStatic2();
@@ -59984,10 +59926,10 @@ function createSmithyApiNoAuthHttpAuthOption(authParameters) {
     schemeId: "smithy.api#noAuth"
   };
 }
-var import_core11, import_util_middleware10, defaultSSOHttpAuthSchemeParametersProvider = async (config3, context, input) => {
+var import_core11, defaultSSOHttpAuthSchemeParametersProvider = async (config3, context, input) => {
   return {
-    operation: import_util_middleware10.getSmithyContext(context).operation,
-    region: await import_util_middleware10.normalizeProvider(config3.region)() || (() => {
+    operation: getSmithyContext(context).operation,
+    region: await normalizeProvider(config3.region)() || (() => {
       throw new Error("expected `region` to be configured for `aws.auth#sigv4`");
     })()
   };
@@ -60018,12 +59960,12 @@ var import_core11, import_util_middleware10, defaultSSOHttpAuthSchemeParametersP
 }, resolveHttpAuthSchemeConfig2 = (config3) => {
   const config_0 = import_core11.resolveAwsSdkSigV4Config(config3);
   return Object.assign(config_0, {
-    authSchemePreference: import_util_middleware10.normalizeProvider(config3.authSchemePreference ?? [])
+    authSchemePreference: normalizeProvider(config3.authSchemePreference ?? [])
   });
 };
 var init_httpAuthSchemeProvider = __esm(() => {
   import_core11 = __toESM(require_dist_cjs22(), 1);
-  import_util_middleware10 = __toESM(require_dist_cjs3(), 1);
+  init_dist_es9();
 });
 
 // node_modules/@aws-sdk/client-sso/dist-es/endpoint/EndpointParameters.js
@@ -60200,7 +60142,7 @@ var init_defaultUserAgent = __esm(() => {
 // node_modules/@aws-sdk/util-user-agent-node/dist-es/nodeAppIdConfigOptions.js
 var UA_APP_ID_ENV_NAME = "AWS_SDK_UA_APP_ID", UA_APP_ID_INI_NAME = "sdk_ua_app_id", UA_APP_ID_INI_NAME_DEPRECATED = "sdk-ua-app-id", NODE_APP_ID_CONFIG_OPTIONS;
 var init_nodeAppIdConfigOptions = __esm(() => {
-  init_dist_es19();
+  init_dist_es18();
   NODE_APP_ID_CONFIG_OPTIONS = {
     environmentVariableSelector: (env2) => env2[UA_APP_ID_ENV_NAME],
     configFileSelector: (profile) => profile[UA_APP_ID_INI_NAME] ?? profile[UA_APP_ID_INI_NAME_DEPRECATED],
@@ -60209,7 +60151,7 @@ var init_nodeAppIdConfigOptions = __esm(() => {
 });
 
 // node_modules/@aws-sdk/util-user-agent-node/dist-es/index.js
-var init_dist_es34 = __esm(() => {
+var init_dist_es33 = __esm(() => {
   init_defaultUserAgent();
   init_nodeAppIdConfigOptions();
 });
@@ -60246,7 +60188,7 @@ function castSourceData(toCast, encoding) {
   }
   return fromArrayBuffer(toCast);
 }
-var init_dist_es35 = __esm(() => {
+var init_dist_es34 = __esm(() => {
   init_dist_es2();
   init_dist_es3();
 });
@@ -60275,7 +60217,7 @@ var calculateBodyLength = (body) => {
 var init_calculateBodyLength = () => {};
 
 // node_modules/@smithy/util-body-length-node/dist-es/index.js
-var init_dist_es36 = __esm(() => {
+var init_dist_es35 = __esm(() => {
   init_calculateBodyLength();
 });
 
@@ -60306,8 +60248,8 @@ var cache2, defaultEndpointResolver2 = (endpointParams, context = {}) => {
   }));
 };
 var init_endpointResolver = __esm(() => {
-  init_dist_es18();
   init_dist_es17();
+  init_dist_es16();
   init_ruleset();
   cache2 = new EndpointCache({
     size: 50,
@@ -60348,8 +60290,8 @@ var import_core12, import_core13, getRuntimeConfig = (config3) => {
 var init_runtimeConfig_shared = __esm(() => {
   import_core12 = __toESM(require_dist_cjs22(), 1);
   import_core13 = __toESM(require_dist_cjs15(), 1);
-  init_dist_es15();
-  init_dist_es25();
+  init_dist_es14();
+  init_dist_es23();
   init_dist_es4();
   init_dist_es3();
   init_httpAuthSchemeProvider();
@@ -60377,7 +60319,7 @@ var init_defaultsModeConfig = __esm(() => {
 });
 
 // node_modules/@smithy/util-defaults-mode-node/dist-es/resolveDefaultsModeConfig.js
-var resolveDefaultsModeConfig = ({ region = loadConfig(NODE_REGION_CONFIG_OPTIONS), defaultsMode = loadConfig(NODE_DEFAULTS_MODE_CONFIG_OPTIONS) } = {}) => memoize(async () => {
+var import_property_provider20, resolveDefaultsModeConfig = ({ region = loadConfig(NODE_REGION_CONFIG_OPTIONS), defaultsMode = loadConfig(NODE_DEFAULTS_MODE_CONFIG_OPTIONS) } = {}) => import_property_provider20.memoize(async () => {
   const mode = typeof defaultsMode === "function" ? await defaultsMode() : defaultsMode;
   switch (mode?.toLowerCase()) {
     case "auto":
@@ -60413,22 +60355,22 @@ var resolveDefaultsModeConfig = ({ region = loadConfig(NODE_REGION_CONFIG_OPTION
   }
   if (!process.env[ENV_IMDS_DISABLED2]) {
     try {
-      const { getInstanceMetadataEndpoint: getInstanceMetadataEndpoint2, httpRequest: httpRequest3 } = await Promise.resolve().then(() => (init_dist_es31(), exports_dist_es3));
+      const { getInstanceMetadataEndpoint: getInstanceMetadataEndpoint2, httpRequest: httpRequest3 } = await Promise.resolve().then(() => (init_dist_es30(), exports_dist_es3));
       const endpoint = await getInstanceMetadataEndpoint2();
       return (await httpRequest3({ ...endpoint, path: IMDS_REGION_PATH })).toString();
     } catch (e3) {}
   }
 };
 var init_resolveDefaultsModeConfig = __esm(() => {
-  init_dist_es20();
-  init_dist_es24();
+  init_dist_es19();
   init_dist_es22();
+  import_property_provider20 = __toESM(require_dist_cjs16(), 1);
   init_constants6();
   init_defaultsModeConfig();
 });
 
 // node_modules/@smithy/util-defaults-mode-node/dist-es/index.js
-var init_dist_es37 = __esm(() => {
+var init_dist_es36 = __esm(() => {
   init_resolveDefaultsModeConfig();
 });
 
@@ -60468,18 +60410,18 @@ var import_core14, getRuntimeConfig2 = (config3) => {
 var init_runtimeConfig = __esm(() => {
   init_package();
   import_core14 = __toESM(require_dist_cjs22(), 1);
+  init_dist_es33();
+  init_dist_es19();
   init_dist_es34();
-  init_dist_es20();
-  init_dist_es35();
-  init_dist_es29();
-  init_dist_es24();
-  init_dist_es7();
-  init_dist_es36();
   init_dist_es28();
+  init_dist_es22();
+  init_dist_es6();
+  init_dist_es35();
+  init_dist_es27();
   init_runtimeConfig_shared();
-  init_dist_es15();
-  init_dist_es37();
-  init_dist_es15();
+  init_dist_es14();
+  init_dist_es36();
+  init_dist_es14();
 });
 
 // node_modules/@aws-sdk/region-config-resolver/dist-es/extensions/index.js
@@ -60515,7 +60457,7 @@ var init_regionConfig2 = __esm(() => {
 });
 
 // node_modules/@aws-sdk/region-config-resolver/dist-es/index.js
-var init_dist_es38 = __esm(() => {
+var init_dist_es37 = __esm(() => {
   init_regionConfig2();
 });
 
@@ -60564,24 +60506,24 @@ var resolveRuntimeExtensions = (runtimeConfig, extensions4) => {
   return Object.assign(runtimeConfig, resolveAwsRegionExtensionConfiguration(extensionConfiguration), resolveDefaultRuntimeConfig(extensionConfiguration), resolveHttpHandlerRuntimeConfig(extensionConfiguration), resolveHttpAuthRuntimeConfig(extensionConfiguration));
 };
 var init_runtimeExtensions = __esm(() => {
-  init_dist_es38();
+  init_dist_es37();
   init_dist_es();
-  init_dist_es15();
+  init_dist_es14();
 });
 
 // node_modules/@aws-sdk/client-sso/dist-es/SSOClient.js
 var import_core15, SSOClient;
 var init_SSOClient = __esm(() => {
+  init_dist_es10();
   init_dist_es11();
   init_dist_es12();
-  init_dist_es13();
+  init_dist_es18();
   init_dist_es19();
-  init_dist_es20();
   import_core15 = __toESM(require_dist_cjs15(), 1);
-  init_dist_es21();
-  init_dist_es26();
-  init_dist_es29();
-  init_dist_es15();
+  init_dist_es20();
+  init_dist_es25();
+  init_dist_es28();
+  init_dist_es14();
   init_httpAuthSchemeProvider();
   init_EndpointParameters();
   init_runtimeConfig();
@@ -60624,7 +60566,7 @@ var init_SSOClient = __esm(() => {
 // node_modules/@aws-sdk/client-sso/dist-es/models/SSOServiceException.js
 var SSOServiceException;
 var init_SSOServiceException = __esm(() => {
-  init_dist_es15();
+  init_dist_es14();
   SSOServiceException = class SSOServiceException extends ServiceException {
     constructor(options) {
       super(options);
@@ -60655,7 +60597,7 @@ var InvalidRequestException, ResourceNotFoundException, TooManyRequestsException
   ...obj.accessToken && { accessToken: SENSITIVE_STRING }
 });
 var init_models_0 = __esm(() => {
-  init_dist_es15();
+  init_dist_es14();
   init_SSOServiceException();
   InvalidRequestException = class InvalidRequestException extends SSOServiceException {
     name = "InvalidRequestException";
@@ -60891,24 +60833,24 @@ var import_core16, import_core17, se_GetRoleCredentialsCommand = async (input, c
 var init_Aws_restJson1 = __esm(() => {
   import_core16 = __toESM(require_dist_cjs22(), 1);
   import_core17 = __toESM(require_dist_cjs15(), 1);
-  init_dist_es15();
+  init_dist_es14();
   init_models_0();
   init_SSOServiceException();
   throwDefaultError3 = withBaseException(SSOServiceException);
 });
 
 // node_modules/@aws-sdk/client-sso/dist-es/commands/GetRoleCredentialsCommand.js
-var import_middleware_serde3, GetRoleCredentialsCommand;
+var GetRoleCredentialsCommand;
 var init_GetRoleCredentialsCommand = __esm(() => {
-  init_dist_es26();
-  import_middleware_serde3 = __toESM(require_dist_cjs4(), 1);
-  init_dist_es15();
+  init_dist_es25();
+  init_dist_es24();
+  init_dist_es14();
   init_EndpointParameters();
   init_models_0();
   init_Aws_restJson1();
   GetRoleCredentialsCommand = class GetRoleCredentialsCommand extends Command.classBuilder().ep(commonParams2).m(function(Command2, cs2, config4, o3) {
     return [
-      import_middleware_serde3.getSerdePlugin(config4, this.serialize, this.deserialize),
+      getSerdePlugin(config4, this.serialize, this.deserialize),
       getEndpointPlugin(config4, Command2.getEndpointParameterInstructions())
     ];
   }).s("SWBPortalService", "GetRoleCredentials", {}).n("SSOClient", "GetRoleCredentialsCommand").f(GetRoleCredentialsRequestFilterSensitiveLog, GetRoleCredentialsResponseFilterSensitiveLog).ser(se_GetRoleCredentialsCommand).de(de_GetRoleCredentialsCommand).build() {
@@ -60916,17 +60858,17 @@ var init_GetRoleCredentialsCommand = __esm(() => {
 });
 
 // node_modules/@aws-sdk/client-sso/dist-es/commands/ListAccountRolesCommand.js
-var import_middleware_serde4, ListAccountRolesCommand;
+var ListAccountRolesCommand;
 var init_ListAccountRolesCommand = __esm(() => {
-  init_dist_es26();
-  import_middleware_serde4 = __toESM(require_dist_cjs4(), 1);
-  init_dist_es15();
+  init_dist_es25();
+  init_dist_es24();
+  init_dist_es14();
   init_EndpointParameters();
   init_models_0();
   init_Aws_restJson1();
   ListAccountRolesCommand = class ListAccountRolesCommand extends Command.classBuilder().ep(commonParams2).m(function(Command2, cs2, config4, o3) {
     return [
-      import_middleware_serde4.getSerdePlugin(config4, this.serialize, this.deserialize),
+      getSerdePlugin(config4, this.serialize, this.deserialize),
       getEndpointPlugin(config4, Command2.getEndpointParameterInstructions())
     ];
   }).s("SWBPortalService", "ListAccountRoles", {}).n("SSOClient", "ListAccountRolesCommand").f(ListAccountRolesRequestFilterSensitiveLog, undefined).ser(se_ListAccountRolesCommand).de(de_ListAccountRolesCommand).build() {
@@ -60934,17 +60876,17 @@ var init_ListAccountRolesCommand = __esm(() => {
 });
 
 // node_modules/@aws-sdk/client-sso/dist-es/commands/ListAccountsCommand.js
-var import_middleware_serde5, ListAccountsCommand;
+var ListAccountsCommand;
 var init_ListAccountsCommand = __esm(() => {
-  init_dist_es26();
-  import_middleware_serde5 = __toESM(require_dist_cjs4(), 1);
-  init_dist_es15();
+  init_dist_es25();
+  init_dist_es24();
+  init_dist_es14();
   init_EndpointParameters();
   init_models_0();
   init_Aws_restJson1();
   ListAccountsCommand = class ListAccountsCommand extends Command.classBuilder().ep(commonParams2).m(function(Command2, cs2, config4, o3) {
     return [
-      import_middleware_serde5.getSerdePlugin(config4, this.serialize, this.deserialize),
+      getSerdePlugin(config4, this.serialize, this.deserialize),
       getEndpointPlugin(config4, Command2.getEndpointParameterInstructions())
     ];
   }).s("SWBPortalService", "ListAccounts", {}).n("SSOClient", "ListAccountsCommand").f(ListAccountsRequestFilterSensitiveLog, undefined).ser(se_ListAccountsCommand).de(de_ListAccountsCommand).build() {
@@ -60952,17 +60894,17 @@ var init_ListAccountsCommand = __esm(() => {
 });
 
 // node_modules/@aws-sdk/client-sso/dist-es/commands/LogoutCommand.js
-var import_middleware_serde6, LogoutCommand;
+var LogoutCommand;
 var init_LogoutCommand = __esm(() => {
-  init_dist_es26();
-  import_middleware_serde6 = __toESM(require_dist_cjs4(), 1);
-  init_dist_es15();
+  init_dist_es25();
+  init_dist_es24();
+  init_dist_es14();
   init_EndpointParameters();
   init_models_0();
   init_Aws_restJson1();
   LogoutCommand = class LogoutCommand extends Command.classBuilder().ep(commonParams2).m(function(Command2, cs2, config4, o3) {
     return [
-      import_middleware_serde6.getSerdePlugin(config4, this.serialize, this.deserialize),
+      getSerdePlugin(config4, this.serialize, this.deserialize),
       getEndpointPlugin(config4, Command2.getEndpointParameterInstructions())
     ];
   }).s("SWBPortalService", "Logout", {}).n("SSOClient", "LogoutCommand").f(LogoutRequestFilterSensitiveLog, undefined).ser(se_LogoutCommand).de(de_LogoutCommand).build() {
@@ -60972,7 +60914,7 @@ var init_LogoutCommand = __esm(() => {
 // node_modules/@aws-sdk/client-sso/dist-es/SSO.js
 var commands, SSO;
 var init_SSO = __esm(() => {
-  init_dist_es15();
+  init_dist_es14();
   init_GetRoleCredentialsCommand();
   init_ListAccountRolesCommand();
   init_ListAccountsCommand();
@@ -61031,7 +60973,7 @@ var init_models = __esm(() => {
 });
 
 // node_modules/@aws-sdk/client-sso/dist-es/index.js
-var init_dist_es39 = __esm(() => {
+var init_dist_es38 = __esm(() => {
   init_SSOClient();
   init_SSO();
   init_commands();
@@ -61046,11 +60988,11 @@ __export(exports_loadSso, {
   GetRoleCredentialsCommand: () => GetRoleCredentialsCommand
 });
 var init_loadSso = __esm(() => {
-  init_dist_es39();
+  init_dist_es38();
 });
 
 // node_modules/@aws-sdk/credential-provider-sso/dist-es/resolveSSOCredentials.js
-var import_client3, SHOULD_FAIL_CREDENTIAL_CHAIN = false, resolveSSOCredentials = async ({ ssoStartUrl, ssoSession, ssoAccountId, ssoRegion, ssoRoleName, ssoClient, clientConfig, parentClientConfig, profile, logger: logger2 }) => {
+var import_client3, import_property_provider21, SHOULD_FAIL_CREDENTIAL_CHAIN = false, resolveSSOCredentials = async ({ ssoStartUrl, ssoSession, ssoAccountId, ssoRegion, ssoRoleName, ssoClient, clientConfig, parentClientConfig, profile, logger: logger2 }) => {
   let token;
   const refreshMessage = `To refresh this SSO session run aws sso login with the corresponding profile.`;
   if (ssoSession) {
@@ -61061,7 +61003,7 @@ var import_client3, SHOULD_FAIL_CREDENTIAL_CHAIN = false, resolveSSOCredentials 
         expiresAt: new Date(_token.expiration).toISOString()
       };
     } catch (e3) {
-      throw new CredentialsProviderError(e3.message, {
+      throw new import_property_provider21.CredentialsProviderError(e3.message, {
         tryNextLink: SHOULD_FAIL_CREDENTIAL_CHAIN,
         logger: logger2
       });
@@ -61070,14 +61012,14 @@ var import_client3, SHOULD_FAIL_CREDENTIAL_CHAIN = false, resolveSSOCredentials 
     try {
       token = await getSSOTokenFromFile2(ssoStartUrl);
     } catch (e3) {
-      throw new CredentialsProviderError(`The SSO session associated with this profile is invalid. ${refreshMessage}`, {
+      throw new import_property_provider21.CredentialsProviderError(`The SSO session associated with this profile is invalid. ${refreshMessage}`, {
         tryNextLink: SHOULD_FAIL_CREDENTIAL_CHAIN,
         logger: logger2
       });
     }
   }
   if (new Date(token.expiresAt).getTime() - Date.now() <= 0) {
-    throw new CredentialsProviderError(`The SSO session associated with this profile has expired. ${refreshMessage}`, {
+    throw new import_property_provider21.CredentialsProviderError(`The SSO session associated with this profile has expired. ${refreshMessage}`, {
       tryNextLink: SHOULD_FAIL_CREDENTIAL_CHAIN,
       logger: logger2
     });
@@ -61096,14 +61038,14 @@ var import_client3, SHOULD_FAIL_CREDENTIAL_CHAIN = false, resolveSSOCredentials 
       accessToken
     }));
   } catch (e3) {
-    throw new CredentialsProviderError(e3, {
+    throw new import_property_provider21.CredentialsProviderError(e3, {
       tryNextLink: SHOULD_FAIL_CREDENTIAL_CHAIN,
       logger: logger2
     });
   }
   const { roleCredentials: { accessKeyId, secretAccessKey, sessionToken, expiration, credentialScope, accountId } = {} } = ssoResp;
   if (!accessKeyId || !secretAccessKey || !sessionToken || !expiration) {
-    throw new CredentialsProviderError("SSO returns an invalid temporary credential.", {
+    throw new import_property_provider21.CredentialsProviderError("SSO returns an invalid temporary credential.", {
       tryNextLink: SHOULD_FAIL_CREDENTIAL_CHAIN,
       logger: logger2
     });
@@ -61125,26 +61067,26 @@ var import_client3, SHOULD_FAIL_CREDENTIAL_CHAIN = false, resolveSSOCredentials 
 };
 var init_resolveSSOCredentials = __esm(() => {
   import_client3 = __toESM(require_client(), 1);
-  init_dist_es33();
-  init_dist_es22();
-  init_dist_es23();
+  init_dist_es32();
+  import_property_provider21 = __toESM(require_dist_cjs16(), 1);
+  init_dist_es21();
 });
 
 // node_modules/@aws-sdk/credential-provider-sso/dist-es/validateSsoProfile.js
-var validateSsoProfile = (profile, logger2) => {
+var import_property_provider22, validateSsoProfile = (profile, logger2) => {
   const { sso_start_url, sso_account_id, sso_region, sso_role_name } = profile;
   if (!sso_start_url || !sso_account_id || !sso_region || !sso_role_name) {
-    throw new CredentialsProviderError(`Profile is configured with invalid SSO credentials. Required parameters "sso_account_id", ` + `"sso_region", "sso_role_name", "sso_start_url". Got ${Object.keys(profile).join(", ")}
+    throw new import_property_provider22.CredentialsProviderError(`Profile is configured with invalid SSO credentials. Required parameters "sso_account_id", ` + `"sso_region", "sso_role_name", "sso_start_url". Got ${Object.keys(profile).join(", ")}
 Reference: https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html`, { tryNextLink: false, logger: logger2 });
   }
   return profile;
 };
 var init_validateSsoProfile = __esm(() => {
-  init_dist_es22();
+  import_property_provider22 = __toESM(require_dist_cjs16(), 1);
 });
 
 // node_modules/@aws-sdk/credential-provider-sso/dist-es/fromSSO.js
-var fromSSO = (init = {}) => async ({ callerClientConfig } = {}) => {
+var import_property_provider23, fromSSO = (init = {}) => async ({ callerClientConfig } = {}) => {
   init.logger?.debug("@aws-sdk/credential-provider-sso - fromSSO");
   const { ssoStartUrl, ssoAccountId, ssoRegion, ssoRoleName, ssoSession } = init;
   const { ssoClient } = init;
@@ -61155,10 +61097,10 @@ var fromSSO = (init = {}) => async ({ callerClientConfig } = {}) => {
     const profiles = await parseKnownFiles(init);
     const profile = profiles[profileName];
     if (!profile) {
-      throw new CredentialsProviderError(`Profile ${profileName} was not found.`, { logger: init.logger });
+      throw new import_property_provider23.CredentialsProviderError(`Profile ${profileName} was not found.`, { logger: init.logger });
     }
     if (!isSsoProfile(profile)) {
-      throw new CredentialsProviderError(`Profile ${profileName} is not configured with SSO credentials.`, {
+      throw new import_property_provider23.CredentialsProviderError(`Profile ${profileName} is not configured with SSO credentials.`, {
         logger: init.logger
       });
     }
@@ -61167,13 +61109,13 @@ var fromSSO = (init = {}) => async ({ callerClientConfig } = {}) => {
       const session = ssoSessions[profile.sso_session];
       const conflictMsg = ` configurations in profile ${profileName} and sso-session ${profile.sso_session}`;
       if (ssoRegion && ssoRegion !== session.sso_region) {
-        throw new CredentialsProviderError(`Conflicting SSO region` + conflictMsg, {
+        throw new import_property_provider23.CredentialsProviderError(`Conflicting SSO region` + conflictMsg, {
           tryNextLink: false,
           logger: init.logger
         });
       }
       if (ssoStartUrl && ssoStartUrl !== session.sso_start_url) {
-        throw new CredentialsProviderError(`Conflicting SSO start_url` + conflictMsg, {
+        throw new import_property_provider23.CredentialsProviderError(`Conflicting SSO start_url` + conflictMsg, {
           tryNextLink: false,
           logger: init.logger
         });
@@ -61194,7 +61136,7 @@ var fromSSO = (init = {}) => async ({ callerClientConfig } = {}) => {
       profile: profileName
     });
   } else if (!ssoStartUrl || !ssoAccountId || !ssoRegion || !ssoRoleName) {
-    throw new CredentialsProviderError("Incomplete configuration. The fromSSO() argument hash must include " + '"ssoStartUrl", "ssoAccountId", "ssoRegion", "ssoRoleName"', { tryNextLink: false, logger: init.logger });
+    throw new import_property_provider23.CredentialsProviderError("Incomplete configuration. The fromSSO() argument hash must include " + '"ssoStartUrl", "ssoAccountId", "ssoRegion", "ssoRoleName"', { tryNextLink: false, logger: init.logger });
   } else {
     return resolveSSOCredentials({
       ssoStartUrl,
@@ -61210,8 +61152,8 @@ var fromSSO = (init = {}) => async ({ callerClientConfig } = {}) => {
   }
 };
 var init_fromSSO = __esm(() => {
-  init_dist_es22();
-  init_dist_es23();
+  import_property_provider23 = __toESM(require_dist_cjs16(), 1);
+  init_dist_es21();
   init_resolveSSOCredentials();
   init_validateSsoProfile();
 });
@@ -61226,41 +61168,41 @@ __export(exports_dist_es5, {
   isSsoProfile: () => isSsoProfile,
   fromSSO: () => fromSSO
 });
-var init_dist_es40 = __esm(() => {
+var init_dist_es39 = __esm(() => {
   init_fromSSO();
   init_types9();
   init_validateSsoProfile();
 });
 
 // node_modules/@aws-sdk/credential-provider-ini/dist-es/resolveCredentialSource.js
-var import_client4, resolveCredentialSource = (credentialSource, profileName, logger2) => {
+var import_client4, import_property_provider24, resolveCredentialSource = (credentialSource, profileName, logger2) => {
   const sourceProvidersMap = {
     EcsContainer: async (options) => {
-      const { fromHttp: fromHttp2 } = await Promise.resolve().then(() => (init_dist_es32(), exports_dist_es4));
-      const { fromContainerMetadata: fromContainerMetadata3 } = await Promise.resolve().then(() => (init_dist_es31(), exports_dist_es3));
+      const { fromHttp: fromHttp2 } = await Promise.resolve().then(() => (init_dist_es31(), exports_dist_es4));
+      const { fromContainerMetadata: fromContainerMetadata3 } = await Promise.resolve().then(() => (init_dist_es30(), exports_dist_es3));
       logger2?.debug("@aws-sdk/credential-provider-ini - credential_source is EcsContainer");
-      return async () => chain(fromHttp2(options ?? {}), fromContainerMetadata3(options))().then(setNamedProvider);
+      return async () => import_property_provider24.chain(fromHttp2(options ?? {}), fromContainerMetadata3(options))().then(setNamedProvider);
     },
     Ec2InstanceMetadata: async (options) => {
       logger2?.debug("@aws-sdk/credential-provider-ini - credential_source is Ec2InstanceMetadata");
-      const { fromInstanceMetadata: fromInstanceMetadata3 } = await Promise.resolve().then(() => (init_dist_es31(), exports_dist_es3));
+      const { fromInstanceMetadata: fromInstanceMetadata3 } = await Promise.resolve().then(() => (init_dist_es30(), exports_dist_es3));
       return async () => fromInstanceMetadata3(options)().then(setNamedProvider);
     },
     Environment: async (options) => {
       logger2?.debug("@aws-sdk/credential-provider-ini - credential_source is Environment");
-      const { fromEnv: fromEnv4 } = await Promise.resolve().then(() => (init_dist_es30(), exports_dist_es2));
+      const { fromEnv: fromEnv4 } = await Promise.resolve().then(() => (init_dist_es29(), exports_dist_es2));
       return async () => fromEnv4(options)().then(setNamedProvider);
     }
   };
   if (credentialSource in sourceProvidersMap) {
     return sourceProvidersMap[credentialSource];
   } else {
-    throw new CredentialsProviderError(`Unsupported credential source in profile ${profileName}. Got ${credentialSource}, expected EcsContainer or Ec2InstanceMetadata or Environment.`, { logger: logger2 });
+    throw new import_property_provider24.CredentialsProviderError(`Unsupported credential source in profile ${profileName}. Got ${credentialSource}, expected EcsContainer or Ec2InstanceMetadata or Environment.`, { logger: logger2 });
   }
 }, setNamedProvider = (creds) => import_client4.setCredentialFeature(creds, "CREDENTIALS_PROFILE_NAMED_PROVIDER", "p");
 var init_resolveCredentialSource = __esm(() => {
   import_client4 = __toESM(require_client(), 1);
-  init_dist_es22();
+  import_property_provider24 = __toESM(require_dist_cjs16(), 1);
 });
 
 // node_modules/@aws-sdk/nested-clients/dist-cjs/submodules/sts/auth/httpAuthSchemeProvider.js
@@ -61826,7 +61768,7 @@ var require_sts = __commonJS((exports, module) => {
     }
   };
   var import_core20 = require_dist_cjs22();
-  var import_protocol_http24 = require_dist_cjs2();
+  var import_protocol_http23 = require_dist_cjs2();
   var import_smithy_client32 = require_dist_cjs20();
   var se_AssumeRoleCommand = /* @__PURE__ */ __name(async (input, context) => {
     const headers = SHARED_HEADERS;
@@ -62297,7 +62239,7 @@ var require_sts = __commonJS((exports, module) => {
     if (body !== undefined) {
       contents.body = body;
     }
-    return new import_protocol_http24.HttpRequest(contents);
+    return new import_protocol_http23.HttpRequest(contents);
   }, "buildHttpRpcRequest");
   var SHARED_HEADERS = {
     "content-type": "application/x-www-form-urlencoded"
@@ -62509,7 +62451,7 @@ var require_sts = __commonJS((exports, module) => {
 });
 
 // node_modules/@aws-sdk/credential-provider-ini/dist-es/resolveAssumeRoleCredentials.js
-var import_client5, isAssumeRoleProfile = (arg, { profile = "default", logger: logger2 } = {}) => {
+var import_client5, import_property_provider25, isAssumeRoleProfile = (arg, { profile = "default", logger: logger2 } = {}) => {
   return Boolean(arg) && typeof arg === "object" && typeof arg.role_arn === "string" && ["undefined", "string"].indexOf(typeof arg.role_session_name) > -1 && ["undefined", "string"].indexOf(typeof arg.external_id) > -1 && ["undefined", "string"].indexOf(typeof arg.mfa_serial) > -1 && (isAssumeRoleWithSourceProfile(arg, { profile, logger: logger2 }) || isCredentialSourceProfile(arg, { profile, logger: logger2 }));
 }, isAssumeRoleWithSourceProfile = (arg, { profile, logger: logger2 }) => {
   const withSourceProfile = typeof arg.source_profile === "string" && typeof arg.credential_source === "undefined";
@@ -62539,7 +62481,7 @@ var import_client5, isAssumeRoleProfile = (arg, { profile = "default", logger: l
     }, options.clientPlugins);
   }
   if (source_profile && source_profile in visitedProfiles) {
-    throw new CredentialsProviderError(`Detected a cycle attempting to resolve credentials for profile ${getProfileName(options)}. Profiles visited: ` + Object.keys(visitedProfiles).join(", "), { logger: options.logger });
+    throw new import_property_provider25.CredentialsProviderError(`Detected a cycle attempting to resolve credentials for profile ${getProfileName(options)}. Profiles visited: ` + Object.keys(visitedProfiles).join(", "), { logger: options.logger });
   }
   options.logger?.debug(`@aws-sdk/credential-provider-ini - finding credential resolver using ${source_profile ? `source_profile=[${source_profile}]` : `profile=[${profileName}]`}`);
   const sourceCredsProvider = source_profile ? resolveProfileData(source_profile, profiles, options, {
@@ -62558,7 +62500,7 @@ var import_client5, isAssumeRoleProfile = (arg, { profile = "default", logger: l
     const { mfa_serial } = profileData;
     if (mfa_serial) {
       if (!options.mfaCodeProvider) {
-        throw new CredentialsProviderError(`Profile ${profileName} requires multi-factor authentication, but no MFA code callback was provided.`, { logger: options.logger, tryNextLink: false });
+        throw new import_property_provider25.CredentialsProviderError(`Profile ${profileName} requires multi-factor authentication, but no MFA code callback was provided.`, { logger: options.logger, tryNextLink: false });
       }
       params.SerialNumber = mfa_serial;
       params.TokenCode = await options.mfaCodeProvider(mfa_serial);
@@ -62571,8 +62513,8 @@ var import_client5, isAssumeRoleProfile = (arg, { profile = "default", logger: l
 };
 var init_resolveAssumeRoleCredentials = __esm(() => {
   import_client5 = __toESM(require_client(), 1);
-  init_dist_es22();
-  init_dist_es23();
+  import_property_provider25 = __toESM(require_dist_cjs16(), 1);
+  init_dist_es21();
   init_resolveCredentialSource();
   init_resolveProfileData();
 });
@@ -62614,7 +62556,7 @@ var init_getValidatedProcessCredentials = __esm(() => {
 // node_modules/@aws-sdk/credential-provider-process/dist-es/resolveProcessCredentials.js
 import { exec } from "child_process";
 import { promisify } from "util";
-var resolveProcessCredentials = async (profileName, profiles, logger2) => {
+var import_property_provider26, resolveProcessCredentials = async (profileName, profiles, logger2) => {
   const profile = profiles[profileName];
   if (profiles[profileName]) {
     const credentialProcess = profile["credential_process"];
@@ -62630,19 +62572,19 @@ var resolveProcessCredentials = async (profileName, profiles, logger2) => {
         }
         return getValidatedProcessCredentials(profileName, data, profiles);
       } catch (error) {
-        throw new CredentialsProviderError(error.message, { logger: logger2 });
+        throw new import_property_provider26.CredentialsProviderError(error.message, { logger: logger2 });
       }
     } else {
-      throw new CredentialsProviderError(`Profile ${profileName} did not contain credential_process.`, { logger: logger2 });
+      throw new import_property_provider26.CredentialsProviderError(`Profile ${profileName} did not contain credential_process.`, { logger: logger2 });
     }
   } else {
-    throw new CredentialsProviderError(`Profile ${profileName} could not be found in shared credentials file.`, {
+    throw new import_property_provider26.CredentialsProviderError(`Profile ${profileName} could not be found in shared credentials file.`, {
       logger: logger2
     });
   }
 };
 var init_resolveProcessCredentials = __esm(() => {
-  init_dist_es22();
+  import_property_provider26 = __toESM(require_dist_cjs16(), 1);
   init_getValidatedProcessCredentials();
 });
 
@@ -62655,7 +62597,7 @@ var fromProcess = (init = {}) => async ({ callerClientConfig } = {}) => {
   }), profiles, init.logger);
 };
 var init_fromProcess = __esm(() => {
-  init_dist_es23();
+  init_dist_es21();
   init_resolveProcessCredentials();
 });
 
@@ -62664,12 +62606,12 @@ var exports_dist_es6 = {};
 __export(exports_dist_es6, {
   fromProcess: () => fromProcess
 });
-var init_dist_es41 = __esm(() => {
+var init_dist_es40 = __esm(() => {
   init_fromProcess();
 });
 
 // node_modules/@aws-sdk/credential-provider-ini/dist-es/resolveProcessCredentials.js
-var import_client7, isProcessProfile = (arg) => Boolean(arg) && typeof arg === "object" && typeof arg.credential_process === "string", resolveProcessCredentials2 = async (options, profile) => Promise.resolve().then(() => (init_dist_es41(), exports_dist_es6)).then(({ fromProcess: fromProcess3 }) => fromProcess3({
+var import_client7, isProcessProfile = (arg) => Boolean(arg) && typeof arg === "object" && typeof arg.credential_process === "string", resolveProcessCredentials2 = async (options, profile) => Promise.resolve().then(() => (init_dist_es40(), exports_dist_es6)).then(({ fromProcess: fromProcess3 }) => fromProcess3({
   ...options,
   profile
 })().then((creds) => import_client7.setCredentialFeature(creds, "CREDENTIALS_PROFILE_PROCESS", "v")));
@@ -62679,7 +62621,7 @@ var init_resolveProcessCredentials2 = __esm(() => {
 
 // node_modules/@aws-sdk/credential-provider-ini/dist-es/resolveSsoCredentials.js
 var import_client8, resolveSsoCredentials = async (profile, profileData, options = {}) => {
-  const { fromSSO: fromSSO3 } = await Promise.resolve().then(() => (init_dist_es40(), exports_dist_es5));
+  const { fromSSO: fromSSO3 } = await Promise.resolve().then(() => (init_dist_es39(), exports_dist_es5));
   return fromSSO3({
     profile,
     logger: options.logger,
@@ -62742,13 +62684,13 @@ var fromWebToken = (init) => async (awsIdentityProperties) => {
 
 // node_modules/@aws-sdk/credential-provider-web-identity/dist-es/fromTokenFile.js
 import { readFileSync } from "fs";
-var import_client10, ENV_TOKEN_FILE = "AWS_WEB_IDENTITY_TOKEN_FILE", ENV_ROLE_ARN = "AWS_ROLE_ARN", ENV_ROLE_SESSION_NAME = "AWS_ROLE_SESSION_NAME", fromTokenFile = (init = {}) => async () => {
+var import_client10, import_property_provider27, ENV_TOKEN_FILE = "AWS_WEB_IDENTITY_TOKEN_FILE", ENV_ROLE_ARN = "AWS_ROLE_ARN", ENV_ROLE_SESSION_NAME = "AWS_ROLE_SESSION_NAME", fromTokenFile = (init = {}) => async () => {
   init.logger?.debug("@aws-sdk/credential-provider-web-identity - fromTokenFile");
   const webIdentityTokenFile = init?.webIdentityTokenFile ?? process.env[ENV_TOKEN_FILE];
   const roleArn = init?.roleArn ?? process.env[ENV_ROLE_ARN];
   const roleSessionName = init?.roleSessionName ?? process.env[ENV_ROLE_SESSION_NAME];
   if (!webIdentityTokenFile || !roleArn) {
-    throw new CredentialsProviderError("Web identity configuration not specified", {
+    throw new import_property_provider27.CredentialsProviderError("Web identity configuration not specified", {
       logger: init.logger
     });
   }
@@ -62765,7 +62707,7 @@ var import_client10, ENV_TOKEN_FILE = "AWS_WEB_IDENTITY_TOKEN_FILE", ENV_ROLE_AR
 };
 var init_fromTokenFile = __esm(() => {
   import_client10 = __toESM(require_client(), 1);
-  init_dist_es22();
+  import_property_provider27 = __toESM(require_dist_cjs16(), 1);
 });
 
 // node_modules/@aws-sdk/credential-provider-web-identity/dist-es/index.js
@@ -62774,12 +62716,12 @@ __export(exports_dist_es7, {
   fromWebToken: () => fromWebToken,
   fromTokenFile: () => fromTokenFile
 });
-var init_dist_es42 = __esm(() => {
+var init_dist_es41 = __esm(() => {
   init_fromTokenFile();
 });
 
 // node_modules/@aws-sdk/credential-provider-ini/dist-es/resolveWebIdentityCredentials.js
-var import_client11, isWebIdentityProfile = (arg) => Boolean(arg) && typeof arg === "object" && typeof arg.web_identity_token_file === "string" && typeof arg.role_arn === "string" && ["undefined", "string"].indexOf(typeof arg.role_session_name) > -1, resolveWebIdentityCredentials = async (profile, options) => Promise.resolve().then(() => (init_dist_es42(), exports_dist_es7)).then(({ fromTokenFile: fromTokenFile3 }) => fromTokenFile3({
+var import_client11, isWebIdentityProfile = (arg) => Boolean(arg) && typeof arg === "object" && typeof arg.web_identity_token_file === "string" && typeof arg.role_arn === "string" && ["undefined", "string"].indexOf(typeof arg.role_session_name) > -1, resolveWebIdentityCredentials = async (profile, options) => Promise.resolve().then(() => (init_dist_es41(), exports_dist_es7)).then(({ fromTokenFile: fromTokenFile3 }) => fromTokenFile3({
   webIdentityTokenFile: profile.web_identity_token_file,
   roleArn: profile.role_arn,
   roleSessionName: profile.role_session_name,
@@ -62792,7 +62734,7 @@ var init_resolveWebIdentityCredentials = __esm(() => {
 });
 
 // node_modules/@aws-sdk/credential-provider-ini/dist-es/resolveProfileData.js
-var resolveProfileData = async (profileName, profiles, options, visitedProfiles = {}, isAssumeRoleRecursiveCall = false) => {
+var import_property_provider28, resolveProfileData = async (profileName, profiles, options, visitedProfiles = {}, isAssumeRoleRecursiveCall = false) => {
   const data = profiles[profileName];
   if (Object.keys(visitedProfiles).length > 0 && isStaticCredsProfile(data)) {
     return resolveStaticCredentials(data, options);
@@ -62812,10 +62754,10 @@ var resolveProfileData = async (profileName, profiles, options, visitedProfiles 
   if (isSsoProfile3(data)) {
     return await resolveSsoCredentials(profileName, data, options);
   }
-  throw new CredentialsProviderError(`Could not resolve credentials using profile: [${profileName}] in configuration/credentials file(s).`, { logger: options.logger });
+  throw new import_property_provider28.CredentialsProviderError(`Could not resolve credentials using profile: [${profileName}] in configuration/credentials file(s).`, { logger: options.logger });
 };
 var init_resolveProfileData = __esm(() => {
-  init_dist_es22();
+  import_property_provider28 = __toESM(require_dist_cjs16(), 1);
   init_resolveAssumeRoleCredentials();
   init_resolveProcessCredentials2();
   init_resolveSsoCredentials();
@@ -62839,7 +62781,7 @@ var fromIni = (_init = {}) => async ({ callerClientConfig } = {}) => {
   }), profiles, init);
 };
 var init_fromIni = __esm(() => {
-  init_dist_es23();
+  init_dist_es21();
   init_resolveProfileData();
 });
 
@@ -62848,13 +62790,13 @@ var exports_dist_es8 = {};
 __export(exports_dist_es8, {
   fromIni: () => fromIni
 });
-var init_dist_es43 = __esm(() => {
+var init_dist_es42 = __esm(() => {
   init_fromIni();
 });
 
 // backend/index.js
 var import_express = __toESM(require_express2(), 1);
-var import_dotenv = __toESM(require_main(), 1);
+var import_dotenv2 = __toESM(require_main(), 1);
 var import_mime_types = __toESM(require_mime_types(), 1);
 var import_multer = __toESM(require_multer(), 1);
 var import_express_useragent = __toESM(require_express_useragent2(), 1);
@@ -62961,7 +62903,7 @@ var crc64NvmeCrtContainer = {
 // node_modules/@aws-sdk/middleware-flexible-checksums/dist-es/flexibleChecksumsMiddleware.js
 var import_core = __toESM(require_dist_cjs22(), 1);
 init_dist_es();
-init_dist_es10();
+init_dist_es8();
 
 // node_modules/@aws-sdk/middleware-flexible-checksums/dist-es/types.js
 var CLIENT_SUPPORTED_ALGORITHMS = [
@@ -63957,7 +63899,7 @@ var isChecksumWithPartNumber = (checksum) => {
 };
 
 // node_modules/@aws-sdk/middleware-flexible-checksums/dist-es/validateChecksumFromResponse.js
-init_dist_es10();
+init_dist_es8();
 
 // node_modules/@aws-sdk/middleware-flexible-checksums/dist-es/getChecksum.js
 var getChecksum = async (body, { checksumAlgorithmFn, base64Encoder }) => base64Encoder(await stringHasher(checksumAlgorithmFn, body));
@@ -64044,23 +63986,23 @@ var getFlexibleChecksumsPlugin = (config, middlewareConfig) => ({
   }
 });
 // node_modules/@aws-sdk/middleware-flexible-checksums/dist-es/resolveFlexibleChecksumsConfig.js
-var import_util_middleware = __toESM(require_dist_cjs3(), 1);
+init_dist_es9();
 var resolveFlexibleChecksumsConfig = (input) => {
   const { requestChecksumCalculation, responseChecksumValidation, requestStreamBufferSize } = input;
   return Object.assign(input, {
-    requestChecksumCalculation: import_util_middleware.normalizeProvider(requestChecksumCalculation ?? DEFAULT_REQUEST_CHECKSUM_CALCULATION),
-    responseChecksumValidation: import_util_middleware.normalizeProvider(responseChecksumValidation ?? DEFAULT_RESPONSE_CHECKSUM_VALIDATION),
+    requestChecksumCalculation: normalizeProvider(requestChecksumCalculation ?? DEFAULT_REQUEST_CHECKSUM_CALCULATION),
+    responseChecksumValidation: normalizeProvider(responseChecksumValidation ?? DEFAULT_RESPONSE_CHECKSUM_VALIDATION),
     requestStreamBufferSize: Number(requestStreamBufferSize ?? 0)
   });
 };
 // node_modules/@aws-sdk/client-s3/dist-es/S3Client.js
+init_dist_es10();
 init_dist_es11();
 init_dist_es12();
-init_dist_es13();
 
 // node_modules/@aws-sdk/middleware-sdk-s3/dist-es/check-content-length-header.js
 init_dist_es();
-init_dist_es15();
+init_dist_es14();
 var CONTENT_LENGTH_HEADER = "content-length";
 var DECODED_CONTENT_LENGTH_HEADER = "x-amz-decoded-content-length";
 function checkContentLengthHeader() {
@@ -64167,7 +64109,7 @@ var getRegionRedirectMiddlewarePlugin = (clientConfig) => ({
 });
 // node_modules/@aws-sdk/middleware-sdk-s3/dist-es/s3-expires-middleware.js
 init_dist_es();
-init_dist_es15();
+init_dist_es14();
 var s3ExpiresMiddleware = (config) => {
   return (next, context) => async (args) => {
     const result = await next(args);
@@ -64302,520 +64244,11 @@ class S3ExpressIdentityProviderImpl {
     return identity;
   }
 }
-// node_modules/@smithy/signature-v4/dist-es/SignatureV4.js
-init_dist_es9();
-init_dist_es3();
+// node_modules/@aws-sdk/middleware-sdk-s3/dist-es/s3-express/classes/SignatureV4S3Express.js
+var import_signature_v4 = __toESM(require_dist_cjs17(), 1);
 
-// node_modules/@smithy/signature-v4/dist-es/constants.js
-var ALGORITHM_QUERY_PARAM = "X-Amz-Algorithm";
-var CREDENTIAL_QUERY_PARAM = "X-Amz-Credential";
-var AMZ_DATE_QUERY_PARAM = "X-Amz-Date";
-var SIGNED_HEADERS_QUERY_PARAM = "X-Amz-SignedHeaders";
-var EXPIRES_QUERY_PARAM = "X-Amz-Expires";
-var SIGNATURE_QUERY_PARAM = "X-Amz-Signature";
-var TOKEN_QUERY_PARAM = "X-Amz-Security-Token";
-var AUTH_HEADER = "authorization";
-var AMZ_DATE_HEADER = AMZ_DATE_QUERY_PARAM.toLowerCase();
-var DATE_HEADER = "date";
-var GENERATED_HEADERS = [AUTH_HEADER, AMZ_DATE_HEADER, DATE_HEADER];
-var SIGNATURE_HEADER = SIGNATURE_QUERY_PARAM.toLowerCase();
-var SHA256_HEADER = "x-amz-content-sha256";
-var TOKEN_HEADER = TOKEN_QUERY_PARAM.toLowerCase();
-var ALWAYS_UNSIGNABLE_HEADERS = {
-  authorization: true,
-  "cache-control": true,
-  connection: true,
-  expect: true,
-  from: true,
-  "keep-alive": true,
-  "max-forwards": true,
-  pragma: true,
-  referer: true,
-  te: true,
-  trailer: true,
-  "transfer-encoding": true,
-  upgrade: true,
-  "user-agent": true,
-  "x-amzn-trace-id": true
-};
-var PROXY_HEADER_PATTERN = /^proxy-/;
-var SEC_HEADER_PATTERN = /^sec-/;
-var ALGORITHM_IDENTIFIER = "AWS4-HMAC-SHA256";
-var EVENT_ALGORITHM_IDENTIFIER = "AWS4-HMAC-SHA256-PAYLOAD";
-var UNSIGNED_PAYLOAD = "UNSIGNED-PAYLOAD";
-var MAX_CACHE_SIZE = 50;
-var KEY_TYPE_IDENTIFIER = "aws4_request";
-var MAX_PRESIGNED_TTL = 60 * 60 * 24 * 7;
-
-// node_modules/@smithy/signature-v4/dist-es/credentialDerivation.js
-init_dist_es9();
-init_dist_es3();
-var signingKeyCache = {};
-var cacheQueue = [];
-var createScope = (shortDate, region, service) => `${shortDate}/${region}/${service}/${KEY_TYPE_IDENTIFIER}`;
-var getSigningKey = async (sha256Constructor, credentials, shortDate, region, service) => {
-  const credsHash = await hmac(sha256Constructor, credentials.secretAccessKey, credentials.accessKeyId);
-  const cacheKey = `${shortDate}:${region}:${service}:${toHex(credsHash)}:${credentials.sessionToken}`;
-  if (cacheKey in signingKeyCache) {
-    return signingKeyCache[cacheKey];
-  }
-  cacheQueue.push(cacheKey);
-  while (cacheQueue.length > MAX_CACHE_SIZE) {
-    delete signingKeyCache[cacheQueue.shift()];
-  }
-  let key = `AWS4${credentials.secretAccessKey}`;
-  for (const signable of [shortDate, region, service, KEY_TYPE_IDENTIFIER]) {
-    key = await hmac(sha256Constructor, key, signable);
-  }
-  return signingKeyCache[cacheKey] = key;
-};
-var hmac = (ctor, secret, data) => {
-  const hash = new ctor(secret);
-  hash.update(toUint8Array(data));
-  return hash.digest();
-};
-
-// node_modules/@smithy/signature-v4/dist-es/getCanonicalHeaders.js
-var getCanonicalHeaders = ({ headers }, unsignableHeaders, signableHeaders) => {
-  const canonical = {};
-  for (const headerName of Object.keys(headers).sort()) {
-    if (headers[headerName] == undefined) {
-      continue;
-    }
-    const canonicalHeaderName = headerName.toLowerCase();
-    if (canonicalHeaderName in ALWAYS_UNSIGNABLE_HEADERS || unsignableHeaders?.has(canonicalHeaderName) || PROXY_HEADER_PATTERN.test(canonicalHeaderName) || SEC_HEADER_PATTERN.test(canonicalHeaderName)) {
-      if (!signableHeaders || signableHeaders && !signableHeaders.has(canonicalHeaderName)) {
-        continue;
-      }
-    }
-    canonical[canonicalHeaderName] = headers[headerName].trim().replace(/\s+/g, " ");
-  }
-  return canonical;
-};
-
-// node_modules/@smithy/signature-v4/dist-es/getPayloadHash.js
-init_dist_es9();
-init_dist_es3();
-var getPayloadHash = async ({ headers, body }, hashConstructor) => {
-  for (const headerName of Object.keys(headers)) {
-    if (headerName.toLowerCase() === SHA256_HEADER) {
-      return headers[headerName];
-    }
-  }
-  if (body == undefined) {
-    return "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
-  } else if (typeof body === "string" || ArrayBuffer.isView(body) || isArrayBuffer(body)) {
-    const hashCtor = new hashConstructor;
-    hashCtor.update(toUint8Array(body));
-    return toHex(await hashCtor.digest());
-  }
-  return UNSIGNED_PAYLOAD;
-};
-
-// node_modules/@smithy/signature-v4/dist-es/HeaderFormatter.js
-init_dist_es9();
-init_dist_es3();
-
-class HeaderFormatter {
-  format(headers) {
-    const chunks = [];
-    for (const headerName of Object.keys(headers)) {
-      const bytes = fromUtf8(headerName);
-      chunks.push(Uint8Array.from([bytes.byteLength]), bytes, this.formatHeaderValue(headers[headerName]));
-    }
-    const out = new Uint8Array(chunks.reduce((carry, bytes) => carry + bytes.byteLength, 0));
-    let position = 0;
-    for (const chunk of chunks) {
-      out.set(chunk, position);
-      position += chunk.byteLength;
-    }
-    return out;
-  }
-  formatHeaderValue(header) {
-    switch (header.type) {
-      case "boolean":
-        return Uint8Array.from([header.value ? 0 : 1]);
-      case "byte":
-        return Uint8Array.from([2, header.value]);
-      case "short":
-        const shortView = new DataView(new ArrayBuffer(3));
-        shortView.setUint8(0, 3);
-        shortView.setInt16(1, header.value, false);
-        return new Uint8Array(shortView.buffer);
-      case "integer":
-        const intView = new DataView(new ArrayBuffer(5));
-        intView.setUint8(0, 4);
-        intView.setInt32(1, header.value, false);
-        return new Uint8Array(intView.buffer);
-      case "long":
-        const longBytes = new Uint8Array(9);
-        longBytes[0] = 5;
-        longBytes.set(header.value.bytes, 1);
-        return longBytes;
-      case "binary":
-        const binView = new DataView(new ArrayBuffer(3 + header.value.byteLength));
-        binView.setUint8(0, 6);
-        binView.setUint16(1, header.value.byteLength, false);
-        const binBytes = new Uint8Array(binView.buffer);
-        binBytes.set(header.value, 3);
-        return binBytes;
-      case "string":
-        const utf8Bytes = fromUtf8(header.value);
-        const strView = new DataView(new ArrayBuffer(3 + utf8Bytes.byteLength));
-        strView.setUint8(0, 7);
-        strView.setUint16(1, utf8Bytes.byteLength, false);
-        const strBytes = new Uint8Array(strView.buffer);
-        strBytes.set(utf8Bytes, 3);
-        return strBytes;
-      case "timestamp":
-        const tsBytes = new Uint8Array(9);
-        tsBytes[0] = 8;
-        tsBytes.set(Int64.fromNumber(header.value.valueOf()).bytes, 1);
-        return tsBytes;
-      case "uuid":
-        if (!UUID_PATTERN.test(header.value)) {
-          throw new Error(`Invalid UUID received: ${header.value}`);
-        }
-        const uuidBytes = new Uint8Array(17);
-        uuidBytes[0] = 9;
-        uuidBytes.set(fromHex(header.value.replace(/\-/g, "")), 1);
-        return uuidBytes;
-    }
-  }
-}
-var HEADER_VALUE_TYPE;
-(function(HEADER_VALUE_TYPE2) {
-  HEADER_VALUE_TYPE2[HEADER_VALUE_TYPE2["boolTrue"] = 0] = "boolTrue";
-  HEADER_VALUE_TYPE2[HEADER_VALUE_TYPE2["boolFalse"] = 1] = "boolFalse";
-  HEADER_VALUE_TYPE2[HEADER_VALUE_TYPE2["byte"] = 2] = "byte";
-  HEADER_VALUE_TYPE2[HEADER_VALUE_TYPE2["short"] = 3] = "short";
-  HEADER_VALUE_TYPE2[HEADER_VALUE_TYPE2["integer"] = 4] = "integer";
-  HEADER_VALUE_TYPE2[HEADER_VALUE_TYPE2["long"] = 5] = "long";
-  HEADER_VALUE_TYPE2[HEADER_VALUE_TYPE2["byteArray"] = 6] = "byteArray";
-  HEADER_VALUE_TYPE2[HEADER_VALUE_TYPE2["string"] = 7] = "string";
-  HEADER_VALUE_TYPE2[HEADER_VALUE_TYPE2["timestamp"] = 8] = "timestamp";
-  HEADER_VALUE_TYPE2[HEADER_VALUE_TYPE2["uuid"] = 9] = "uuid";
-})(HEADER_VALUE_TYPE || (HEADER_VALUE_TYPE = {}));
-var UUID_PATTERN = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
-
-class Int64 {
-  constructor(bytes) {
-    this.bytes = bytes;
-    if (bytes.byteLength !== 8) {
-      throw new Error("Int64 buffers must be exactly 8 bytes");
-    }
-  }
-  static fromNumber(number) {
-    if (number > 9223372036854776000 || number < -9223372036854776000) {
-      throw new Error(`${number} is too large (or, if negative, too small) to represent as an Int64`);
-    }
-    const bytes = new Uint8Array(8);
-    for (let i = 7, remaining = Math.abs(Math.round(number));i > -1 && remaining > 0; i--, remaining /= 256) {
-      bytes[i] = remaining;
-    }
-    if (number < 0) {
-      negate(bytes);
-    }
-    return new Int64(bytes);
-  }
-  valueOf() {
-    const bytes = this.bytes.slice(0);
-    const negative = bytes[0] & 128;
-    if (negative) {
-      negate(bytes);
-    }
-    return parseInt(toHex(bytes), 16) * (negative ? -1 : 1);
-  }
-  toString() {
-    return String(this.valueOf());
-  }
-}
-function negate(bytes) {
-  for (let i = 0;i < 8; i++) {
-    bytes[i] ^= 255;
-  }
-  for (let i = 7;i > -1; i--) {
-    bytes[i]++;
-    if (bytes[i] !== 0)
-      break;
-  }
-}
-
-// node_modules/@smithy/signature-v4/dist-es/headerUtil.js
-var hasHeader2 = (soughtHeader, headers) => {
-  soughtHeader = soughtHeader.toLowerCase();
-  for (const headerName of Object.keys(headers)) {
-    if (soughtHeader === headerName.toLowerCase()) {
-      return true;
-    }
-  }
-  return false;
-};
-
-// node_modules/@smithy/signature-v4/dist-es/moveHeadersToQuery.js
-init_dist_es();
-var moveHeadersToQuery = (request, options = {}) => {
-  const { headers, query = {} } = HttpRequest.clone(request);
-  for (const name of Object.keys(headers)) {
-    const lname = name.toLowerCase();
-    if (lname.slice(0, 6) === "x-amz-" && !options.unhoistableHeaders?.has(lname) || options.hoistableHeaders?.has(lname)) {
-      query[name] = headers[name];
-      delete headers[name];
-    }
-  }
-  return {
-    ...request,
-    headers,
-    query
-  };
-};
-
-// node_modules/@smithy/signature-v4/dist-es/prepareRequest.js
-init_dist_es();
-var prepareRequest = (request) => {
-  request = HttpRequest.clone(request);
-  for (const headerName of Object.keys(request.headers)) {
-    if (GENERATED_HEADERS.indexOf(headerName.toLowerCase()) > -1) {
-      delete request.headers[headerName];
-    }
-  }
-  return request;
-};
-
-// node_modules/@smithy/signature-v4/dist-es/SignatureV4Base.js
-init_dist_es9();
-var import_util_middleware2 = __toESM(require_dist_cjs3(), 1);
-init_dist_es5();
-init_dist_es3();
-
-// node_modules/@smithy/signature-v4/dist-es/getCanonicalQuery.js
-init_dist_es5();
-var getCanonicalQuery = ({ query = {} }) => {
-  const keys = [];
-  const serialized = {};
-  for (const key of Object.keys(query)) {
-    if (key.toLowerCase() === SIGNATURE_HEADER) {
-      continue;
-    }
-    const encodedKey = escapeUri(key);
-    keys.push(encodedKey);
-    const value = query[key];
-    if (typeof value === "string") {
-      serialized[encodedKey] = `${encodedKey}=${escapeUri(value)}`;
-    } else if (Array.isArray(value)) {
-      serialized[encodedKey] = value.slice(0).reduce((encoded, value2) => encoded.concat([`${encodedKey}=${escapeUri(value2)}`]), []).sort().join("&");
-    }
-  }
-  return keys.sort().map((key) => serialized[key]).filter((serialized2) => serialized2).join("&");
-};
-
-// node_modules/@smithy/signature-v4/dist-es/utilDate.js
-var iso8601 = (time) => toDate(time).toISOString().replace(/\.\d{3}Z$/, "Z");
-var toDate = (time) => {
-  if (typeof time === "number") {
-    return new Date(time * 1000);
-  }
-  if (typeof time === "string") {
-    if (Number(time)) {
-      return new Date(Number(time) * 1000);
-    }
-    return new Date(time);
-  }
-  return time;
-};
-
-// node_modules/@smithy/signature-v4/dist-es/SignatureV4Base.js
-class SignatureV4Base {
-  constructor({ applyChecksum, credentials, region, service, sha256, uriEscapePath = true }) {
-    this.service = service;
-    this.sha256 = sha256;
-    this.uriEscapePath = uriEscapePath;
-    this.applyChecksum = typeof applyChecksum === "boolean" ? applyChecksum : true;
-    this.regionProvider = import_util_middleware2.normalizeProvider(region);
-    this.credentialProvider = import_util_middleware2.normalizeProvider(credentials);
-  }
-  createCanonicalRequest(request, canonicalHeaders, payloadHash) {
-    const sortedHeaders = Object.keys(canonicalHeaders).sort();
-    return `${request.method}
-${this.getCanonicalPath(request)}
-${getCanonicalQuery(request)}
-${sortedHeaders.map((name) => `${name}:${canonicalHeaders[name]}`).join(`
-`)}
-
-${sortedHeaders.join(";")}
-${payloadHash}`;
-  }
-  async createStringToSign(longDate, credentialScope, canonicalRequest, algorithmIdentifier) {
-    const hash = new this.sha256;
-    hash.update(toUint8Array(canonicalRequest));
-    const hashedRequest = await hash.digest();
-    return `${algorithmIdentifier}
-${longDate}
-${credentialScope}
-${toHex(hashedRequest)}`;
-  }
-  getCanonicalPath({ path }) {
-    if (this.uriEscapePath) {
-      const normalizedPathSegments = [];
-      for (const pathSegment of path.split("/")) {
-        if (pathSegment?.length === 0)
-          continue;
-        if (pathSegment === ".")
-          continue;
-        if (pathSegment === "..") {
-          normalizedPathSegments.pop();
-        } else {
-          normalizedPathSegments.push(pathSegment);
-        }
-      }
-      const normalizedPath = `${path?.startsWith("/") ? "/" : ""}${normalizedPathSegments.join("/")}${normalizedPathSegments.length > 0 && path?.endsWith("/") ? "/" : ""}`;
-      const doubleEncoded = escapeUri(normalizedPath);
-      return doubleEncoded.replace(/%2F/g, "/");
-    }
-    return path;
-  }
-  validateResolvedCredentials(credentials) {
-    if (typeof credentials !== "object" || typeof credentials.accessKeyId !== "string" || typeof credentials.secretAccessKey !== "string") {
-      throw new Error("Resolved credential object is not valid");
-    }
-  }
-  formatDate(now) {
-    const longDate = iso8601(now).replace(/[\-:]/g, "");
-    return {
-      longDate,
-      shortDate: longDate.slice(0, 8)
-    };
-  }
-  getCanonicalHeaderList(headers) {
-    return Object.keys(headers).sort().join(";");
-  }
-}
-
-// node_modules/@smithy/signature-v4/dist-es/SignatureV4.js
-class SignatureV4 extends SignatureV4Base {
-  constructor({ applyChecksum, credentials, region, service, sha256, uriEscapePath = true }) {
-    super({
-      applyChecksum,
-      credentials,
-      region,
-      service,
-      sha256,
-      uriEscapePath
-    });
-    this.headerFormatter = new HeaderFormatter;
-  }
-  async presign(originalRequest, options = {}) {
-    const { signingDate = new Date, expiresIn = 3600, unsignableHeaders, unhoistableHeaders, signableHeaders, hoistableHeaders, signingRegion, signingService } = options;
-    const credentials = await this.credentialProvider();
-    this.validateResolvedCredentials(credentials);
-    const region = signingRegion ?? await this.regionProvider();
-    const { longDate, shortDate } = this.formatDate(signingDate);
-    if (expiresIn > MAX_PRESIGNED_TTL) {
-      return Promise.reject("Signature version 4 presigned URLs" + " must have an expiration date less than one week in" + " the future");
-    }
-    const scope = createScope(shortDate, region, signingService ?? this.service);
-    const request = moveHeadersToQuery(prepareRequest(originalRequest), { unhoistableHeaders, hoistableHeaders });
-    if (credentials.sessionToken) {
-      request.query[TOKEN_QUERY_PARAM] = credentials.sessionToken;
-    }
-    request.query[ALGORITHM_QUERY_PARAM] = ALGORITHM_IDENTIFIER;
-    request.query[CREDENTIAL_QUERY_PARAM] = `${credentials.accessKeyId}/${scope}`;
-    request.query[AMZ_DATE_QUERY_PARAM] = longDate;
-    request.query[EXPIRES_QUERY_PARAM] = expiresIn.toString(10);
-    const canonicalHeaders = getCanonicalHeaders(request, unsignableHeaders, signableHeaders);
-    request.query[SIGNED_HEADERS_QUERY_PARAM] = this.getCanonicalHeaderList(canonicalHeaders);
-    request.query[SIGNATURE_QUERY_PARAM] = await this.getSignature(longDate, scope, this.getSigningKey(credentials, region, shortDate, signingService), this.createCanonicalRequest(request, canonicalHeaders, await getPayloadHash(originalRequest, this.sha256)));
-    return request;
-  }
-  async sign(toSign, options) {
-    if (typeof toSign === "string") {
-      return this.signString(toSign, options);
-    } else if (toSign.headers && toSign.payload) {
-      return this.signEvent(toSign, options);
-    } else if (toSign.message) {
-      return this.signMessage(toSign, options);
-    } else {
-      return this.signRequest(toSign, options);
-    }
-  }
-  async signEvent({ headers, payload }, { signingDate = new Date, priorSignature, signingRegion, signingService }) {
-    const region = signingRegion ?? await this.regionProvider();
-    const { shortDate, longDate } = this.formatDate(signingDate);
-    const scope = createScope(shortDate, region, signingService ?? this.service);
-    const hashedPayload = await getPayloadHash({ headers: {}, body: payload }, this.sha256);
-    const hash = new this.sha256;
-    hash.update(headers);
-    const hashedHeaders = toHex(await hash.digest());
-    const stringToSign = [
-      EVENT_ALGORITHM_IDENTIFIER,
-      longDate,
-      scope,
-      priorSignature,
-      hashedHeaders,
-      hashedPayload
-    ].join(`
-`);
-    return this.signString(stringToSign, { signingDate, signingRegion: region, signingService });
-  }
-  async signMessage(signableMessage, { signingDate = new Date, signingRegion, signingService }) {
-    const promise = this.signEvent({
-      headers: this.headerFormatter.format(signableMessage.message.headers),
-      payload: signableMessage.message.body
-    }, {
-      signingDate,
-      signingRegion,
-      signingService,
-      priorSignature: signableMessage.priorSignature
-    });
-    return promise.then((signature) => {
-      return { message: signableMessage.message, signature };
-    });
-  }
-  async signString(stringToSign, { signingDate = new Date, signingRegion, signingService } = {}) {
-    const credentials = await this.credentialProvider();
-    this.validateResolvedCredentials(credentials);
-    const region = signingRegion ?? await this.regionProvider();
-    const { shortDate } = this.formatDate(signingDate);
-    const hash = new this.sha256(await this.getSigningKey(credentials, region, shortDate, signingService));
-    hash.update(toUint8Array(stringToSign));
-    return toHex(await hash.digest());
-  }
-  async signRequest(requestToSign, { signingDate = new Date, signableHeaders, unsignableHeaders, signingRegion, signingService } = {}) {
-    const credentials = await this.credentialProvider();
-    this.validateResolvedCredentials(credentials);
-    const region = signingRegion ?? await this.regionProvider();
-    const request = prepareRequest(requestToSign);
-    const { longDate, shortDate } = this.formatDate(signingDate);
-    const scope = createScope(shortDate, region, signingService ?? this.service);
-    request.headers[AMZ_DATE_HEADER] = longDate;
-    if (credentials.sessionToken) {
-      request.headers[TOKEN_HEADER] = credentials.sessionToken;
-    }
-    const payloadHash = await getPayloadHash(request, this.sha256);
-    if (!hasHeader2(SHA256_HEADER, request.headers) && this.applyChecksum) {
-      request.headers[SHA256_HEADER] = payloadHash;
-    }
-    const canonicalHeaders = getCanonicalHeaders(request, unsignableHeaders, signableHeaders);
-    const signature = await this.getSignature(longDate, scope, this.getSigningKey(credentials, region, shortDate, signingService), this.createCanonicalRequest(request, canonicalHeaders, payloadHash));
-    request.headers[AUTH_HEADER] = `${ALGORITHM_IDENTIFIER} ` + `Credential=${credentials.accessKeyId}/${scope}, ` + `SignedHeaders=${this.getCanonicalHeaderList(canonicalHeaders)}, ` + `Signature=${signature}`;
-    return request;
-  }
-  async getSignature(longDate, credentialScope, keyPromise, canonicalRequest) {
-    const stringToSign = await this.createStringToSign(longDate, credentialScope, canonicalRequest, ALGORITHM_IDENTIFIER);
-    const hash = new this.sha256(await keyPromise);
-    hash.update(toUint8Array(stringToSign));
-    return toHex(await hash.digest());
-  }
-  getSigningKey(credentials, region, shortDate, service) {
-    return getSigningKey(this.sha256, credentials, shortDate, region, service || this.service);
-  }
-}
-// node_modules/@smithy/signature-v4/dist-es/signature-v4a-container.js
-var signatureV4aContainer = {
-  SignatureV4a: null
-};
 // node_modules/@aws-sdk/middleware-sdk-s3/dist-es/s3-express/constants.js
-init_dist_es16();
+init_dist_es15();
 var S3_EXPRESS_BUCKET_TYPE = "Directory";
 var S3_EXPRESS_BACKEND = "S3Express";
 var S3_EXPRESS_AUTH_SCHEME = "sigv4-s3express";
@@ -64830,7 +64263,7 @@ var NODE_DISABLE_S3_EXPRESS_SESSION_AUTH_OPTIONS = {
 };
 
 // node_modules/@aws-sdk/middleware-sdk-s3/dist-es/s3-express/classes/SignatureV4S3Express.js
-class SignatureV4S3Express extends SignatureV4 {
+class SignatureV4S3Express extends import_signature_v4.SignatureV4 {
   async signWithCredentials(requestToSign, credentials, options) {
     const credentialsWithoutSessionToken = getCredentialsWithoutSessionToken(credentials);
     requestToSign.headers[SESSION_TOKEN_HEADER] = credentials.sessionToken;
@@ -64912,8 +64345,8 @@ var getS3ExpressPlugin = (options) => ({
 // node_modules/@aws-sdk/middleware-sdk-s3/dist-es/s3-express/functions/s3ExpressHttpSigningMiddleware.js
 var import_core4 = __toESM(require_dist_cjs15(), 1);
 init_dist_es();
-var import_types6 = __toESM(require_dist_cjs(), 1);
-var import_util_middleware3 = __toESM(require_dist_cjs3(), 1);
+var import_types7 = __toESM(require_dist_cjs(), 1);
+init_dist_es9();
 
 // node_modules/@aws-sdk/middleware-sdk-s3/dist-es/s3-express/functions/signS3Express.js
 var signS3Express = async (s3ExpressIdentity, signingOptions, request, sigV4MultiRegionSigner) => {
@@ -64933,7 +64366,7 @@ var s3ExpressHttpSigningMiddleware = (config) => (next, context) => async (args)
   if (!HttpRequest.isInstance(args.request)) {
     return next(args);
   }
-  const smithyContext = import_util_middleware3.getSmithyContext(context);
+  const smithyContext = getSmithyContext(context);
   const scheme = smithyContext.selectedHttpAuthScheme;
   if (!scheme) {
     throw new Error(`No HttpAuthScheme was selected: unable to sign request`);
@@ -64974,7 +64407,7 @@ var resolveS3Config = (input, { session }) => {
 };
 // node_modules/@aws-sdk/middleware-sdk-s3/dist-es/throw-200-exceptions.js
 init_dist_es();
-init_dist_es10();
+init_dist_es8();
 var THROW_IF_EMPTY_BODY = {
   CopyObjectCommand: true,
   UploadPartCopyCommand: true,
@@ -65102,8 +64535,8 @@ var getValidateBucketNamePlugin = (options) => ({
   }
 });
 // node_modules/@aws-sdk/client-s3/dist-es/S3Client.js
+init_dist_es18();
 init_dist_es19();
-init_dist_es20();
 var import_core22 = __toESM(require_dist_cjs15(), 1);
 
 // node_modules/@smithy/eventstream-serde-config-resolver/dist-es/EventStreamSerdeConfig.js
@@ -65111,13 +64544,16 @@ var resolveEventStreamSerdeConfig = (input) => Object.assign(input, {
   eventStreamMarshaller: input.eventStreamSerdeProvider(input)
 });
 // node_modules/@aws-sdk/client-s3/dist-es/S3Client.js
-init_dist_es21();
-init_dist_es26();
-init_dist_es29();
-init_dist_es15();
+init_dist_es20();
+init_dist_es25();
+init_dist_es28();
+init_dist_es14();
 
 // node_modules/@aws-sdk/client-s3/dist-es/auth/httpAuthSchemeProvider.js
 var import_core8 = __toESM(require_dist_cjs22(), 1);
+
+// node_modules/@aws-sdk/signature-v4-multi-region/dist-es/SignatureV4MultiRegion.js
+var import_signature_v42 = __toESM(require_dist_cjs17(), 1);
 
 // node_modules/@aws-sdk/signature-v4-multi-region/dist-es/signature-v4-crt-container.js
 var signatureV4CrtContainer = {
@@ -65132,7 +64568,7 @@ class SignatureV4MultiRegion {
   static sigv4aDependency() {
     if (typeof signatureV4CrtContainer.CrtSignerV4 === "function") {
       return "crt";
-    } else if (typeof signatureV4aContainer.SignatureV4a === "function") {
+    } else if (typeof import_signature_v42.signatureV4aContainer.SignatureV4a === "function") {
       return "js";
     }
     return "none";
@@ -65180,7 +64616,7 @@ class SignatureV4MultiRegion {
   getSigv4aSigner() {
     if (!this.sigv4aSigner) {
       const CrtSignerV4 = signatureV4CrtContainer.CrtSignerV4;
-      const JsSigV4aSigner = signatureV4aContainer.SignatureV4a;
+      const JsSigV4aSigner = import_signature_v42.signatureV4aContainer.SignatureV4a;
       if (this.signerOptions.runtime === "node") {
         if (!CrtSignerV4 && !JsSigV4aSigner) {
           throw new Error("Neither CRT nor JS SigV4a implementation is available. " + "Please load either @aws-sdk/signature-v4-crt or @aws-sdk/signature-v4a. " + "For more information please go to " + "https://github.com/aws/aws-sdk-js-v3#functionality-requiring-aws-common-runtime-crt");
@@ -65210,12 +64646,12 @@ class SignatureV4MultiRegion {
   }
 }
 // node_modules/@aws-sdk/client-s3/dist-es/auth/httpAuthSchemeProvider.js
-init_dist_es26();
-var import_util_middleware9 = __toESM(require_dist_cjs3(), 1);
+init_dist_es25();
+init_dist_es9();
 
 // node_modules/@aws-sdk/client-s3/dist-es/endpoint/endpointResolver.js
-init_dist_es18();
 init_dist_es17();
+init_dist_es16();
 
 // node_modules/@aws-sdk/client-s3/dist-es/endpoint/ruleset.js
 var cp = "required";
@@ -65443,7 +64879,7 @@ var createEndpointRuleSetHttpAuthSchemeParametersProvider = (defaultHttpAuthSche
     throw new Error(`Could not find \`input\` for \`defaultEndpointRuleSetHttpAuthSchemeParametersProvider\``);
   }
   const defaultParameters = await defaultHttpAuthSchemeParametersProvider(config3, context, input);
-  const instructionsFn = import_util_middleware9.getSmithyContext(context)?.commandInstance?.constructor?.getEndpointParameterInstructions;
+  const instructionsFn = getSmithyContext(context)?.commandInstance?.constructor?.getEndpointParameterInstructions;
   if (!instructionsFn) {
     throw new Error(`getEndpointParameterInstructions() is not defined on \`${context.commandName}\``);
   }
@@ -65452,8 +64888,8 @@ var createEndpointRuleSetHttpAuthSchemeParametersProvider = (defaultHttpAuthSche
 };
 var _defaultS3HttpAuthSchemeParametersProvider = async (config3, context, input) => {
   return {
-    operation: import_util_middleware9.getSmithyContext(context).operation,
-    region: await import_util_middleware9.normalizeProvider(config3.region)() || (() => {
+    operation: getSmithyContext(context).operation,
+    region: await normalizeProvider(config3.region)() || (() => {
       throw new Error("expected `region` to be configured for `aws.auth#sigv4`");
     })()
   };
@@ -65549,14 +64985,14 @@ var resolveHttpAuthSchemeConfig = (config3) => {
   const config_0 = import_core8.resolveAwsSdkSigV4Config(config3);
   const config_1 = import_core8.resolveAwsSdkSigV4AConfig(config_0);
   return Object.assign(config_1, {
-    authSchemePreference: import_util_middleware9.normalizeProvider(config3.authSchemePreference ?? [])
+    authSchemePreference: normalizeProvider(config3.authSchemePreference ?? [])
   });
 };
 
 // node_modules/@aws-sdk/client-s3/dist-es/commands/CreateSessionCommand.js
-init_dist_es26();
-var import_middleware_serde2 = __toESM(require_dist_cjs4(), 1);
-init_dist_es15();
+init_dist_es25();
+init_dist_es24();
+init_dist_es14();
 
 // node_modules/@aws-sdk/client-s3/dist-es/endpoint/EndpointParameters.js
 var resolveClientEndpointParameters = (options) => {
@@ -65584,10 +65020,10 @@ var commonParams = {
 };
 
 // node_modules/@aws-sdk/client-s3/dist-es/models/models_0.js
-init_dist_es15();
+init_dist_es14();
 
 // node_modules/@aws-sdk/client-s3/dist-es/models/S3ServiceException.js
-init_dist_es15();
+init_dist_es14();
 class S3ServiceException extends ServiceException {
   constructor(options) {
     super(options);
@@ -65762,10 +65198,10 @@ var HeadObjectRequestFilterSensitiveLog = (obj) => ({
 var import_core9 = __toESM(require_dist_cjs22(), 1);
 var import_core10 = __toESM(require_dist_cjs15(), 1);
 init_dist_es();
-init_dist_es15();
+init_dist_es14();
 
 // node_modules/@aws-sdk/client-s3/dist-es/models/models_1.js
-init_dist_es15();
+init_dist_es14();
 class EncryptionTypeMismatch extends S3ServiceException {
   name = "EncryptionTypeMismatch";
   $fault = "client";
@@ -66759,7 +66195,7 @@ class CreateSessionCommand extends Command.classBuilder().ep({
   Bucket: { type: "contextParams", name: "Bucket" }
 }).m(function(Command2, cs2, config3, o2) {
   return [
-    import_middleware_serde2.getSerdePlugin(config3, this.serialize, this.deserialize),
+    getSerdePlugin(config3, this.serialize, this.deserialize),
     getEndpointPlugin(config3, Command2.getEndpointParameterInstructions()),
     getThrow200ExceptionsPlugin(config3)
   ];
@@ -66898,23 +66334,23 @@ var package_default = {
 var import_core21 = __toESM(require_dist_cjs22(), 1);
 
 // node_modules/@aws-sdk/credential-provider-node/dist-es/defaultProvider.js
-init_dist_es30();
-init_dist_es22();
-init_dist_es23();
+init_dist_es29();
+var import_property_provider29 = __toESM(require_dist_cjs16(), 1);
+init_dist_es21();
 
 // node_modules/@aws-sdk/credential-provider-node/dist-es/remoteProvider.js
-init_dist_es22();
+var import_property_provider13 = __toESM(require_dist_cjs16(), 1);
 var ENV_IMDS_DISABLED = "AWS_EC2_METADATA_DISABLED";
 var remoteProvider = async (init) => {
-  const { ENV_CMDS_FULL_URI: ENV_CMDS_FULL_URI2, ENV_CMDS_RELATIVE_URI: ENV_CMDS_RELATIVE_URI2, fromContainerMetadata: fromContainerMetadata3, fromInstanceMetadata: fromInstanceMetadata3 } = await Promise.resolve().then(() => (init_dist_es31(), exports_dist_es3));
+  const { ENV_CMDS_FULL_URI: ENV_CMDS_FULL_URI2, ENV_CMDS_RELATIVE_URI: ENV_CMDS_RELATIVE_URI2, fromContainerMetadata: fromContainerMetadata3, fromInstanceMetadata: fromInstanceMetadata3 } = await Promise.resolve().then(() => (init_dist_es30(), exports_dist_es3));
   if (process.env[ENV_CMDS_RELATIVE_URI2] || process.env[ENV_CMDS_FULL_URI2]) {
     init.logger?.debug("@aws-sdk/credential-provider-node - remoteProvider::fromHttp/fromContainerMetadata");
-    const { fromHttp: fromHttp2 } = await Promise.resolve().then(() => (init_dist_es32(), exports_dist_es4));
-    return chain(fromHttp2(init), fromContainerMetadata3(init));
+    const { fromHttp: fromHttp2 } = await Promise.resolve().then(() => (init_dist_es31(), exports_dist_es4));
+    return import_property_provider13.chain(fromHttp2(init), fromContainerMetadata3(init));
   }
   if (process.env[ENV_IMDS_DISABLED] && process.env[ENV_IMDS_DISABLED] !== "false") {
     return async () => {
-      throw new CredentialsProviderError("EC2 Instance Metadata Service access disabled", { logger: init.logger });
+      throw new import_property_provider13.CredentialsProviderError("EC2 Instance Metadata Service access disabled", { logger: init.logger });
     };
   }
   init.logger?.debug("@aws-sdk/credential-provider-node - remoteProvider::fromInstanceMetadata");
@@ -66923,7 +66359,7 @@ var remoteProvider = async (init) => {
 
 // node_modules/@aws-sdk/credential-provider-node/dist-es/defaultProvider.js
 var multipleCredentialSourceWarningEmitted = false;
-var defaultProvider = (init = {}) => memoize(chain(async () => {
+var defaultProvider = (init = {}) => import_property_provider29.memoize(import_property_provider29.chain(async () => {
   const profile = init.profile ?? process.env[ENV_PROFILE];
   if (profile) {
     const envStaticCredentialsAreSet = process.env[ENV_KEY] && process.env[ENV_SECRET];
@@ -66942,7 +66378,7 @@ var defaultProvider = (init = {}) => memoize(chain(async () => {
         multipleCredentialSourceWarningEmitted = true;
       }
     }
-    throw new CredentialsProviderError("AWS_PROFILE is set, skipping fromEnv provider.", {
+    throw new import_property_provider29.CredentialsProviderError("AWS_PROFILE is set, skipping fromEnv provider.", {
       logger: init.logger,
       tryNextLink: true
     });
@@ -66953,27 +66389,27 @@ var defaultProvider = (init = {}) => memoize(chain(async () => {
   init.logger?.debug("@aws-sdk/credential-provider-node - defaultProvider::fromSSO");
   const { ssoStartUrl, ssoAccountId, ssoRegion, ssoRoleName, ssoSession } = init;
   if (!ssoStartUrl && !ssoAccountId && !ssoRegion && !ssoRoleName && !ssoSession) {
-    throw new CredentialsProviderError("Skipping SSO provider in default chain (inputs do not include SSO fields).", { logger: init.logger });
+    throw new import_property_provider29.CredentialsProviderError("Skipping SSO provider in default chain (inputs do not include SSO fields).", { logger: init.logger });
   }
-  const { fromSSO: fromSSO3 } = await Promise.resolve().then(() => (init_dist_es40(), exports_dist_es5));
+  const { fromSSO: fromSSO3 } = await Promise.resolve().then(() => (init_dist_es39(), exports_dist_es5));
   return fromSSO3(init)();
 }, async () => {
   init.logger?.debug("@aws-sdk/credential-provider-node - defaultProvider::fromIni");
-  const { fromIni: fromIni3 } = await Promise.resolve().then(() => (init_dist_es43(), exports_dist_es8));
+  const { fromIni: fromIni3 } = await Promise.resolve().then(() => (init_dist_es42(), exports_dist_es8));
   return fromIni3(init)();
 }, async () => {
   init.logger?.debug("@aws-sdk/credential-provider-node - defaultProvider::fromProcess");
-  const { fromProcess: fromProcess3 } = await Promise.resolve().then(() => (init_dist_es41(), exports_dist_es6));
+  const { fromProcess: fromProcess3 } = await Promise.resolve().then(() => (init_dist_es40(), exports_dist_es6));
   return fromProcess3(init)();
 }, async () => {
   init.logger?.debug("@aws-sdk/credential-provider-node - defaultProvider::fromTokenFile");
-  const { fromTokenFile: fromTokenFile3 } = await Promise.resolve().then(() => (init_dist_es42(), exports_dist_es7));
+  const { fromTokenFile: fromTokenFile3 } = await Promise.resolve().then(() => (init_dist_es41(), exports_dist_es7));
   return fromTokenFile3(init)();
 }, async () => {
   init.logger?.debug("@aws-sdk/credential-provider-node - defaultProvider::remoteProvider");
   return (await remoteProvider(init))();
 }, async () => {
-  throw new CredentialsProviderError("Could not load credentials from any providers", {
+  throw new import_property_provider29.CredentialsProviderError("Could not load credentials from any providers", {
     tryNextLink: false,
     logger: init.logger
   });
@@ -66981,9 +66417,9 @@ var defaultProvider = (init = {}) => memoize(chain(async () => {
 var credentialsWillNeedRefresh = (credentials) => credentials?.expiration !== undefined;
 var credentialsTreatedAsExpired = (credentials) => credentials?.expiration !== undefined && credentials.expiration.getTime() - Date.now() < 300000;
 // node_modules/@aws-sdk/middleware-bucket-endpoint/dist-es/NodeDisableMultiregionAccessPointConfigOptions.js
-init_dist_es16();
+init_dist_es15();
 // node_modules/@aws-sdk/middleware-bucket-endpoint/dist-es/NodeUseArnRegionConfigOptions.js
-init_dist_es16();
+init_dist_es15();
 var NODE_USE_ARN_REGION_ENV_NAME = "AWS_S3_USE_ARN_REGION";
 var NODE_USE_ARN_REGION_INI_NAME = "s3_use_arn_region";
 var NODE_USE_ARN_REGION_CONFIG_OPTIONS = {
@@ -66994,16 +66430,16 @@ var NODE_USE_ARN_REGION_CONFIG_OPTIONS = {
 // node_modules/@aws-sdk/middleware-bucket-endpoint/dist-es/bucketEndpointMiddleware.js
 init_dist_es();
 // node_modules/@aws-sdk/client-s3/dist-es/runtimeConfig.js
-init_dist_es34();
-init_dist_es20();
+init_dist_es33();
+init_dist_es19();
 
 // node_modules/@smithy/eventstream-codec/dist-es/HeaderMarshaller.js
-init_dist_es9();
+var import_util_hex_encoding3 = __toESM(require_dist_cjs13(), 1);
 
 // node_modules/@smithy/eventstream-codec/dist-es/Int64.js
-init_dist_es9();
+var import_util_hex_encoding2 = __toESM(require_dist_cjs13(), 1);
 
-class Int642 {
+class Int64 {
   constructor(bytes) {
     this.bytes = bytes;
     if (bytes.byteLength !== 8) {
@@ -67019,23 +66455,23 @@ class Int642 {
       bytes[i3] = remaining;
     }
     if (number < 0) {
-      negate2(bytes);
+      negate(bytes);
     }
-    return new Int642(bytes);
+    return new Int64(bytes);
   }
   valueOf() {
     const bytes = this.bytes.slice(0);
     const negative = bytes[0] & 128;
     if (negative) {
-      negate2(bytes);
+      negate(bytes);
     }
-    return parseInt(toHex(bytes), 16) * (negative ? -1 : 1);
+    return parseInt(import_util_hex_encoding2.toHex(bytes), 16) * (negative ? -1 : 1);
   }
   toString() {
     return String(this.valueOf());
   }
 }
-function negate2(bytes) {
+function negate(bytes) {
   for (let i3 = 0;i3 < 8; i3++) {
     bytes[i3] ^= 255;
   }
@@ -67105,15 +66541,15 @@ class HeaderMarshaller {
       case "timestamp":
         const tsBytes = new Uint8Array(9);
         tsBytes[0] = 8;
-        tsBytes.set(Int642.fromNumber(header.value.valueOf()).bytes, 1);
+        tsBytes.set(Int64.fromNumber(header.value.valueOf()).bytes, 1);
         return tsBytes;
       case "uuid":
-        if (!UUID_PATTERN2.test(header.value)) {
+        if (!UUID_PATTERN.test(header.value)) {
           throw new Error(`Invalid UUID received: ${header.value}`);
         }
         const uuidBytes = new Uint8Array(17);
         uuidBytes[0] = 9;
-        uuidBytes.set(fromHex(header.value.replace(/\-/g, "")), 1);
+        uuidBytes.set(import_util_hex_encoding3.fromHex(header.value.replace(/\-/g, "")), 1);
         return uuidBytes;
     }
   }
@@ -67160,7 +66596,7 @@ class HeaderMarshaller {
         case 5:
           out[name] = {
             type: LONG_TAG,
-            value: new Int642(new Uint8Array(headers.buffer, headers.byteOffset + position, 8))
+            value: new Int64(new Uint8Array(headers.buffer, headers.byteOffset + position, 8))
           };
           position += 8;
           break;
@@ -67185,7 +66621,7 @@ class HeaderMarshaller {
         case 8:
           out[name] = {
             type: TIMESTAMP_TAG,
-            value: new Date(new Int642(new Uint8Array(headers.buffer, headers.byteOffset + position, 8)).valueOf())
+            value: new Date(new Int64(new Uint8Array(headers.buffer, headers.byteOffset + position, 8)).valueOf())
           };
           position += 8;
           break;
@@ -67194,7 +66630,7 @@ class HeaderMarshaller {
           position += 16;
           out[name] = {
             type: UUID_TAG,
-            value: `${toHex(uuidBytes.subarray(0, 4))}-${toHex(uuidBytes.subarray(4, 6))}-${toHex(uuidBytes.subarray(6, 8))}-${toHex(uuidBytes.subarray(8, 10))}-${toHex(uuidBytes.subarray(10))}`
+            value: `${import_util_hex_encoding3.toHex(uuidBytes.subarray(0, 4))}-${import_util_hex_encoding3.toHex(uuidBytes.subarray(4, 6))}-${import_util_hex_encoding3.toHex(uuidBytes.subarray(6, 8))}-${import_util_hex_encoding3.toHex(uuidBytes.subarray(8, 10))}-${import_util_hex_encoding3.toHex(uuidBytes.subarray(10))}`
           };
           break;
         default:
@@ -67204,19 +66640,19 @@ class HeaderMarshaller {
     return out;
   }
 }
-var HEADER_VALUE_TYPE2;
-(function(HEADER_VALUE_TYPE3) {
-  HEADER_VALUE_TYPE3[HEADER_VALUE_TYPE3["boolTrue"] = 0] = "boolTrue";
-  HEADER_VALUE_TYPE3[HEADER_VALUE_TYPE3["boolFalse"] = 1] = "boolFalse";
-  HEADER_VALUE_TYPE3[HEADER_VALUE_TYPE3["byte"] = 2] = "byte";
-  HEADER_VALUE_TYPE3[HEADER_VALUE_TYPE3["short"] = 3] = "short";
-  HEADER_VALUE_TYPE3[HEADER_VALUE_TYPE3["integer"] = 4] = "integer";
-  HEADER_VALUE_TYPE3[HEADER_VALUE_TYPE3["long"] = 5] = "long";
-  HEADER_VALUE_TYPE3[HEADER_VALUE_TYPE3["byteArray"] = 6] = "byteArray";
-  HEADER_VALUE_TYPE3[HEADER_VALUE_TYPE3["string"] = 7] = "string";
-  HEADER_VALUE_TYPE3[HEADER_VALUE_TYPE3["timestamp"] = 8] = "timestamp";
-  HEADER_VALUE_TYPE3[HEADER_VALUE_TYPE3["uuid"] = 9] = "uuid";
-})(HEADER_VALUE_TYPE2 || (HEADER_VALUE_TYPE2 = {}));
+var HEADER_VALUE_TYPE;
+(function(HEADER_VALUE_TYPE2) {
+  HEADER_VALUE_TYPE2[HEADER_VALUE_TYPE2["boolTrue"] = 0] = "boolTrue";
+  HEADER_VALUE_TYPE2[HEADER_VALUE_TYPE2["boolFalse"] = 1] = "boolFalse";
+  HEADER_VALUE_TYPE2[HEADER_VALUE_TYPE2["byte"] = 2] = "byte";
+  HEADER_VALUE_TYPE2[HEADER_VALUE_TYPE2["short"] = 3] = "short";
+  HEADER_VALUE_TYPE2[HEADER_VALUE_TYPE2["integer"] = 4] = "integer";
+  HEADER_VALUE_TYPE2[HEADER_VALUE_TYPE2["long"] = 5] = "long";
+  HEADER_VALUE_TYPE2[HEADER_VALUE_TYPE2["byteArray"] = 6] = "byteArray";
+  HEADER_VALUE_TYPE2[HEADER_VALUE_TYPE2["string"] = 7] = "string";
+  HEADER_VALUE_TYPE2[HEADER_VALUE_TYPE2["timestamp"] = 8] = "timestamp";
+  HEADER_VALUE_TYPE2[HEADER_VALUE_TYPE2["uuid"] = 9] = "uuid";
+})(HEADER_VALUE_TYPE || (HEADER_VALUE_TYPE = {}));
 var BOOLEAN_TAG = "boolean";
 var BYTE_TAG = "byte";
 var SHORT_TAG = "short";
@@ -67226,7 +66662,7 @@ var BINARY_TAG = "binary";
 var STRING_TAG = "string";
 var TIMESTAMP_TAG = "timestamp";
 var UUID_TAG = "uuid";
-var UUID_PATTERN2 = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
+var UUID_PATTERN = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 
 // node_modules/@smithy/eventstream-codec/dist-es/splitMessage.js
 var PRELUDE_MEMBER_LENGTH = 4;
@@ -67553,7 +66989,7 @@ class EventStreamMarshaller3 {
 // node_modules/@smithy/eventstream-serde-node/dist-es/provider.js
 var eventStreamSerdeProvider = (options) => new EventStreamMarshaller3(options);
 // node_modules/@aws-sdk/client-s3/dist-es/runtimeConfig.js
-init_dist_es35();
+init_dist_es34();
 
 // node_modules/@smithy/hash-stream-node/dist-es/HashCalculator.js
 init_dist_es3();
@@ -67593,18 +67029,18 @@ var readableStreamHasher = (hashCtor, readableStream) => {
   });
 };
 // node_modules/@aws-sdk/client-s3/dist-es/runtimeConfig.js
-init_dist_es29();
-init_dist_es24();
-init_dist_es7();
-init_dist_es36();
 init_dist_es28();
+init_dist_es22();
+init_dist_es6();
+init_dist_es35();
+init_dist_es27();
 
 // node_modules/@aws-sdk/client-s3/dist-es/runtimeConfig.shared.js
 var import_core20 = __toESM(require_dist_cjs22(), 1);
-init_dist_es15();
-init_dist_es25();
+init_dist_es14();
+init_dist_es23();
 init_dist_es4();
-init_dist_es10();
+init_dist_es8();
 init_dist_es3();
 var getRuntimeConfig3 = (config4) => {
   return {
@@ -67641,9 +67077,9 @@ var getRuntimeConfig3 = (config4) => {
 };
 
 // node_modules/@aws-sdk/client-s3/dist-es/runtimeConfig.js
-init_dist_es15();
-init_dist_es37();
-init_dist_es15();
+init_dist_es14();
+init_dist_es36();
+init_dist_es14();
 var getRuntimeConfig4 = (config4) => {
   emitWarningIfUnsupportedVersion(process.version);
   const defaultsMode = resolveDefaultsModeConfig(config4);
@@ -67688,9 +67124,9 @@ var getRuntimeConfig4 = (config4) => {
 };
 
 // node_modules/@aws-sdk/client-s3/dist-es/runtimeExtensions.js
-init_dist_es38();
+init_dist_es37();
 init_dist_es();
-init_dist_es15();
+init_dist_es14();
 
 // node_modules/@aws-sdk/client-s3/dist-es/auth/httpAuthExtensionConfiguration.js
 var getHttpAuthExtensionConfiguration2 = (runtimeConfig) => {
@@ -67846,16 +67282,16 @@ function isValidBase64EncodedSSECustomerKey(str, options) {
 }
 
 // node_modules/@aws-sdk/client-s3/dist-es/commands/DeleteObjectCommand.js
-init_dist_es26();
-var import_middleware_serde7 = __toESM(require_dist_cjs4(), 1);
-init_dist_es15();
+init_dist_es25();
+init_dist_es24();
+init_dist_es14();
 class DeleteObjectCommand extends Command.classBuilder().ep({
   ...commonParams,
   Bucket: { type: "contextParams", name: "Bucket" },
   Key: { type: "contextParams", name: "Key" }
 }).m(function(Command2, cs2, config4, o3) {
   return [
-    import_middleware_serde7.getSerdePlugin(config4, this.serialize, this.deserialize),
+    getSerdePlugin(config4, this.serialize, this.deserialize),
     getEndpointPlugin(config4, Command2.getEndpointParameterInstructions()),
     getThrow200ExceptionsPlugin(config4)
   ];
@@ -67863,16 +67299,16 @@ class DeleteObjectCommand extends Command.classBuilder().ep({
 }
 
 // node_modules/@aws-sdk/client-s3/dist-es/commands/GetObjectCommand.js
-init_dist_es26();
-var import_middleware_serde8 = __toESM(require_dist_cjs4(), 1);
-init_dist_es15();
+init_dist_es25();
+init_dist_es24();
+init_dist_es14();
 class GetObjectCommand extends Command.classBuilder().ep({
   ...commonParams,
   Bucket: { type: "contextParams", name: "Bucket" },
   Key: { type: "contextParams", name: "Key" }
 }).m(function(Command2, cs2, config4, o3) {
   return [
-    import_middleware_serde8.getSerdePlugin(config4, this.serialize, this.deserialize),
+    getSerdePlugin(config4, this.serialize, this.deserialize),
     getEndpointPlugin(config4, Command2.getEndpointParameterInstructions()),
     getFlexibleChecksumsPlugin(config4, {
       requestChecksumRequired: false,
@@ -67886,16 +67322,16 @@ class GetObjectCommand extends Command.classBuilder().ep({
 }
 
 // node_modules/@aws-sdk/client-s3/dist-es/commands/HeadObjectCommand.js
-init_dist_es26();
-var import_middleware_serde9 = __toESM(require_dist_cjs4(), 1);
-init_dist_es15();
+init_dist_es25();
+init_dist_es24();
+init_dist_es14();
 class HeadObjectCommand extends Command.classBuilder().ep({
   ...commonParams,
   Bucket: { type: "contextParams", name: "Bucket" },
   Key: { type: "contextParams", name: "Key" }
 }).m(function(Command2, cs2, config4, o3) {
   return [
-    import_middleware_serde9.getSerdePlugin(config4, this.serialize, this.deserialize),
+    getSerdePlugin(config4, this.serialize, this.deserialize),
     getEndpointPlugin(config4, Command2.getEndpointParameterInstructions()),
     getThrow200ExceptionsPlugin(config4),
     getSsecPlugin(config4),
@@ -67905,16 +67341,16 @@ class HeadObjectCommand extends Command.classBuilder().ep({
 }
 
 // node_modules/@aws-sdk/client-s3/dist-es/commands/ListObjectsV2Command.js
-init_dist_es26();
-var import_middleware_serde10 = __toESM(require_dist_cjs4(), 1);
-init_dist_es15();
+init_dist_es25();
+init_dist_es24();
+init_dist_es14();
 class ListObjectsV2Command extends Command.classBuilder().ep({
   ...commonParams,
   Bucket: { type: "contextParams", name: "Bucket" },
   Prefix: { type: "contextParams", name: "Prefix" }
 }).m(function(Command2, cs2, config4, o3) {
   return [
-    import_middleware_serde10.getSerdePlugin(config4, this.serialize, this.deserialize),
+    getSerdePlugin(config4, this.serialize, this.deserialize),
     getEndpointPlugin(config4, Command2.getEndpointParameterInstructions()),
     getThrow200ExceptionsPlugin(config4)
   ];
@@ -67922,16 +67358,16 @@ class ListObjectsV2Command extends Command.classBuilder().ep({
 }
 
 // node_modules/@aws-sdk/client-s3/dist-es/commands/PutObjectCommand.js
-init_dist_es26();
-var import_middleware_serde11 = __toESM(require_dist_cjs4(), 1);
-init_dist_es15();
+init_dist_es25();
+init_dist_es24();
+init_dist_es14();
 class PutObjectCommand extends Command.classBuilder().ep({
   ...commonParams,
   Bucket: { type: "contextParams", name: "Bucket" },
   Key: { type: "contextParams", name: "Key" }
 }).m(function(Command2, cs2, config4, o3) {
   return [
-    import_middleware_serde11.getSerdePlugin(config4, this.serialize, this.deserialize),
+    getSerdePlugin(config4, this.serialize, this.deserialize),
     getEndpointPlugin(config4, Command2.getEndpointParameterInstructions()),
     getFlexibleChecksumsPlugin(config4, {
       requestAlgorithmMember: { httpHeader: "x-amz-sdk-checksum-algorithm", name: "ChecksumAlgorithm" },
@@ -68008,104 +67444,76 @@ function isLegacyClient(req) {
 }
 
 // backend/db.js
-import { Database } from "bun:sqlite";
+var exports_db = {};
+__export(exports_db, {
+  verifyUserCredentials: () => verifyUserCredentials,
+  verifyPassword: () => verifyPassword,
+  updateUserRole: () => updateUserRole,
+  updateGame: () => updateGame,
+  setGameHidden: () => setGameHidden,
+  setForumPostHidden: () => setForumPostHidden,
+  setCommentsOpen: () => setCommentsOpen,
+  setCommentHidden: () => setCommentHidden,
+  isStaffUser: () => isStaffUser,
+  isModeratorUser: () => isModeratorUser,
+  isAdminUser: () => isAdminUser,
+  incrementGameDownload: () => incrementGameDownload,
+  hashPassword: () => hashPassword,
+  getUserByUsername: () => getUserByUsername,
+  getUserById: () => getUserById,
+  getPostsByUserId: () => getPostsByUserId,
+  getGamesByUserId: () => getGamesByUserId,
+  getGameById: () => getGameById,
+  getForumPosts: () => getForumPosts,
+  getForumPostById: () => getForumPostById,
+  getCommentsByUserId: () => getCommentsByUserId,
+  getComments: () => getComments,
+  getAllUsers: () => getAllUsers,
+  getAllGames: () => getAllGames,
+  deleteGameById: () => deleteGameById,
+  deleteForumPost: () => deleteForumPost,
+  deleteCommentById: () => deleteCommentById,
+  createUser: () => createUser,
+  createGame: () => createGame,
+  createForumPost: () => createForumPost,
+  createComment: () => createComment
+});
+var import_dotenv = __toESM(require_main(), 1);
+import crypto from "crypto";
 import fs2 from "fs";
 import path from "path";
-import crypto from "crypto";
 import { fileURLToPath } from "url";
 var __filename2 = fileURLToPath(import.meta.url);
 var __dirname2 = path.dirname(__filename2);
-var dbPath = path.join(__dirname2, "java_repp.sqlite");
+import_dotenv.default.config({ path: path.resolve(__dirname2, "config.env") });
+var COURIER_URL = process.env.COURIER_URL || "http://127.0.0.1:4100";
+var COURIER_KEY = process.env.COURIER_KEY || "ganti_kunci_kurir_lokal";
 var gamesJsonPath = path.join(__dirname2, "games.json");
-var db = new Database(dbPath);
-db.exec("PRAGMA foreign_keys = ON;");
-db.exec(`
-  CREATE TABLE IF NOT EXISTS users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    username TEXT NOT NULL UNIQUE,
-    display_name TEXT NOT NULL,
-    password_hash TEXT NOT NULL,
-    bio TEXT DEFAULT '',
-    created_at TEXT NOT NULL
-  );
-
-  CREATE TABLE IF NOT EXISTS games (
-    id TEXT PRIMARY KEY,
-    owner_id INTEGER,
-    name TEXT NOT NULL,
-    r2_key TEXT NOT NULL,
-    size INTEGER DEFAULT 0,
-    year INTEGER DEFAULT 2025,
-    screen TEXT DEFAULT '',
-    mod_info TEXT DEFAULT '',
-    vendor TEXT DEFAULT '',
-    version TEXT DEFAULT '1.0',
-    changelog TEXT DEFAULT '',
-    downloads INTEGER DEFAULT 0,
-    description TEXT DEFAULT '',
-    cover TEXT DEFAULT '',
-    screenshot_folder TEXT DEFAULT '',
-    folder_slug TEXT DEFAULT '',
-    icon TEXT DEFAULT 'default.png',
-    comments_open INTEGER NOT NULL DEFAULT 1,
-    updated_at TEXT NOT NULL,
-    FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE SET NULL
-  );
-
-  CREATE TABLE IF NOT EXISTS forum_posts (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER NOT NULL,
-    game_id TEXT,
-    post_type TEXT DEFAULT 'release',
-    title TEXT NOT NULL,
-    body TEXT NOT NULL,
-    image_key TEXT,
-    comments_open INTEGER NOT NULL DEFAULT 1,
-    created_at TEXT NOT NULL DEFAULT (datetime('now')),
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (game_id) REFERENCES games(id) ON DELETE SET NULL
-  );
-
-  CREATE TABLE IF NOT EXISTS comments (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER NOT NULL,
-    target_type TEXT NOT NULL CHECK(target_type IN ('game', 'forum')),
-    target_id TEXT NOT NULL,
-    body TEXT NOT NULL,
-    image_key TEXT,
-    created_at TEXT NOT NULL DEFAULT (datetime('now')),
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-  );
-`);
-try {
-  db.exec(`ALTER TABLE games ADD COLUMN comments_open INTEGER NOT NULL DEFAULT 1`);
-} catch (_e2) {}
-try {
-  db.exec(`ALTER TABLE forum_posts ADD COLUMN comments_open INTEGER NOT NULL DEFAULT 1`);
-} catch (_e2) {}
-try {
-  db.exec(`ALTER TABLE forum_posts ADD COLUMN image_key TEXT`);
-} catch (_e2) {}
-try {
-  db.exec(`ALTER TABLE comments ADD COLUMN image_key TEXT`);
-} catch (_e2) {}
-var countRow = db.query("SELECT COUNT(*) AS total FROM games").get();
-if (countRow.total === 0 && fs2.existsSync(gamesJsonPath)) {
-  const initialGames = JSON.parse(fs2.readFileSync(gamesJsonPath, "utf-8"));
-  const insertStmt = db.prepare(`
-    INSERT OR IGNORE INTO games (
-      id, owner_id, name, r2_key, size, year, screen, mod_info, vendor,
-      version, changelog, downloads, description, cover, screenshot_folder,
-      folder_slug, icon, updated_at
-    ) VALUES (
-      ?, NULL, ?, ?, ?, ?, ?, ?, ?,
-      '1.0', '', ?, ?, ?, ?,
-      ?, ?, ?
-    )
-  `);
-  const now = new Date().toISOString();
-  for (const g3 of initialGames) {
-    insertStmt.run(g3.id, g3.name, g3.key || "", g3.size || 0, g3.year || 2025, g3.screen || "", g3.mod || "", g3.vendor || "", g3.downloads || 0, g3.description || "", g3.cover || "", g3.screenshotFolder || "", g3.folderSlug || "", g3.icon || "default.png", now);
+function courierSync(endpoint, method = "GET", body = null) {
+  const cmd = [
+    "bun",
+    "-e",
+    `
+      const res = await fetch(${JSON.stringify(COURIER_URL + endpoint)}, {
+        method: ${JSON.stringify(method)},
+        headers: {
+          "x-courier-key": ${JSON.stringify(COURIER_KEY)},
+          ${body !== null ? `"Content-Type": "application/json",` : ""}
+        },
+        ${body !== null ? `body: JSON.stringify(${JSON.stringify(body)}),` : ""}
+      });
+      const txt = await res.text();
+      console.log(txt);
+    `
+  ];
+  const proc = Bun.spawnSync(cmd, { stdout: "pipe", stderr: "pipe" });
+  const out = Buffer.from(proc.stdout).toString("utf-8").trim();
+  if (!out)
+    return null;
+  try {
+    return JSON.parse(out);
+  } catch {
+    return null;
   }
 }
 function hashPassword(password) {
@@ -68114,88 +67522,119 @@ function hashPassword(password) {
   return `${salt}:${derived}`;
 }
 function verifyPassword(password, storedHash) {
-  if (!storedHash || !storedHash.includes(":"))
+  if (!password || !storedHash)
     return false;
-  const [salt, originalHex] = storedHash.split(":");
-  const derived = crypto.scryptSync(password, salt, 64);
-  const original = Buffer.from(originalHex, "hex");
-  if (derived.length !== original.length)
-    return false;
-  return crypto.timingSafeEqual(derived, original);
+  if (storedHash.includes(":")) {
+    const [salt, originalHex] = storedHash.split(":");
+    const derived = crypto.scryptSync(password, salt, 64);
+    const original = Buffer.from(originalHex, "hex");
+    if (derived.length !== original.length)
+      return false;
+    return crypto.timingSafeEqual(derived, original);
+  }
+  return false;
 }
-function getComments(targetType, targetId, limit = 100) {
-  return db.prepare(`SELECT c.*, u.username, u.display_name
-       FROM comments c
-       JOIN users u ON u.id = c.user_id
-       WHERE c.target_type = ? AND c.target_id = ?
-       ORDER BY c.id ASC
-       LIMIT ?`).all(targetType, String(targetId), limit);
+function getComments(targetType, targetId, limit = 100, { includeHidden = false } = {}) {
+  const res = courierSync(`/crud/java/comments?targetType=${encodeURIComponent(targetType)}&targetId=${encodeURIComponent(String(targetId))}&includeHidden=${includeHidden ? "1" : "0"}&limit=${Number(limit)}`, "GET");
+  return Array.isArray(res?.data) ? res.data : [];
 }
 function createComment({ userId, targetType, targetId, body, imageKey = null }) {
-  const now = new Date().toISOString();
-  const info = db.prepare(`INSERT INTO comments (user_id, target_type, target_id, body, image_key, created_at)
-       VALUES (?, ?, ?, ?, ?, ?)`).run(userId, targetType, String(targetId), body, imageKey, now);
-  return db.prepare(`SELECT * FROM comments WHERE id = ?`).get(info.lastInsertRowid);
+  const res = courierSync("/crud/java/comments", "POST", {
+    user_id: userId,
+    target_type: targetType,
+    target_id: String(targetId),
+    body,
+    image_key: imageKey
+  });
+  return res?.data || null;
+}
+function setCommentHidden(commentId, isHidden) {
+  const res = courierSync("/crud/java/comments", "PUT", {
+    id: Number(commentId),
+    is_hidden: isHidden ? 1 : 0
+  });
+  return Boolean(res?.ok);
+}
+function deleteCommentById(commentId) {
+  const res = courierSync(`/crud/java/comments?id=${encodeURIComponent(String(commentId))}`, "DELETE");
+  return Boolean(res?.ok);
 }
 function setCommentsOpen(targetType, targetId, isOpen) {
   const val2 = isOpen ? 1 : 0;
   if (targetType === "game") {
-    db.prepare(`UPDATE games SET comments_open = ? WHERE id = ?`).run(val2, String(targetId));
-    return db.prepare(`SELECT * FROM games WHERE id = ?`).get(String(targetId));
+    const res = courierSync("/crud/java/games", "PUT", {
+      id: String(targetId),
+      comments_open: val2
+    });
+    return res?.data || null;
   }
   if (targetType === "forum") {
-    const postId = parseInt(targetId, 10);
-    db.prepare(`UPDATE forum_posts SET comments_open = ? WHERE id = ?`).run(val2, postId);
-    return db.prepare(`SELECT * FROM forum_posts WHERE id = ?`).get(postId);
+    const res = courierSync("/crud/java/posts", "PUT", {
+      id: parseInt(targetId, 10),
+      comments_open: val2
+    });
+    return res?.ok ? getForumPostById(targetId, { includeHidden: true }) : null;
   }
   return null;
 }
-function getForumPostById(postId) {
-  return db.prepare(`SELECT p.*, u.username, u.display_name, g.name AS game_name
-       FROM forum_posts p
-       LEFT JOIN users u ON u.id = p.user_id
-       LEFT JOIN games g ON g.id = p.game_id
-       WHERE p.id = ?`).get(parseInt(postId, 10));
+function getForumPostById(postId, { includeHidden = false } = {}) {
+  const posts = getForumPosts(200, { includeHidden });
+  return posts.find((p3) => Number(p3.id) === parseInt(postId, 10)) || null;
+}
+function setForumPostHidden(postId, isHidden) {
+  const res = courierSync("/crud/java/posts", "PUT", {
+    id: parseInt(postId, 10),
+    is_hidden: isHidden ? 1 : 0
+  });
+  return Boolean(res?.ok);
 }
 function deleteForumPost(postId) {
-  const id = parseInt(postId, 10);
-  db.prepare(`DELETE FROM comments WHERE target_type = 'forum' AND target_id = ?`).run(String(id));
-  return db.prepare(`DELETE FROM forum_posts WHERE id = ?`).run(id);
+  const res = courierSync(`/crud/java/posts?id=${encodeURIComponent(String(postId))}`, "DELETE");
+  return res;
+}
+function setGameHidden(gameId, isHidden) {
+  const res = courierSync("/crud/java/games", "PUT", {
+    id: String(gameId),
+    is_hidden: isHidden ? 1 : 0
+  });
+  return res?.data || null;
 }
 function deleteGameById(gameId) {
-  const id = String(gameId);
-  db.prepare(`DELETE FROM comments WHERE target_type = 'game' AND target_id = ?`).run(id);
-  return db.prepare(`DELETE FROM games WHERE id = ?`).run(id);
+  const res = courierSync(`/crud/java/games?id=${encodeURIComponent(String(gameId))}`, "DELETE");
+  return res;
 }
-function getAllGames() {
-  return db.query(`
-    SELECT g.*, u.username AS uploader_username, u.display_name AS uploader_name
-    FROM games g
-    LEFT JOIN users u ON g.owner_id = u.id
-    ORDER BY g.updated_at DESC, g.name ASC
-  `).all();
+function getAllGames({ includeHidden = false } = {}) {
+  const res = courierSync(`/crud/java/games?includeHidden=${includeHidden ? "1" : "0"}`, "GET");
+  if (Array.isArray(res?.data) && res.data.length > 0) {
+    return res.data;
+  }
+  if (!includeHidden && fs2.existsSync(gamesJsonPath)) {
+    try {
+      return JSON.parse(fs2.readFileSync(gamesJsonPath, "utf-8"));
+    } catch {
+      return [];
+    }
+  }
+  return Array.isArray(res?.data) ? res.data : [];
 }
-function getGameById(id) {
-  return db.query(`
-    SELECT g.*, u.username AS uploader_username, u.display_name AS uploader_name
-    FROM games g
-    LEFT JOIN users u ON g.owner_id = u.id
-    WHERE g.id = ?
-  `).get(id);
+function getGameById(id, { includeHidden = true } = {}) {
+  const list = getAllGames({ includeHidden });
+  return list.find((g3) => g3.id === id) || null;
 }
 function incrementGameDownload(id) {
-  db.query("UPDATE games SET downloads = COALESCE(downloads, 0) + 1 WHERE id = ?").run(id);
-  return getGameById(id);
+  const current = getGameById(id, { includeHidden: true });
+  if (!current)
+    return null;
+  const nextDownloads = Number(current.downloads || 0) + 1;
+  const res = courierSync("/crud/java/games", "PUT", {
+    id,
+    downloads: nextDownloads
+  });
+  return res?.data || { ...current, downloads: nextDownloads };
 }
-function getForumPosts(limit = 30) {
-  return db.query(`
-    SELECT p.*, u.username, u.display_name, g.name AS game_name, g.screen, g.size
-    FROM forum_posts p
-    JOIN users u ON p.user_id = u.id
-    LEFT JOIN games g ON p.game_id = g.id
-    ORDER BY p.id DESC
-    LIMIT ?
-  `).all(limit);
+function getForumPosts(limit = 30, { includeHidden = false } = {}) {
+  const res = courierSync(`/crud/java/posts?limit=${Number(limit)}&includeHidden=${includeHidden ? "1" : "0"}`, "GET");
+  return Array.isArray(res?.data) ? res.data : [];
 }
 function createForumPost({
   userId,
@@ -68205,39 +67644,120 @@ function createForumPost({
   body,
   imageKey = null
 }) {
-  const now = new Date().toISOString();
-  const info = db.prepare(`INSERT INTO forum_posts (user_id, game_id, post_type, title, body, image_key, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`).run(userId, gameId, postType, title, body, imageKey, now);
-  return db.prepare(`SELECT * FROM forum_posts WHERE id = ?`).get(info.lastInsertRowid);
+  const res = courierSync("/crud/java/posts", "POST", {
+    user_id: userId,
+    game_id: gameId,
+    post_type: postType,
+    title,
+    body,
+    image_key: imageKey
+  });
+  return res?.data || null;
+}
+function getAllUsersFromCourier() {
+  const res = courierSync("/crud/users", "GET");
+  return Array.isArray(res?.data) ? res.data : [];
+}
+function getAllUsers() {
+  const users = getAllUsersFromCourier();
+  if (!users.length)
+    return [];
+  const games = getAllGames({ includeHidden: true });
+  const posts = getForumPosts(500, { includeHidden: true });
+  const summaryRes = courierSync("/crud/java/summary", "GET");
+  const allComments = Array.isArray(summaryRes?.comments) ? summaryRes.comments : null;
+  return users.map((u3) => {
+    const uid = Number(u3.id);
+    const gamesCount = u3.games_count ?? games.filter((g3) => Number(g3.owner_id) === uid).length;
+    const postsCount = u3.posts_count ?? posts.filter((p3) => Number(p3.user_id) === uid).length;
+    const commentsCount = u3.comments_count ?? (allComments ? allComments.filter((c3) => Number(c3.user_id) === uid).length : 0);
+    return {
+      ...u3,
+      games_count: gamesCount,
+      posts_count: postsCount,
+      comments_count: commentsCount
+    };
+  });
+}
+function getCommentsByUserId(userId, { includeHidden = false } = {}) {
+  const uid = Number(userId);
+  if (!uid)
+    return [];
+  const detailRes = courierSync(`/crud/java/user-detail/${uid}`, "GET");
+  if (detailRes?.ok && Array.isArray(detailRes.comments)) {
+    return detailRes.comments.filter((c3) => includeHidden || Number(c3.is_hidden ?? 0) === 0);
+  }
+  const games = getAllGames({ includeHidden: true });
+  const posts = getForumPosts(500, { includeHidden: true });
+  const gameTitleMap = new Map(games.map((g3) => [String(g3.id), g3.name || g3.id]));
+  const postTitleMap = new Map(posts.map((p3) => [String(p3.id), p3.title || `Post #${p3.id}`]));
+  const collected = [];
+  for (const g3 of games) {
+    const list = getComments("game", g3.id, 200, { includeHidden });
+    for (const c3 of list) {
+      if (Number(c3.user_id) === uid) {
+        collected.push({
+          ...c3,
+          target_type: "game",
+          target_id: String(g3.id),
+          target_title: c3.target_title || gameTitleMap.get(String(g3.id)) || String(g3.id)
+        });
+      }
+    }
+  }
+  for (const p3 of posts) {
+    const list = getComments("forum", String(p3.id), 200, { includeHidden });
+    for (const c3 of list) {
+      if (Number(c3.user_id) === uid) {
+        collected.push({
+          ...c3,
+          target_type: "forum",
+          target_id: String(p3.id),
+          target_title: c3.target_title || postTitleMap.get(String(p3.id)) || `Post #${p3.id}`
+        });
+      }
+    }
+  }
+  return collected;
 }
 function getUserByUsername(username) {
-  return db.query("SELECT * FROM users WHERE username = ?").get(username);
+  const clean = String(username || "").trim().toLowerCase();
+  if (!clean)
+    return null;
+  const list = getAllUsersFromCourier();
+  const found = list.find((u3) => String(u3.username || "").toLowerCase() === clean);
+  return found || null;
+}
+function verifyUserCredentials(username, password) {
+  const res = courierSync("/crud/auth/login", "POST", { username, password });
+  if (res?.ok && res.user) {
+    return res.user;
+  }
+  return null;
 }
 function getUserById(id) {
-  return db.query("SELECT id, username, display_name, bio, created_at FROM users WHERE id = ?").get(id);
+  const numId = Number(id);
+  if (!numId)
+    return null;
+  const list = getAllUsersFromCourier();
+  return list.find((u3) => Number(u3.id) === numId) || null;
 }
 function createUser({ username, displayName, password, bio = "" }) {
-  const cleanUser = username.trim().toLowerCase();
-  const cleanName = (displayName || username).trim();
-  const passwordHash = hashPassword(password);
-  const now = new Date().toISOString();
-  const res = db.query(`
-    INSERT INTO users (username, display_name, password_hash, bio, created_at)
-    VALUES (?, ?, ?, ?, ?)
-  `).run(cleanUser, cleanName, passwordHash, bio.trim(), now);
-  return getUserById(res.lastInsertRowid);
+  const res = courierSync("/crud/users", "POST", {
+    username,
+    display_name: displayName,
+    password,
+    bio
+  });
+  return res?.data || null;
 }
-function getGamesByUserId(userId) {
-  return db.query("SELECT * FROM games WHERE owner_id = ? ORDER BY updated_at DESC").all(userId);
+function getGamesByUserId(userId, { includeHidden = false } = {}) {
+  const list = getAllGames({ includeHidden: true });
+  return list.filter((g3) => Number(g3.owner_id) === Number(userId) && (includeHidden || Number(g3.is_hidden ?? 0) === 0));
 }
-function getPostsByUserId(userId) {
-  return db.query(`
-    SELECT p.*, g.name AS game_name
-    FROM forum_posts p
-    LEFT JOIN games g ON p.game_id = g.id
-    WHERE p.user_id = ?
-    ORDER BY p.id DESC
-  `).all(userId);
+function getPostsByUserId(userId, { includeHidden = false } = {}) {
+  const list = getForumPosts(200, { includeHidden: true });
+  return list.filter((p3) => Number(p3.user_id) === Number(userId) && (includeHidden || Number(p3.is_hidden ?? 0) === 0));
 }
 function createGame({
   id,
@@ -68257,61 +67777,52 @@ function createGame({
   folderSlug = "",
   icon = "default.png"
 }) {
-  const now = new Date().toISOString();
-  db.query(`
-    INSERT INTO games (
-      id, owner_id, name, r2_key, size, year, screen, mod_info, vendor,
-      version, changelog, downloads, description, cover, screenshot_folder,
-      folder_slug, icon, updated_at
-    ) VALUES (
-      ?, ?, ?, ?, ?, ?, ?, ?, ?,
-      ?, ?, 0, ?, ?, ?,
-      ?, ?, ?
-    )
-  `).run(id, ownerId, name, r2Key, size, year, screen, modInfo, vendor, version2, changelog, description, cover, screenshotFolder, folderSlug, icon, now);
-  return getGameById(id);
+  const res = courierSync("/crud/java/games", "POST", {
+    id,
+    owner_id: ownerId,
+    name,
+    r2_key: r2Key,
+    size,
+    year,
+    screen,
+    mod_info: modInfo,
+    vendor,
+    version: version2,
+    changelog,
+    description,
+    cover,
+    screenshot_folder: screenshotFolder,
+    folder_slug: folderSlug,
+    icon
+  });
+  return res?.data || null;
 }
 function updateGame(id, fields) {
-  const current = getGameById(id);
+  const current = getGameById(id, { includeHidden: true });
   if (!current)
     return null;
-  const next = {
-    name: fields.name ?? current.name,
-    r2_key: fields.r2_key ?? current.r2_key,
-    size: fields.size ?? current.size,
-    year: fields.year ?? current.year,
-    screen: fields.screen ?? current.screen,
-    mod_info: fields.mod_info ?? current.mod_info,
-    vendor: fields.vendor ?? current.vendor,
-    version: fields.version ?? current.version,
-    changelog: fields.changelog ?? current.changelog,
-    description: fields.description ?? current.description,
-    cover: fields.cover ?? current.cover,
-    screenshot_folder: fields.screenshot_folder ?? current.screenshot_folder,
-    folder_slug: fields.folder_slug ?? current.folder_slug,
-    icon: fields.icon ?? current.icon,
-    updated_at: new Date().toISOString()
-  };
-  db.query(`
-    UPDATE games SET
-      name = ?,
-      r2_key = ?,
-      size = ?,
-      year = ?,
-      screen = ?,
-      mod_info = ?,
-      vendor = ?,
-      version = ?,
-      changelog = ?,
-      description = ?,
-      cover = ?,
-      screenshot_folder = ?,
-      folder_slug = ?,
-      icon = ?,
-      updated_at = ?
-    WHERE id = ?
-  `).run(next.name, next.r2_key, next.size, next.year, next.screen, next.mod_info, next.vendor, next.version, next.changelog, next.description, next.cover, next.screenshot_folder, next.folder_slug, next.icon, next.updated_at, id);
-  return getGameById(id);
+  const res = courierSync("/crud/java/games", "PUT", {
+    id,
+    ...fields
+  });
+  return res?.data || getGameById(id, { includeHidden: true });
+}
+function isAdminUser(user) {
+  return Boolean(user && String(user.role || "user").toLowerCase() === "admin");
+}
+function isModeratorUser(user) {
+  return Boolean(user && String(user.role || "user").toLowerCase() === "moderator");
+}
+function isStaffUser(user) {
+  return isAdminUser(user) || isModeratorUser(user);
+}
+function updateUserRole(userId, role) {
+  const cleanRole = ["user", "moderator", "admin"].includes(String(role || "").toLowerCase()) ? String(role).toLowerCase() : "user";
+  const res = courierSync("/crud/users", "PUT", {
+    id: Number(userId),
+    role: cleanRole
+  });
+  return res?.data || null;
 }
 
 // backend/classicViews.js
@@ -68663,12 +68174,202 @@ function renderClassicEditForm(game, user, errorMsg = "") {
 }
 
 // backend/index.js
+var {
+  getAllGames: getAllGames2,
+  getGameById: getGameById2,
+  createGame: createGame2,
+  updateGame: updateGame2,
+  setGameHidden: setGameHidden2,
+  deleteGameById: deleteGameById2,
+  incrementGameDownload: incrementGameDownload2,
+  getForumPosts: getForumPosts2,
+  getForumPostById: getForumPostById2,
+  createForumPost: createForumPost2,
+  setForumPostHidden: setForumPostHidden2,
+  deleteForumPost: deleteForumPost2,
+  getComments: getComments2,
+  createComment: createComment2,
+  setCommentHidden: setCommentHidden2,
+  deleteCommentById: deleteCommentById2,
+  setCommentsOpen: setCommentsOpen2,
+  getUserByUsername: getUserByUsername2,
+  getUserById: getUserById2,
+  verifyUserCredentials: verifyUserCredentials2,
+  createUser: createUser2,
+  isAdminUser: isAdminUser2,
+  getGamesByUserId: getGamesByUserId2,
+  getPostsByUserId: getPostsByUserId2,
+  getAllUsers: getAllUsers2,
+  getCommentsByUserId: getCommentsByUserId2
+} = exports_db;
 var __filename3 = fileURLToPath2(import.meta.url);
 var __dirname3 = path2.dirname(__filename3);
-import_dotenv.default.config({ path: path2.resolve(__dirname3, "config.env") });
+import_dotenv2.default.config({ path: path2.resolve(__dirname3, "config.env") });
 var s32 = createS3Client(process.env);
 var ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 var SESSION_SECRET = process.env.SESSION_SECRET || "j2me-repp-secret-key";
+var COURIER_URL2 = process.env.COURIER_URL || "";
+var COURIER_KEY2 = process.env.COURIER_KEY || "";
+var ROLE_RULES_FILE = path2.join(__dirname3, "role_rules.json");
+var COMMENT_MOD_META_FILE = path2.join(__dirname3, "comment_mod_meta.json");
+var PRESENCE_STATE_FILE = path2.join(__dirname3, "presence_state.json");
+var ONLINE_TIMEOUT_MS = 2 * 60 * 1000;
+var DEFAULT_ROLE_RULES = {
+  admin: {
+    canDeletePost: true,
+    canDeleteGame: true,
+    canHideGame: true,
+    canHidePost: true,
+    canHideComment: true,
+    canDeleteComment: true,
+    canModerateModeratorComment: true
+  },
+  moderator: {
+    canDeletePost: false,
+    canDeleteGame: false,
+    canHideGame: false,
+    canHidePost: false,
+    canHideComment: true,
+    canDeleteComment: true,
+    protectAdminComment: true
+  }
+};
+function readPresenceState() {
+  try {
+    if (fs3.existsSync(PRESENCE_STATE_FILE)) {
+      const parsed = JSON.parse(fs3.readFileSync(PRESENCE_STATE_FILE, "utf-8"));
+      return parsed && typeof parsed === "object" ? parsed : {};
+    }
+  } catch (_err) {}
+  return {};
+}
+function writePresenceState(state) {
+  try {
+    fs3.writeFileSync(PRESENCE_STATE_FILE, JSON.stringify(state, null, 2), "utf-8");
+  } catch (_err) {}
+}
+function touchUserPresence(user) {
+  if (!user || !user.id)
+    return;
+  const key = String(user.id);
+  const now = Date.now();
+  const state = readPresenceState();
+  const prev = state[key] || {};
+  const wasOnline = typeof prev.lastSeenAt === "number" && now - prev.lastSeenAt <= ONLINE_TIMEOUT_MS;
+  state[key] = {
+    firstOnlineAt: wasOnline && typeof prev.firstOnlineAt === "number" ? prev.firstOnlineAt : now,
+    lastSeenAt: now
+  };
+  writePresenceState(state);
+}
+function markUserOffline(userId) {
+  if (!userId)
+    return;
+  const key = String(userId);
+  const state = readPresenceState();
+  if (!state[key])
+    return;
+  state[key] = {
+    ...state[key],
+    lastSeenAt: 0
+  };
+  writePresenceState(state);
+}
+function readRoleRules() {
+  try {
+    if (fs3.existsSync(ROLE_RULES_FILE)) {
+      const parsed = JSON.parse(fs3.readFileSync(ROLE_RULES_FILE, "utf-8"));
+      return {
+        admin: { ...DEFAULT_ROLE_RULES.admin, ...parsed.admin || {} },
+        moderator: { ...DEFAULT_ROLE_RULES.moderator, ...parsed.moderator || {} }
+      };
+    }
+  } catch (_err) {}
+  return {
+    admin: { ...DEFAULT_ROLE_RULES.admin },
+    moderator: { ...DEFAULT_ROLE_RULES.moderator }
+  };
+}
+function writeRoleRules(nextRules) {
+  const merged = {
+    admin: { ...DEFAULT_ROLE_RULES.admin, ...nextRules?.admin || {} },
+    moderator: { ...DEFAULT_ROLE_RULES.moderator, ...nextRules?.moderator || {} }
+  };
+  fs3.writeFileSync(ROLE_RULES_FILE, JSON.stringify(merged, null, 2), "utf-8");
+  return merged;
+}
+function readCommentModMeta() {
+  try {
+    if (fs3.existsSync(COMMENT_MOD_META_FILE)) {
+      const parsed = JSON.parse(fs3.readFileSync(COMMENT_MOD_META_FILE, "utf-8"));
+      return parsed && typeof parsed === "object" ? parsed : {};
+    }
+  } catch (_err) {}
+  return {};
+}
+function setCommentHiddenByMeta(commentId, hiddenByRole) {
+  const meta = readCommentModMeta();
+  meta[String(commentId)] = hiddenByRole;
+  fs3.writeFileSync(COMMENT_MOD_META_FILE, JSON.stringify(meta, null, 2), "utf-8");
+}
+function clearCommentHiddenByMeta(commentId) {
+  const meta = readCommentModMeta();
+  delete meta[String(commentId)];
+  fs3.writeFileSync(COMMENT_MOD_META_FILE, JSON.stringify(meta, null, 2), "utf-8");
+}
+function getNormalizedRole(userOrRole) {
+  const raw = typeof userOrRole === "string" ? userOrRole : userOrRole?.role || "user";
+  const r3 = String(raw).toLowerCase().trim();
+  if (r3 === "admin" || r3 === "moderator")
+    return r3;
+  return "user";
+}
+function isModeratorUser2(user) {
+  return getNormalizedRole(user) === "moderator";
+}
+function canModerateCommentAction(actorUser, targetComment, action = "hide") {
+  if (!actorUser || !targetComment)
+    return false;
+  const actorRole = getNormalizedRole(actorUser);
+  const targetRole = getNormalizedRole(targetComment.role || targetComment.user_role || "user");
+  const rules = readRoleRules();
+  if (actorRole === "admin") {
+    if (action === "hide")
+      return rules.admin.canHideComment !== false;
+    if (action === "delete")
+      return rules.admin.canDeleteComment !== false;
+    return false;
+  }
+  if (actorRole === "moderator") {
+    if (targetRole === "admin" && rules.moderator.protectAdminComment !== false) {
+      return false;
+    }
+    if (action === "hide")
+      return rules.moderator.canHideComment !== false;
+    if (action === "delete")
+      return rules.moderator.canDeleteComment !== false;
+    return false;
+  }
+  return false;
+}
+function findCommentByIdAny(commentId) {
+  const cid = Number(commentId);
+  if (!cid)
+    return null;
+  const games = getAllGames2({ includeHidden: true });
+  for (const g3 of games) {
+    const found = getComments2("game", g3.id, 300, { includeHidden: true }).find((c3) => Number(c3.id) === cid);
+    if (found)
+      return found;
+  }
+  const posts = getForumPosts2(500, { includeHidden: true });
+  for (const p3 of posts) {
+    const found = getComments2("forum", String(p3.id), 300, { includeHidden: true }).find((c3) => Number(c3.id) === cid);
+    if (found)
+      return found;
+  }
+  return null;
+}
 var app = import_express.default();
 var PORT = process.env.PORT || 3535;
 var logFile = path2.join(process.cwd(), "redirect.log");
@@ -68734,10 +68435,27 @@ function setSessionCookie(req, res, token, maxAge = 2592000) {
   }
   res.setHeader("Set-Cookie", parts.join("; "));
 }
+function sanitizeColor(rawColor) {
+  const clean = String(rawColor || "").trim();
+  if (!clean)
+    return "";
+  if (/^#[0-9a-fA-F]{3,8}$|^[a-zA-Z]{2,20}$/.test(clean)) {
+    return clean;
+  }
+  return "";
+}
+function renderStyledName(nameText, role = "user", nameColor = "") {
+  const safeName = escapeHtml(nameText || "User");
+  const validColor = sanitizeColor(nameColor);
+  const styleAttr = validColor ? ` style="color:${escapeHtml(validColor)};"` : "";
+  const r3 = getNormalizedRole(role);
+  const badge = r3 === "admin" ? ` <span class="badge-admin">[ADMIN]</span>` : r3 === "moderator" ? ` <span class="badge-admin">[MODERATOR]</span>` : "";
+  return `<strong${styleAttr}>${safeName}</strong>${badge}`;
+}
 function normalizeGame(g3) {
   if (!g3)
     return null;
-  const owner = g3.owner_id ? getUserById(g3.owner_id) : null;
+  const owner = g3.owner_id ? getUserById2(g3.owner_id) : null;
   return {
     ...g3,
     key: g3.r2_key || g3.key || "",
@@ -68745,8 +68463,11 @@ function normalizeGame(g3) {
     screenshotFolder: g3.screenshot_folder || g3.screenshotFolder || "",
     folderSlug: g3.folder_slug || g3.folderSlug || "",
     comments_open: Number(g3.comments_open ?? 1),
-    owner_username: g3.owner_username || owner?.username || "",
-    owner_display_name: g3.owner_display_name || owner?.display_name || owner?.username || ""
+    is_hidden: Number(g3.is_hidden ?? 0),
+    owner_username: g3.owner_username || g3.uploader_username || owner?.username || "",
+    owner_display_name: g3.owner_display_name || g3.uploader_name || owner?.display_name || owner?.username || "",
+    owner_role: g3.owner_role || g3.uploader_role || owner?.role || "user",
+    owner_name_color: g3.owner_name_color || g3.uploader_name_color || owner?.name_color || ""
   };
 }
 function formatSizeModern(bytes) {
@@ -68765,6 +68486,66 @@ function formatCommentTextHtml(rawText = "") {
     const safeHref = escapeHtml(url);
     return `<a href="${safeHref}" target="_blank" rel="noopener noreferrer">${safeHref}</a>`;
   });
+}
+async function fetchFromCourier(courierPath) {
+  if (!COURIER_URL2 || !COURIER_KEY2)
+    return null;
+  try {
+    const res = await fetch(`${COURIER_URL2}${courierPath}`, {
+      headers: { "x-courier-key": COURIER_KEY2 }
+    });
+    if (!res.ok)
+      return null;
+    return await res.json();
+  } catch (_err) {
+    return null;
+  }
+}
+async function listAllMembersWithPresence() {
+  let rawUsers = [];
+  if (typeof getAllUsers2 === "function") {
+    rawUsers = getAllUsers2() || [];
+  } else {
+    const courierRes = await fetchFromCourier("/crud/users");
+    if (courierRes?.ok && Array.isArray(courierRes.data)) {
+      rawUsers = courierRes.data;
+    }
+  }
+  const now = Date.now();
+  const presenceMap = readPresenceState();
+  const mapped = rawUsers.map((u3) => {
+    const p3 = presenceMap[String(u3.id)] || {};
+    const lastSeenAt = typeof p3.lastSeenAt === "number" ? p3.lastSeenAt : 0;
+    const isOnline = lastSeenAt > 0 && now - lastSeenAt <= ONLINE_TIMEOUT_MS;
+    const firstOnlineAt = isOnline && typeof p3.firstOnlineAt === "number" ? p3.firstOnlineAt : Number.MAX_SAFE_INTEGER;
+    return {
+      id: u3.id,
+      username: u3.username,
+      display_name: u3.display_name || u3.username,
+      role: u3.role || "user",
+      name_color: u3.name_color || "",
+      created_at: u3.created_at,
+      games_count: u3.games_count ?? 0,
+      posts_count: u3.posts_count ?? 0,
+      comments_count: u3.comments_count ?? 0,
+      is_online: isOnline,
+      first_online_at: firstOnlineAt,
+      last_seen_at: lastSeenAt
+    };
+  });
+  mapped.sort((a3, b3) => {
+    if (a3.is_online !== b3.is_online) {
+      return a3.is_online ? -1 : 1;
+    }
+    if (a3.is_online && b3.is_online) {
+      if (a3.first_online_at !== b3.first_online_at) {
+        return a3.first_online_at - b3.first_online_at;
+      }
+      return Number(a3.id) - Number(b3.id);
+    }
+    return Number(a3.id) - Number(b3.id);
+  });
+  return mapped;
 }
 async function uploadBufferToR2(key, buffer, contentType) {
   await s32.send(new PutObjectCommand({
@@ -68832,6 +68613,9 @@ function renderCommentsSection({
   redirectTo
 }) {
   const isOpen = Number(commentsOpen ?? 1) === 1;
+  const isAdmin = isAdminUser2(currentUser);
+  const isMod = isModeratorUser2(currentUser);
+  const modMeta = readCommentModMeta();
   const toggleBtnHtml = canToggle ? `
       <form method="POST" action="/comment/toggle" style="display:inline;">
         <input type="hidden" name="target_type" value="${escapeHtml(targetType)}" />
@@ -68853,15 +68637,49 @@ function renderCommentsSection({
         `).join("") : `<div class="comment-empty">*******</div>`;
   } else {
     listHtml = comments.length ? comments.map((c3) => {
-      const imgHtml = c3.image_key ? `<div class="comment-photo"><img src="/comment-image/${encodeURIComponent(c3.image_key)}" alt="Foto komentar" /></div>` : "";
+      const isHiddenComment = Number(c3.is_hidden ?? 0) === 1;
+      const hiddenByRole = modMeta[String(c3.id)] || (c3.hidden_by_role === "moderator" ? "moderator" : "admin");
+      const hiddenLabel = hiddenByRole === "moderator" ? "disembunyikan oleh moderator" : "disembunyikan oleh admin";
+      const imgHtml = !isHiddenComment && c3.image_key ? `<div class="comment-photo"><img src="/comment-image/${encodeURIComponent(c3.image_key)}" alt="Foto komentar" /></div>` : "";
+      const nameStyled = renderStyledName(c3.display_name || c3.username || "User", c3.role, c3.name_color);
+      const canHideThis = canModerateCommentAction(currentUser, c3, "hide");
+      const canDeleteThis = canModerateCommentAction(currentUser, c3, "delete");
+      let modActions = "";
+      if (isAdmin || isMod) {
+        const btns = [];
+        if (canHideThis) {
+          btns.push(`
+                  <form method="POST" action="/moderate/toggle-hide" style="display:inline;">
+                    <input type="hidden" name="entity" value="comment" />
+                    <input type="hidden" name="id" value="${escapeHtml(String(c3.id))}" />
+                    <input type="hidden" name="redirect_to" value="${escapeHtml(redirectTo)}" />
+                    <button type="submit" class="btn-outline">${isHiddenComment ? "Tampilkan" : "Sembunyikan"}</button>
+                  </form>
+                `);
+        }
+        if (canDeleteThis) {
+          btns.push(`
+                  <form method="POST" action="/moderate/delete-comment" style="display:inline;">
+                    <input type="hidden" name="id" value="${escapeHtml(String(c3.id))}" />
+                    <input type="hidden" name="redirect_to" value="${escapeHtml(redirectTo)}" />
+                    <button type="submit" class="btn-outline">Hapus</button>
+                  </form>
+                `);
+        }
+        if (btns.length) {
+          modActions = `<div class="mod-bar">${btns.join("")}</div>`;
+        }
+      }
+      const bodyHtml = isHiddenComment ? `<strong>******</strong> <span class="comment-time">(${escapeHtml(hiddenLabel)})</span>` : formatCommentTextHtml(c3.body);
       return `
-              <div class="comment-item">
+              <div class="comment-item ${isHiddenComment ? "item-hidden-mark" : ""}">
                 <div class="comment-head">
-                  <a href="/profile?user=${encodeURIComponent(c3.username || "")}"><strong>${escapeHtml(c3.display_name || c3.username || "User")}</strong></a>
-                  <span class="comment-time">${escapeHtml((c3.created_at || "").slice(0, 16).replace("T", " "))}</span>
+                  <a href="/profile?user=${encodeURIComponent(c3.username || "")}">${nameStyled}</a>
+                  <span class="comment-time">${isHiddenComment ? `[${escapeHtml(hiddenLabel)}] ` : ""}${escapeHtml((c3.created_at || "").slice(0, 16).replace("T", " "))}</span>
                 </div>
-                <div class="comment-body">${formatCommentTextHtml(c3.body)}</div>
+                <div class="comment-body">${bodyHtml}</div>
                 ${imgHtml}
+                ${modActions}
               </div>
             `;
     }).join("") : `<div class="comment-empty">Belum ada komentar.</div>`;
@@ -68939,7 +68757,7 @@ function renderClassicCatalog2013(games, currentUser, query = "") {
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>Katalog Game J2ME \u2014 JAVA.REPP.MY.ID</title>
   <style type="text/css">
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+- { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: #ffffff;
       color: #111111;
@@ -68983,6 +68801,7 @@ function renderClassicCatalog2013(games, currentUser, query = "") {
     <a href="/?mode=classic" class="active">Katalog</a>
     <a href="/games?mode=classic">Daftar</a>
     <a href="/forum?mode=classic">Forum</a>
+    <a href="/members?mode=classic">Pengguna</a>
     <a href="/upload?mode=classic">Upload</a>
     <a href="/">Mode Modern</a>
   </div>
@@ -69279,10 +69098,13 @@ function renderModernEditPage(game, user, errorMsg = "") {
 </html>`;
 }
 function renderModernGameDetailPage(game, screenshots, currentUser) {
-  const gameComments = getComments("game", game.id, 100);
+  const isAdmin = isAdminUser2(currentUser);
+  const isStaff = isAdmin || isModeratorUser2(currentUser);
+  const gameComments = getComments2("game", game.id, 100, { includeHidden: isStaff });
   const isOwner = currentUser && game.owner_id === currentUser.id;
-  const publisherName = game.owner_display_name || game.owner_username || "Kreator";
-  const publisherLink = game.owner_username ? `<a href="/profile?user=${encodeURIComponent(game.owner_username)}" class="publisher-link"><strong>${escapeHtml(publisherName)}</strong> (@${escapeHtml(game.owner_username)})</a>` : `<strong>${escapeHtml(publisherName)}</strong>`;
+  const isHiddenGame = Number(game.is_hidden ?? 0) === 1;
+  const publisherStyled = renderStyledName(game.owner_display_name || game.owner_username || "Kreator", game.owner_role, game.owner_name_color);
+  const publisherLink = game.owner_username ? `<a href="/profile?user=${encodeURIComponent(game.owner_username)}" class="publisher-link">${publisherStyled} (@${escapeHtml(game.owner_username)})</a>` : publisherStyled;
   const screensHtml = screenshots.length ? screenshots.map((src) => `<img src="${escapeHtml(src)}" alt="Screenshot ${escapeHtml(game.name)}" class="game-screen-img" />`).join("") : `<span class="muted-note">Belum ada screenshot.</span>`;
   const commentsBlock = renderCommentsSection({
     targetType: "game",
@@ -69290,9 +69112,21 @@ function renderModernGameDetailPage(game, screenshots, currentUser) {
     commentsOpen: game.comments_open,
     comments: gameComments,
     currentUser,
-    canToggle: Boolean(isOwner),
+    canToggle: Boolean(isOwner || isAdmin),
     redirectTo: `/game?id=${encodeURIComponent(game.id)}`
   });
+  const adminGameControls = isAdmin ? `
+      <form method="POST" action="/moderate/toggle-hide" style="display:inline;">
+        <input type="hidden" name="entity" value="game" />
+        <input type="hidden" name="id" value="${escapeHtml(game.id)}" />
+        <input type="hidden" name="redirect_to" value="/game?id=${encodeURIComponent(game.id)}" />
+        <button type="submit" class="btn-outline">${isHiddenGame ? "Tampilkan Game" : "Sembunyikan Game"}</button>
+      </form>
+      <form method="POST" action="/moderate/delete-game" style="display:inline;" onsubmit="return confirm('Hapus game ini secara permanen?');">
+        <input type="hidden" name="id" value="${escapeHtml(game.id)}" />
+        <button type="submit" class="btn-outline">Hapus Game (Admin)</button>
+      </form>
+    ` : "";
   const navAccountHtml = currentUser ? `<a href="/upload" class="btn-solid">+ Upload .JAR</a>
        <a href="/profile?user=${encodeURIComponent(currentUser.username)}" class="btn-outline">Profil</a>
        <a href="/logout" class="btn-outline">Logout</a>` : `<a href="/login" class="btn-outline">Login</a>
@@ -69316,6 +69150,9 @@ function renderModernGameDetailPage(game, screenshots, currentUser) {
     .game-screen-img { max-width: 180px; border: 1px solid #666666; }
     .detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     .muted-note { font-size: 12px; color: #bbbbbb; }
+    .badge-admin { display: inline-block; border: 1px solid currentColor; padding: 0 5px; font-size: 10px; border-radius: 3px; vertical-align: middle; }
+    .item-hidden-mark { opacity: 0.72; border-style: dashed !important; }
+    .mod-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .comments-box { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #666666; }
     .comments-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 8px; }
     .comments-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
@@ -69347,16 +69184,17 @@ function renderModernGameDetailPage(game, screenshots, currentUser) {
         <a href="/">Katalog</a>
         <a href="/games">Daftar Lengkap</a>
         <a href="/forum">Forum</a>
+        <a href="/members">Pengguna</a>
         <a href="/upload">Upload .JAR</a>
         <a href="/profile">Profil</a>
       </nav>
     </header>
     <main class="modern-main">
-      <article class="detail-card">
+      <article class="detail-card ${isHiddenGame ? "item-hidden-mark" : ""}">
         <div class="detail-top">
           <img src="${escapeHtml(game.cover || "/image/default.png")}" alt="${escapeHtml(game.name)}" class="detail-cover" />
           <div style="flex:1;min-width:220px;">
-            <h2>${escapeHtml(game.name)}</h2>
+            <h2>${escapeHtml(game.name)} ${isHiddenGame ? `<span class="badge-admin">[TERSEMBUNYI]</span>` : ""}</h2>
             <div class="detail-meta">
               Versi: <strong>${escapeHtml(game.version || "1.0")}</strong> &bull;
               Layar: <strong>${escapeHtml(game.screen || "-")}</strong> &bull;
@@ -69372,6 +69210,7 @@ function renderModernGameDetailPage(game, screenshots, currentUser) {
               <a href="/download/${encodeURIComponent(game.id)}" class="btn-solid">Unduh .JAR</a>
               <a href="/games" class="btn-outline">Daftar Game</a>
               ${isOwner ? `<a href="/edit-game?id=${encodeURIComponent(game.id)}" class="btn-outline">Edit / Update</a>` : ""}
+              ${adminGameControls}
             </div>
           </div>
         </div>
@@ -69388,11 +69227,23 @@ function renderModernGameDetailPage(game, screenshots, currentUser) {
 </html>`;
 }
 function renderModernProfilePage(profileUser, userGames, userPosts, currentUser) {
+  const isAdmin = isAdminUser2(currentUser);
+  const isStaff = isAdmin || isModeratorUser2(currentUser);
   const isOwn = currentUser && currentUser.id === profileUser.id;
   const profileUrl = `/profile?user=${encodeURIComponent(profileUser.username)}`;
+  const profileNameStyled = renderStyledName(profileUser.display_name, profileUser.role, profileUser.name_color);
   const gamesHtml = userGames.length ? userGames.map((g3) => {
-    const gameComments = getComments("game", g3.id, 30);
-    const deleteBtnHtml = isOwn && g3.jarMissing ? `<a href="/confirm-delete-game?id=${encodeURIComponent(g3.id)}" class="btn-outline">Hapus</a>` : "";
+    const gameComments = getComments2("game", g3.id, 30, { includeHidden: isStaff });
+    const isHiddenGame = Number(g3.is_hidden ?? 0) === 1;
+    const deleteBtnHtml = isOwn && g3.jarMissing || isAdmin ? `<a href="/confirm-delete-game?id=${encodeURIComponent(g3.id)}" class="btn-outline">Hapus</a>` : "";
+    const hideBtnHtml = isAdmin ? `
+              <form method="POST" action="/moderate/toggle-hide" style="display:inline;">
+                <input type="hidden" name="entity" value="game" />
+                <input type="hidden" name="id" value="${escapeHtml(g3.id)}" />
+                <input type="hidden" name="redirect_to" value="${escapeHtml(profileUrl)}" />
+                <button type="submit" class="btn-outline">${isHiddenGame ? "Tampilkan" : "Sembunyikan"}</button>
+              </form>
+            ` : "";
     const r2StatusHtml = isOwn ? g3.jarMissing ? `<div class="item-meta">File .jar di R2 sudah dihapus &bull; Tombol Hapus aktif</div>` : `<div class="item-meta">File .jar masih ada di R2 (hapus file di R2 untuk mengaktifkan tombol Hapus)</div>` : "";
     const commentsBlock = renderCommentsSection({
       targetType: "game",
@@ -69400,14 +69251,15 @@ function renderModernProfilePage(profileUser, userGames, userPosts, currentUser)
       commentsOpen: g3.comments_open,
       comments: gameComments,
       currentUser,
-      canToggle: Boolean(isOwn),
+      canToggle: Boolean(isOwn || isAdmin),
       redirectTo: profileUrl
     });
     return `
-            <div class="profile-item-card">
+            <div class="profile-item-card ${isHiddenGame ? "item-hidden-mark" : ""}">
               <div class="item-top">
                 <img src="/icon/${escapeHtml(g3.icon || "default.png")}" width="24" height="24" alt="" style="vertical-align:middle;margin-right:8px;" />
                 <a href="/game?id=${encodeURIComponent(g3.id)}"><strong>${escapeHtml(g3.name)}</strong></a>
+                ${isHiddenGame ? `<span class="badge-admin">[TERSEMBUNYI]</span>` : ""}
               </div>
               <div class="item-meta">
                 v${escapeHtml(g3.version || "1.0")} &bull; ${escapeHtml(g3.screen || "-")} &bull; ${formatSizeModern(g3.size)} &bull; ${g3.downloads || 0}x unduh
@@ -69417,6 +69269,7 @@ function renderModernProfilePage(profileUser, userGames, userPosts, currentUser)
                 <a href="/game?id=${encodeURIComponent(g3.id)}" class="btn-outline">Detail</a>
                 <a href="/download/${encodeURIComponent(g3.id)}" class="btn-solid">Unduh .JAR</a>
                 ${isOwn ? `<a href="/edit-game?id=${encodeURIComponent(g3.id)}" class="btn-outline">Edit / Update</a>` : ""}
+                ${hideBtnHtml}
                 ${deleteBtnHtml}
               </div>
               ${commentsBlock}
@@ -69424,9 +69277,18 @@ function renderModernProfilePage(profileUser, userGames, userPosts, currentUser)
           `;
   }).join("") : `<div class="empty-box">Belum ada game .jar yang diunggah oleh kreator ini.</div>`;
   const postsHtml = userPosts.length ? userPosts.map((p3) => {
-    const postComments = getComments("forum", String(p3.id), 30);
+    const postComments = getComments2("forum", String(p3.id), 30, { includeHidden: isStaff });
     const isAuthor = currentUser && currentUser.id === p3.user_id;
-    const deletePostBtn = isAuthor ? `<a href="/confirm-delete-post?id=${encodeURIComponent(String(p3.id))}" class="btn-outline">Hapus Post</a>` : "";
+    const isHiddenPost = Number(p3.is_hidden ?? 0) === 1;
+    const deletePostBtn = isAuthor || isAdmin ? `<a href="/confirm-delete-post?id=${encodeURIComponent(String(p3.id))}" class="btn-outline">Hapus Post</a>` : "";
+    const hidePostBtn = isAdmin ? `
+              <form method="POST" action="/moderate/toggle-hide" style="display:inline;">
+                <input type="hidden" name="entity" value="post" />
+                <input type="hidden" name="id" value="${escapeHtml(String(p3.id))}" />
+                <input type="hidden" name="redirect_to" value="${escapeHtml(profileUrl)}" />
+                <button type="submit" class="btn-outline">${isHiddenPost ? "Tampilkan Post" : "Sembunyikan Post"}</button>
+              </form>
+            ` : "";
     const postImgHtml = p3.image_key ? `<div class="post-photo"><img src="/forum-image/${encodeURIComponent(p3.image_key)}" alt="Foto postingan" /></div>` : "";
     const commentsBlock = renderCommentsSection({
       targetType: "forum",
@@ -69434,20 +69296,21 @@ function renderModernProfilePage(profileUser, userGames, userPosts, currentUser)
       commentsOpen: p3.comments_open,
       comments: postComments,
       currentUser,
-      canToggle: Boolean(isAuthor),
+      canToggle: Boolean(isAuthor || isAdmin),
       redirectTo: profileUrl
     });
     return `
-            <div class="profile-post-item">
+            <div class="profile-post-item ${isHiddenPost ? "item-hidden-mark" : ""}">
               <div class="post-head">
                 <span class="badge-bw">${escapeHtml(p3.post_type)}</span>
                 <strong>${escapeHtml(p3.title)}</strong>
+                ${isHiddenPost ? `<span class="badge-admin">[TERSEMBUNYI]</span>` : ""}
                 ${p3.game_id ? ` &rarr; <a href="/game?id=${encodeURIComponent(p3.game_id)}">${escapeHtml(p3.game_name || p3.game_id)}</a>` : ""}
               </div>
               <p class="post-body">${escapeHtml(p3.body)}</p>
               ${postImgHtml}
               <div class="item-meta">${escapeHtml(p3.created_at.slice(0, 16).replace("T", " "))}</div>
-              ${deletePostBtn ? `<div class="item-actions">${deletePostBtn}</div>` : ""}
+              <div class="item-actions">${hidePostBtn}${deletePostBtn}</div>
               ${commentsBlock}
             </div>
           `;
@@ -69482,6 +69345,9 @@ function renderModernProfilePage(profileUser, userGames, userPosts, currentUser)
     .profile-post-item { border-bottom: 1px dotted #888888; padding: 10px 0; }
     .profile-post-item:last-child { border-bottom: none; }
     .badge-bw { display: inline-block; border: 1px solid #ffffff; padding: 1px 6px; font-size: 10px; text-transform: uppercase; margin-right: 6px; }
+    .badge-admin { display: inline-block; border: 1px solid currentColor; padding: 0 5px; font-size: 10px; border-radius: 3px; vertical-align: middle; margin-left: 4px; }
+    .item-hidden-mark { opacity: 0.72; border-style: dashed !important; }
+    .mod-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .post-body { font-size: 12px; margin-top: 5px; color: #eeeeee; line-height: 1.45; }
     .post-photo { margin-top: 8px; }
     .post-photo img { max-width: 240px; border: 1px solid #666666; display: block; }
@@ -69517,6 +69383,7 @@ function renderModernProfilePage(profileUser, userGames, userPosts, currentUser)
         <a href="/">Katalog</a>
         <a href="/games">Daftar Lengkap</a>
         <a href="/forum">Forum</a>
+        <a href="/members">Pengguna</a>
         <a href="/upload">Upload .JAR</a>
         <a href="/profile" class="active">Profil</a>
         <a href="/profile?user=${encodeURIComponent(profileUser.username)}&amp;mode=classic" class="mode-switch">Mode Classic</a>
@@ -69525,7 +69392,7 @@ function renderModernProfilePage(profileUser, userGames, userPosts, currentUser)
     <main class="modern-main">
       <section class="profile-banner">
         <div>
-          <h2>${escapeHtml(profileUser.display_name)}</h2>
+          <h2>${profileNameStyled}</h2>
           <div class="profile-handle">@${escapeHtml(profileUser.username)} &bull; Bergabung ${escapeHtml(profileUser.created_at.slice(0, 10))}</div>
           <p class="profile-bio">${escapeHtml(profileUser.bio || "Kreator / Pelestari Game J2ME.")}</p>
         </div>
@@ -69553,6 +69420,8 @@ function renderModernProfilePage(profileUser, userGames, userPosts, currentUser)
 </html>`;
 }
 function renderModernForumPage(posts, games, currentUser) {
+  const isAdmin = isAdminUser2(currentUser);
+  const isStaff = isAdmin || isModeratorUser2(currentUser);
   const gameOptions = games.map((g3) => `<option value="${escapeHtml(g3.id)}">${escapeHtml(g3.name)} (${escapeHtml(g3.id)})</option>`).join("");
   const composeHtml = currentUser ? `
       <section class="panel-box forum-compose">
@@ -69603,9 +69472,19 @@ function renderModernForumPage(posts, games, currentUser) {
       </section>
     `;
   const postsHtml = posts.length ? posts.map((p3) => {
-    const postComments = getComments("forum", String(p3.id), 50);
+    const postComments = getComments2("forum", String(p3.id), 50, { includeHidden: isStaff });
     const isAuthor = currentUser && currentUser.id === p3.user_id;
-    const deletePostBtn = isAuthor ? `<a href="/confirm-delete-post?id=${encodeURIComponent(String(p3.id))}" class="btn-outline">Hapus Post</a>` : "";
+    const isHiddenPost = Number(p3.is_hidden ?? 0) === 1;
+    const authorStyled = renderStyledName(p3.display_name || p3.username || "Kreator", p3.role, p3.name_color);
+    const deletePostBtn = isAuthor || isAdmin ? `<a href="/confirm-delete-post?id=${encodeURIComponent(String(p3.id))}" class="btn-outline">Hapus Post</a>` : "";
+    const hidePostBtn = isAdmin ? `
+              <form method="POST" action="/moderate/toggle-hide" style="display:inline;">
+                <input type="hidden" name="entity" value="post" />
+                <input type="hidden" name="id" value="${escapeHtml(String(p3.id))}" />
+                <input type="hidden" name="redirect_to" value="/forum" />
+                <button type="submit" class="btn-outline">${isHiddenPost ? "Tampilkan Post" : "Sembunyikan Post"}</button>
+              </form>
+            ` : "";
     const postImgHtml = p3.image_key ? `<div class="post-photo"><img src="/forum-image/${encodeURIComponent(p3.image_key)}" alt="Foto postingan" /></div>` : "";
     const commentsBlock = renderCommentsSection({
       targetType: "forum",
@@ -69613,20 +69492,21 @@ function renderModernForumPage(posts, games, currentUser) {
       commentsOpen: p3.comments_open,
       comments: postComments,
       currentUser,
-      canToggle: Boolean(isAuthor),
+      canToggle: Boolean(isAuthor || isAdmin),
       redirectTo: "/forum"
     });
     return `
-            <article class="forum-thread-card">
+            <article class="forum-thread-card ${isHiddenPost ? "item-hidden-mark" : ""}">
               <div class="thread-top">
                 <div>
                   <span class="badge-bw">${escapeHtml(p3.post_type || "post")}</span>
                   <strong class="thread-title">${escapeHtml(p3.title)}</strong>
+                  ${isHiddenPost ? `<span class="badge-admin">[TERSEMBUNYI]</span>` : ""}
                 </div>
                 <span class="thread-time">${escapeHtml((p3.created_at || "").slice(0, 16).replace("T", " "))}</span>
               </div>
               <div class="thread-meta">
-                Oleh <a href="/profile?user=${encodeURIComponent(p3.username || "")}"><strong>${escapeHtml(p3.display_name || p3.username || "Kreator")}</strong></a> (@${escapeHtml(p3.username || "-")})
+                Oleh <a href="/profile?user=${encodeURIComponent(p3.username || "")}">${authorStyled}</a> (@${escapeHtml(p3.username || "-")})
                 ${p3.game_id ? ` &bull; Game: <a href="/game?id=${encodeURIComponent(p3.game_id)}"><strong>${escapeHtml(p3.game_name || p3.game_id)}</strong></a>` : ""}
               </div>
               <p class="thread-body">${escapeHtml(p3.body)}</p>
@@ -69634,6 +69514,7 @@ function renderModernForumPage(posts, games, currentUser) {
               <div class="thread-actions">
                 ${p3.game_id ? `<a href="/game?id=${encodeURIComponent(p3.game_id)}" class="btn-outline">Lihat Game</a>
                        <a href="/download/${encodeURIComponent(p3.game_id)}" class="btn-solid">Unduh .JAR</a>` : ""}
+                ${hidePostBtn}
                 ${deletePostBtn}
               </div>
               ${commentsBlock}
@@ -69671,6 +69552,9 @@ function renderModernForumPage(posts, games, currentUser) {
     .post-photo img { max-width: 280px; border: 1px solid #666666; display: block; }
     .thread-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .badge-bw { display: inline-block; border: 1px solid #ffffff; padding: 1px 6px; font-size: 10px; text-transform: uppercase; margin-right: 6px; }
+    .badge-admin { display: inline-block; border: 1px solid currentColor; padding: 0 5px; font-size: 10px; border-radius: 3px; vertical-align: middle; margin-left: 4px; }
+    .item-hidden-mark { opacity: 0.72; border-style: dashed !important; }
+    .mod-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .empty-box { font-size: 12px; color: #cccccc; }
     .comments-box { margin-top: 14px; padding-top: 10px; border-top: 1px dashed #666666; }
     .comments-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 8px; }
@@ -69703,6 +69587,7 @@ function renderModernForumPage(posts, games, currentUser) {
         <a href="/">Katalog</a>
         <a href="/games">Daftar Lengkap</a>
         <a href="/forum" class="active">Forum</a>
+        <a href="/members">Pengguna</a>
         <a href="/upload">Upload .JAR</a>
         <a href="/profile">Profil</a>
         <a href="/forum?mode=classic" class="mode-switch">Mode Classic</a>
@@ -69727,7 +69612,10 @@ app.use(import_express.default.json());
 app.use((req, _res, next) => {
   const cookies = parseCookies(req);
   const userId = verifySession(cookies.j2me_sid);
-  req.currentUser = userId ? getUserById(userId) : null;
+  req.currentUser = userId ? getUserById2(userId) : null;
+  if (req.currentUser) {
+    touchUserPresence(req.currentUser);
+  }
   next();
 });
 app.use((req, res, next) => {
@@ -69746,6 +69634,17 @@ app.use((req, res, next) => {
   }
   next();
 });
+app.get("/api/role-rules", (_req, res) => {
+  res.json({ ok: true, rules: readRoleRules() });
+});
+app.post("/api/role-rules", (req, res) => {
+  const pwd = req.headers["x-admin-password"] || req.body?.adminPassword || "";
+  if (ADMIN_PASSWORD && pwd !== ADMIN_PASSWORD) {
+    return res.status(401).json({ ok: false, error: "Unauthorized" });
+  }
+  const updated = writeRoleRules(req.body?.rules || req.body || {});
+  return res.json({ ok: true, rules: updated });
+});
 app.get("/api/me", (req, res) => {
   if (!req.currentUser) {
     return res.json({ loggedIn: false, user: null });
@@ -69755,29 +69654,183 @@ app.get("/api/me", (req, res) => {
     user: {
       id: req.currentUser.id,
       username: req.currentUser.username,
-      display_name: req.currentUser.display_name
+      display_name: req.currentUser.display_name,
+      role: req.currentUser.role || "user",
+      name_color: req.currentUser.name_color || ""
     }
+  });
+});
+app.post("/api/presence-offline", (req, res) => {
+  if (req.currentUser) {
+    markUserOffline(req.currentUser.id);
+  }
+  res.status(204).end();
+});
+app.get("/members", async (req, res) => {
+  const users = await listAllMembersWithPresence();
+  const onlineCount = users.filter((u3) => u3.is_online).length;
+  if (isLegacyClient(req)) {
+    const rowsHtml2 = users.length ? users.map((u3) => {
+      const statusHtml = u3.is_online ? `<span style="color:#1b8a3e;font-weight:bold;">Online</span>` : `<span style="color:#c62828;font-weight:bold;">Offline</span>`;
+      return `
+              <div class="fb-bw-item">
+                <b><a href="/profile?user=${encodeURIComponent(u3.username)}">${escapeHtml(u3.display_name || u3.username)}</a></b>
+                (@${escapeHtml(u3.username)}) &bull; ${statusHtml}<br/>
+                <span class="fb-bw-meta">Bergabung: ${escapeHtml((u3.created_at || "").slice(0, 10))} &bull; Game: ${u3.games_count ?? 0} &bull; Post: ${u3.posts_count ?? 0} &bull; Komentar: ${u3.comments_count ?? 0}</span>
+              </div>
+            `;
+    }).join("") : `<div class="fb-bw-item">Belum ada akun terdaftar.</div>`;
+    return res.send(classicLayout({
+      title: "Daftar Pengguna",
+      user: req.currentUser,
+      bodyHtml: `
+          <div class="fb-bw-item">
+            <b>Daftar Pengguna (${onlineCount} Online / ${users.length} Total)</b> &middot;
+            <a href="/members?mode=classic">Refresh</a>
+          </div>
+          ${rowsHtml2}
+        `
+    }));
+  }
+  const navAccountHtml = req.currentUser ? `<a href="/upload" class="btn-solid">+ Upload .JAR</a>
+       <a href="/profile?user=${encodeURIComponent(req.currentUser.username)}" class="btn-outline">Profil</a>
+       <a href="/logout" class="btn-outline">Logout</a>` : `<a href="/login" class="btn-outline">Login</a>
+       <a href="/register" class="btn-solid">Register</a>`;
+  const rowsHtml = users.length ? users.map((u3) => {
+    const roleLabel = u3.role === "admin" ? " [ADMIN]" : u3.role === "moderator" ? " [MODERATOR]" : "";
+    const statusBadge = u3.is_online ? `<span class="status-online">Online</span>` : `<span class="status-offline">Offline</span>`;
+    return `
+            <div class="member-row">
+              <div>
+                <a href="/profile?user=${encodeURIComponent(u3.username)}" class="member-link">${escapeHtml(u3.display_name || u3.username)}</a>
+                <span class="member-meta">@${escapeHtml(u3.username)}${escapeHtml(roleLabel)}</span>
+                &bull; ${statusBadge}
+                <div class="member-meta">Terdaftar: ${escapeHtml((u3.created_at || "").slice(0, 16).replace("T", " "))} &bull; Game: ${u3.games_count ?? 0} &bull; Post: ${u3.posts_count ?? 0} &bull; Komentar: ${u3.comments_count ?? 0}</div>
+              </div>
+              <div>
+                <a href="/profile?user=${encodeURIComponent(u3.username)}" class="btn-outline">Profil</a>
+              </div>
+            </div>
+          `;
+  }).join("") : `<div class="member-meta">Belum ada akun terdaftar.</div>`;
+  return res.send(`<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daftar Pengguna \u2014 JAVA.REPP.MY.ID</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .members-box { border: 1px solid #ffffff; padding: 16px; background: #000000; margin-bottom: 16px; }
+    .member-row { border-bottom: 1px solid #444444; padding: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .member-row:last-child { border-bottom: none; }
+    .member-link { font-size: 14px; font-weight: bold; color: #ffffff; text-decoration: underline; }
+    .member-meta { font-size: 11px; color: #bbbbbb; margin-top: 3px; }
+    .status-online { color: #2ecc71; font-weight: bold; font-size: 12px; }
+    .status-offline { color: #ff4d4d; font-weight: bold; font-size: 12px; }
+  </style>
+</head>
+<body class="modern-page">
+  <div class="modern-shell">
+    <header class="modern-header">
+      <div class="brand-row">
+        <div>
+          <span class="brand-tag">MEMBERS DIRECTORY</span>
+          <h1><a href="/">JAVA.REPP.MY.ID</a></h1>
+          <p class="subtitle">Daftar Pengguna (${onlineCount} Online &bull; Offline otomatis setelah 2 menit tutup halaman)</p>
+        </div>
+        <nav class="auth-bar">${navAccountHtml}</nav>
+      </div>
+      <nav class="modern-nav">
+        <a href="/">Katalog</a>
+        <a href="/games">Daftar Lengkap</a>
+        <a href="/forum">Forum</a>
+        <a href="/members" class="active">Pengguna</a>
+        <a href="/upload">Upload .JAR</a>
+        <a href="/profile">Profil</a>
+      </nav>
+    </header>
+    <main class="modern-main">
+      <section class="members-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;border-bottom:1px solid #ffffff;padding-bottom:8px;flex-wrap:wrap;">
+          <h2 style="font-size:15px;">Daftar Pengguna (${users.length} akun)</h2>
+          <a href="/members" class="btn-outline">Refresh Halaman</a>
+        </div>
+        <div>${rowsHtml}</div>
+      </section>
+    </main>
+    <footer class="modern-footer">
+      <p>&copy; 2025 <a href="https://java.repp.my.id">JAVA.REPP.MY.ID</a></p>
+    </footer>
+  </div>
+</body>
+</html>`);
+});
+app.get("/api/members", async (_req, res) => {
+  const users = await listAllMembersWithPresence();
+  res.json({ ok: true, users });
+});
+app.get("/api/member-detail/:id", async (req, res) => {
+  const uid = Number(req.params.id);
+  const user = getUserById2(uid);
+  if (!user)
+    return res.status(404).json({ ok: false, error: "Akun tidak ditemukan" });
+  const isAdmin = isAdminUser2(req.currentUser);
+  const games = getGamesByUserId2(uid, { includeHidden: isAdmin }).map(normalizeGame);
+  const posts = getPostsByUserId2(uid, { includeHidden: isAdmin });
+  let comments = [];
+  if (typeof getCommentsByUserId2 === "function") {
+    comments = getCommentsByUserId2(uid, { includeHidden: isAdmin });
+  } else {
+    const courierDetail = await fetchFromCourier(`/crud/java/user-detail/${uid}`);
+    if (courierDetail?.ok && Array.isArray(courierDetail.comments)) {
+      comments = courierDetail.comments;
+    }
+  }
+  res.json({
+    ok: true,
+    user: {
+      id: user.id,
+      username: user.username,
+      display_name: user.display_name || user.username,
+      role: user.role || "user",
+      name_color: user.name_color || "",
+      bio: user.bio || "",
+      created_at: user.created_at
+    },
+    summary: {
+      gamesCount: games.length,
+      postsCount: posts.length,
+      commentsCount: comments.length
+    },
+    games,
+    posts,
+    comments
   });
 });
 app.use(import_express.default.static(FRONTEND_PATH));
 app.get("/", (req, res) => {
   if (isLegacyClient(req)) {
-    const games = getAllGames().map(normalizeGame);
+    const games = getAllGames2({ includeHidden: isAdminUser2(req.currentUser) }).map(normalizeGame);
     return res.send(renderClassicCatalog2013(games, req.currentUser, req.query.q || ""));
   }
   res.sendFile(path2.join(FRONTEND_PATH, "index.html"));
 });
 app.get("/games", (req, res) => {
-  const games = getAllGames().map(normalizeGame);
+  const isAdmin = isAdminUser2(req.currentUser);
+  const games = getAllGames2({ includeHidden: isAdmin }).map(normalizeGame);
   if (isLegacyClient(req)) {
     return res.send(renderClassicHomeFb(games, req.currentUser));
   }
-  const list = games.map((g3) => `
+  const list = games.map((g3) => {
+    const hiddenTag = Number(g3.is_hidden ?? 0) === 1 ? ` <span class="badge-admin">[TERSEMBUNYI]</span>` : "";
+    return `
     <li>
       <img src="/icon/${escapeHtml(g3.icon)}" alt="" class="game-icon">
-      <a href="/game?id=${encodeURIComponent(g3.id)}">${escapeHtml(g3.name)}</a> (${escapeHtml(String(g3.year || ""))})
+      <a href="/game?id=${encodeURIComponent(g3.id)}">${escapeHtml(g3.name)}</a> (${escapeHtml(String(g3.year || ""))})${hiddenTag}
     </li>
-  `).join("");
+  `;
+  }).join("");
   const accountActionHtml = req.currentUser ? `<a href="/profile?user=${encodeURIComponent(req.currentUser.username)}" class="btn-solid">Profil</a>` : `<a href="/login" class="btn-solid">Login</a>`;
   res.send(`
     <!DOCTYPE html>
@@ -69787,6 +69840,9 @@ app.get("/games", (req, res) => {
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <title>Daftar Game Java</title>
       <link rel="stylesheet" href="/style.css" />
+      <style>
+        .badge-admin { display: inline-block; border: 1px solid currentColor; padding: 0 5px; font-size: 10px; border-radius: 3px; vertical-align: middle; margin-left: 4px; }
+      </style>
     </head>
     <body class="modern-page">
       <div class="modern-shell">
@@ -69799,6 +69855,7 @@ app.get("/games", (req, res) => {
             <nav class="auth-bar">
               <a href="/" class="btn-outline">Beranda</a>
               <a href="/forum" class="btn-outline">Forum</a>
+              <a href="/members" class="btn-outline">Pengguna</a>
               ${accountActionHtml}
             </nav>
           </div>
@@ -69818,7 +69875,8 @@ app.get("/games", (req, res) => {
 });
 app.get("/game", async (req, res) => {
   const id = req.query.id;
-  const game = normalizeGame(getGameById(id));
+  const isAdmin = isAdminUser2(req.currentUser);
+  const game = normalizeGame(getGameById2(id, { includeHidden: isAdmin }));
   if (!game) {
     if (!isLegacyClient(req)) {
       return res.sendFile(path2.join(FRONTEND_PATH, "game.html"));
@@ -69848,11 +69906,12 @@ app.get("/game", async (req, res) => {
   return res.send(renderModernGameDetailPage(game, screenshotList, req.currentUser));
 });
 app.get("/games-classic", (req, res) => {
-  return res.send(renderClassicHomeFb(getAllGames().map(normalizeGame), req.currentUser));
+  return res.send(renderClassicHomeFb(getAllGames2({ includeHidden: isAdminUser2(req.currentUser) }).map(normalizeGame), req.currentUser));
 });
 app.get("/game-classic", async (req, res) => {
   const id = req.query.id;
-  const game = normalizeGame(getGameById(id));
+  const isAdmin = isAdminUser2(req.currentUser);
+  const game = normalizeGame(getGameById2(id, { includeHidden: isAdmin }));
   if (!game) {
     return res.status(404).send(classicLayout({
       title: "Game Tidak Ditemukan",
@@ -69912,8 +69971,8 @@ app.get("/login", (req, res) => {
 });
 app.post("/login", (req, res) => {
   const { username, password } = req.body || {};
-  const found = getUserByUsername((username || "").trim().toLowerCase());
-  if (!found || !verifyPassword(password || "", found.password_hash)) {
+  const found = verifyUserCredentials2((username || "").trim().toLowerCase(), password || "");
+  if (!found) {
     if (isLegacyClient(req)) {
       return res.status(401).send(classicLayout({
         title: "Gagal Login",
@@ -69929,6 +69988,7 @@ app.post("/login", (req, res) => {
       footerLinkHtml: `<a href="/">Kembali ke Beranda</a>`
     }));
   }
+  touchUserPresence(found);
   setSessionCookie(req, res, signSession(found.id));
   res.redirect("/profile");
 });
@@ -69995,7 +70055,7 @@ app.post("/register", (req, res) => {
       footerLinkHtml: `<a href="/">Kembali ke Beranda</a>`
     }));
   }
-  if (getUserByUsername(cleanUser)) {
+  if (getUserByUsername2(cleanUser)) {
     const msg = "Username sudah digunakan.";
     if (isLegacyClient(req)) {
       return res.status(409).send(classicLayout({
@@ -70012,16 +70072,23 @@ app.post("/register", (req, res) => {
       footerLinkHtml: `<a href="/">Kembali ke Beranda</a>`
     }));
   }
-  const created = createUser({
+  const created = createUser2({
     username: cleanUser,
     displayName: display_name,
     password,
     bio
   });
+  if (!created) {
+    return res.status(500).send("Gagal membuat akun baru.");
+  }
+  touchUserPresence(created);
   setSessionCookie(req, res, signSession(created.id));
   res.redirect("/profile");
 });
 app.get("/logout", (req, res) => {
+  if (req.currentUser) {
+    markUserOffline(req.currentUser.id);
+  }
   setSessionCookie(req, res, "", 0);
   res.redirect("/");
 });
@@ -70053,7 +70120,7 @@ app.post("/upload", uploadMiddleware.fields([
     if (!slug || !name || !jarFile) {
       return renderUploadError("ID game, nama game, dan file .jar wajib diisi.", 400);
     }
-    if (getGameById(slug)) {
+    if (getGameById2(slug, { includeHidden: true })) {
       return renderUploadError(`ID game "${slug}" sudah terdaftar. Gunakan ID lain atau edit game yang sudah ada.`, 409);
     }
     const rawJarName = jarFile.originalname || `${slug}.jar`;
@@ -70078,7 +70145,7 @@ app.post("/upload", uploadMiddleware.fields([
     const version2 = (req.body.version || "1.0").trim();
     const description = (req.body.description || "").trim();
     const skipForum = req.body.skip_forum === "1" || req.body.skip_forum === "true" || req.body.post_to_forum === "0" || req.body.post_to_forum === "false";
-    createGame({
+    createGame2({
       id: slug,
       ownerId: req.currentUser.id,
       name,
@@ -70097,7 +70164,7 @@ app.post("/upload", uploadMiddleware.fields([
       icon: iconName
     });
     if (!skipForum) {
-      createForumPost({
+      createForumPost2({
         userId: req.currentUser.id,
         gameId: slug,
         postType: "release",
@@ -70114,7 +70181,7 @@ app.post("/upload", uploadMiddleware.fields([
 app.get("/edit-game", (req, res) => {
   if (!req.currentUser)
     return res.redirect("/login");
-  const game = getGameById(req.query.id);
+  const game = getGameById2(req.query.id, { includeHidden: true });
   if (!game) {
     return res.status(404).send(classicLayout({
       title: "Game Tidak Ditemukan",
@@ -70122,11 +70189,11 @@ app.get("/edit-game", (req, res) => {
       bodyHtml: `<div class="fb-bw-item">Game tidak ditemukan. <a href="/">Kembali</a></div>`
     }));
   }
-  if (game.owner_id !== req.currentUser.id) {
+  if (game.owner_id !== req.currentUser.id && !isAdminUser2(req.currentUser)) {
     return res.status(403).send(classicLayout({
       title: "Akses Ditolak",
       user: req.currentUser,
-      bodyHtml: `<div class="fb-bw-item">Hanya kreator pengunggah yang dapat mengedit game ini. <a href="/game?id=${encodeURIComponent(game.id)}">Kembali</a></div>`
+      bodyHtml: `<div class="fb-bw-item">Hanya kreator pengunggah atau admin yang dapat mengedit game ini. <a href="/game?id=${encodeURIComponent(game.id)}">Kembali</a></div>`
     }));
   }
   if (isLegacyClient(req)) {
@@ -70137,7 +70204,7 @@ app.get("/edit-game", (req, res) => {
 app.post("/edit-game", uploadMiddleware.fields([{ name: "jar_file", maxCount: 1 }]), async (req, res) => {
   if (!req.currentUser)
     return res.redirect("/login");
-  const game = getGameById(req.query.id || req.body.id);
+  const game = getGameById2(req.query.id || req.body.id, { includeHidden: true });
   if (!game) {
     return res.status(404).send(classicLayout({
       title: "Game Tidak Ditemukan",
@@ -70145,11 +70212,11 @@ app.post("/edit-game", uploadMiddleware.fields([{ name: "jar_file", maxCount: 1 
       bodyHtml: `<div class="fb-bw-item">Game tidak ditemukan. <a href="/">Kembali</a></div>`
     }));
   }
-  if (game.owner_id !== req.currentUser.id) {
+  if (game.owner_id !== req.currentUser.id && !isAdminUser2(req.currentUser)) {
     return res.status(403).send(classicLayout({
       title: "Akses Ditolak",
       user: req.currentUser,
-      bodyHtml: `<div class="fb-bw-item">Hanya kreator pengunggah yang dapat mengedit game ini.</div>`
+      bodyHtml: `<div class="fb-bw-item">Hanya kreator pengunggah atau admin yang dapat mengedit game ini.</div>`
     }));
   }
   const renderEditError = (msg, statusCode = 500) => {
@@ -70174,7 +70241,7 @@ app.post("/edit-game", uploadMiddleware.fields([{ name: "jar_file", maxCount: 1 
     const nextChangelog = (req.body.changelog || "").trim();
     const nextName = (req.body.name || game.name).trim();
     const nextDesc = (req.body.description ?? game.description).trim();
-    updateGame(game.id, {
+    updateGame2(game.id, {
       name: nextName,
       r2_key: nextR2Key,
       size: nextSize,
@@ -70186,7 +70253,7 @@ app.post("/edit-game", uploadMiddleware.fields([{ name: "jar_file", maxCount: 1 
       description: nextDesc
     });
     if (nextChangelog || jarFile) {
-      createForumPost({
+      createForumPost2({
         userId: req.currentUser.id,
         gameId: game.id,
         postType: "update",
@@ -70203,21 +70270,24 @@ app.post("/edit-game", uploadMiddleware.fields([{ name: "jar_file", maxCount: 1 
 app.get("/confirm-delete-game", async (req, res) => {
   if (!req.currentUser)
     return res.redirect("/login");
-  const game = getGameById(req.query.id);
+  const game = getGameById2(req.query.id, { includeHidden: true });
   if (!game)
     return res.redirect("/profile");
-  if (game.owner_id !== req.currentUser.id) {
-    return res.status(403).send("Hanya kreator pengunggah yang dapat menghapus game ini.");
+  const rules = readRoleRules();
+  const isAdmin = isAdminUser2(req.currentUser) && rules.admin.canDeleteGame !== false;
+  if (game.owner_id !== req.currentUser.id && !isAdmin) {
+    return res.status(403).send("Hanya kreator pengunggah atau admin yang dapat menghapus game ini.");
   }
   try {
     const jarGone = await isJarMissingInR2(game.r2_key);
-    if (!jarGone) {
+    if (!jarGone && !isAdmin) {
       return res.status(400).send("File .jar masih ada di Cloudflare R2. Hapus file .jar tersebut di R2 terlebih dahulu.");
     }
+    const detailMsg = isAdmin ? `<p>Sebagai <strong>admin</strong>, menghapus game ini akan menghapus data game, komentarnya, serta file terkait di R2 jika masih ada.</p>` : `<p>File .jar di R2 sudah dihapus. Postingan game dan komentarnya akan dihapus permanen.</p>`;
     return res.send(renderConfirmDeletePage({
       title: "Konfirmasi Hapus Game",
       heading: `Hapus game "${game.name}"?`,
-      detailHtml: `<p>File .jar di R2 sudah dihapus. Postingan game dan komentarnya akan dihapus permanen.</p>`,
+      detailHtml: detailMsg,
       confirmAction: `/delete-game?id=${encodeURIComponent(game.id)}`,
       cancelHref: `/profile?user=${encodeURIComponent(req.currentUser.username)}`,
       req,
@@ -70231,16 +70301,21 @@ app.get("/confirm-delete-game", async (req, res) => {
 app.post("/delete-game", async (req, res) => {
   if (!req.currentUser)
     return res.redirect("/login");
-  const game = getGameById(req.body?.id || req.query?.id);
+  const game = getGameById2(req.body?.id || req.query?.id, { includeHidden: true });
   if (!game)
     return res.redirect("/profile");
-  if (game.owner_id !== req.currentUser.id) {
-    return res.status(403).send("Hanya kreator pengunggah yang dapat menghapus game ini.");
+  const rules = readRoleRules();
+  const isAdmin = isAdminUser2(req.currentUser) && rules.admin.canDeleteGame !== false;
+  if (game.owner_id !== req.currentUser.id && !isAdmin) {
+    return res.status(403).send("Hanya kreator pengunggah atau admin yang dapat menghapus game ini.");
   }
   try {
     const jarGone = await isJarMissingInR2(game.r2_key);
-    if (!jarGone) {
+    if (!jarGone && !isAdmin) {
       return res.status(400).send(`File .jar (${escapeHtml(game.r2_key)}) masih ada di Cloudflare R2. Hapus file .jar tersebut di R2 terlebih dahulu.`);
+    }
+    if (isAdmin && game.r2_key) {
+      await deleteOptionalR2Key(game.r2_key);
     }
     if (game.cover && game.cover.startsWith("/image/")) {
       const coverFile = game.cover.replace("/image/", "");
@@ -70251,12 +70326,101 @@ app.post("/delete-game", async (req, res) => {
     if (game.icon && game.icon !== "default.png") {
       await deleteOptionalR2Key(`icons/${game.icon}`);
     }
-    deleteGameById(game.id);
+    deleteGameById2(game.id);
     return res.redirect(`/profile?user=${encodeURIComponent(req.currentUser.username)}`);
   } catch (err) {
     console.error("Delete game error:", err);
     return res.status(500).send(`Gagal menghapus game: ${escapeHtml(err.message)}`);
   }
+});
+app.post("/moderate/toggle-hide", async (req, res) => {
+  if (!req.currentUser) {
+    return res.status(403).send("Akses ditolak.");
+  }
+  const isAdmin = isAdminUser2(req.currentUser);
+  const isMod = isModeratorUser2(req.currentUser);
+  if (!isAdmin && !isMod) {
+    return res.status(403).send("Akses khusus role admin atau moderator.");
+  }
+  const { entity, id, redirect_to } = req.body || {};
+  const dest = redirect_to && String(redirect_to).startsWith("/") ? String(redirect_to) : "/forum";
+  if (entity === "game" && id) {
+    if (!isAdmin)
+      return res.status(403).send("Moderator tidak dapat menyembunyikan game.");
+    const g3 = getGameById2(String(id), { includeHidden: true });
+    if (g3) {
+      const nextHidden = Number(g3.is_hidden ?? 0) === 1 ? 0 : 1;
+      setGameHidden2(g3.id, nextHidden);
+    }
+  } else if (entity === "post" && id) {
+    if (!isAdmin)
+      return res.status(403).send("Moderator tidak dapat menyembunyikan postingan.");
+    const p3 = getForumPostById2(id, { includeHidden: true });
+    if (p3) {
+      const nextHidden = Number(p3.is_hidden ?? 0) === 1 ? 0 : 1;
+      setForumPostHidden2(p3.id, nextHidden);
+    }
+  } else if (entity === "comment" && id) {
+    const cid = Number(id);
+    const targetCmt = findCommentByIdAny(cid);
+    if (!targetCmt)
+      return res.redirect(dest);
+    if (!canModerateCommentAction(req.currentUser, targetCmt, "hide")) {
+      return res.status(403).send("Moderator tidak dapat menyembunyikan komentar milik role admin.");
+    }
+    const currentlyHidden = Number(targetCmt.is_hidden ?? 0) === 1;
+    const nextHidden = isAdmin ? !currentlyHidden : true;
+    setCommentHidden2(cid, nextHidden);
+    if (nextHidden) {
+      setCommentHiddenByMeta(cid, getNormalizedRole(req.currentUser));
+    } else {
+      clearCommentHiddenByMeta(cid);
+    }
+  }
+  return res.redirect(dest);
+});
+app.post("/moderate/delete-game", async (req, res) => {
+  const rules = readRoleRules();
+  if (!req.currentUser || !isAdminUser2(req.currentUser) || rules.admin.canDeleteGame === false) {
+    return res.status(403).send("Akses khusus role admin.");
+  }
+  const game = getGameById2(req.body?.id || req.query?.id, { includeHidden: true });
+  if (game) {
+    if (game.r2_key)
+      await deleteOptionalR2Key(game.r2_key);
+    if (game.cover && game.cover.startsWith("/image/")) {
+      const coverFile = game.cover.replace("/image/", "");
+      if (coverFile !== "default.png")
+        await deleteOptionalR2Key(`covers/${coverFile}`);
+    }
+    if (game.icon && game.icon !== "default.png") {
+      await deleteOptionalR2Key(`icons/${game.icon}`);
+    }
+    deleteGameById2(game.id);
+  }
+  return res.redirect("/games");
+});
+app.post("/moderate/delete-comment", async (req, res) => {
+  if (!req.currentUser) {
+    return res.status(403).send("Akses ditolak.");
+  }
+  const isAdmin = isAdminUser2(req.currentUser);
+  const isMod = isModeratorUser2(req.currentUser);
+  if (!isAdmin && !isMod) {
+    return res.status(403).send("Akses khusus role admin atau moderator.");
+  }
+  const { id, redirect_to } = req.body || {};
+  const dest = redirect_to && String(redirect_to).startsWith("/") ? String(redirect_to) : "/forum";
+  if (id) {
+    const cid = Number(id);
+    const targetCmt = findCommentByIdAny(cid);
+    if (targetCmt && !canModerateCommentAction(req.currentUser, targetCmt, "delete")) {
+      return res.status(403).send("Moderator tidak dapat menghapus komentar milik role admin.");
+    }
+    clearCommentHiddenByMeta(cid);
+    deleteCommentById2(cid);
+  }
+  return res.redirect(dest);
 });
 app.post("/comment", uploadMiddleware.fields([{ name: "comment_image", maxCount: 1 }]), async (req, res) => {
   if (!req.currentUser)
@@ -70269,12 +70433,12 @@ app.post("/comment", uploadMiddleware.fields([{ name: "comment_image", maxCount:
     return res.redirect(dest);
   }
   if (target_type === "game") {
-    const game = getGameById(target_id);
+    const game = getGameById2(target_id, { includeHidden: true });
     if (!game || Number(game.comments_open ?? 1) === 0) {
       return res.redirect(dest);
     }
   } else {
-    const post = getForumPostById(target_id);
+    const post = getForumPostById2(target_id, { includeHidden: true });
     if (!post || Number(post.comments_open ?? 1) === 0) {
       return res.redirect(dest);
     }
@@ -70286,7 +70450,7 @@ app.post("/comment", uploadMiddleware.fields([{ name: "comment_image", maxCount:
     imageKey = imgTarget.key;
     await uploadBufferToR2(imageKey, imgFile.buffer, imgFile.mimetype || import_mime_types.default.lookup(imgTarget.filename) || "image/png");
   }
-  createComment({
+  createComment2({
     userId: req.currentUser.id,
     targetType: target_type,
     targetId: String(target_id),
@@ -70298,26 +70462,28 @@ app.post("/comment", uploadMiddleware.fields([{ name: "comment_image", maxCount:
 app.post("/comment/toggle", (req, res) => {
   if (!req.currentUser)
     return res.redirect("/login");
+  const isAdmin = isAdminUser2(req.currentUser);
   const { target_type, target_id, redirect_to } = req.body || {};
   const dest = redirect_to && String(redirect_to).startsWith("/") ? String(redirect_to) : target_type === "game" ? `/game?id=${encodeURIComponent(target_id || "")}` : "/forum";
   if (target_type === "game") {
-    const game = getGameById(target_id);
-    if (game && game.owner_id === req.currentUser.id) {
+    const game = getGameById2(target_id, { includeHidden: true });
+    if (game && (game.owner_id === req.currentUser.id || isAdmin)) {
       const nextOpen = Number(game.comments_open ?? 1) === 1 ? 0 : 1;
-      setCommentsOpen("game", game.id, nextOpen);
+      setCommentsOpen2("game", game.id, nextOpen);
     }
   } else if (target_type === "forum") {
-    const post = getForumPostById(target_id);
-    if (post && post.user_id === req.currentUser.id) {
+    const post = getForumPostById2(target_id, { includeHidden: true });
+    if (post && (post.user_id === req.currentUser.id || isAdmin)) {
       const nextOpen = Number(post.comments_open ?? 1) === 1 ? 0 : 1;
-      setCommentsOpen("forum", post.id, nextOpen);
+      setCommentsOpen2("forum", post.id, nextOpen);
     }
   }
   return res.redirect(dest);
 });
 app.get("/forum", (req, res) => {
-  const posts = getForumPosts(30);
-  const games = getAllGames().map(normalizeGame);
+  const isAdmin = isAdminUser2(req.currentUser);
+  const posts = getForumPosts2(30, { includeHidden: isAdmin });
+  const games = getAllGames2({ includeHidden: isAdmin }).map(normalizeGame);
   if (isLegacyClient(req)) {
     return res.send(renderClassicForumFb(posts, games, req.currentUser));
   }
@@ -70336,7 +70502,7 @@ app.post("/forum/post", uploadMiddleware.fields([{ name: "post_image", maxCount:
     imageKey = imgTarget.key;
     await uploadBufferToR2(imageKey, imgFile.buffer, imgFile.mimetype || import_mime_types.default.lookup(imgTarget.filename) || "image/png");
   }
-  createForumPost({
+  createForumPost2({
     userId: req.currentUser.id,
     gameId: game_id || null,
     postType: post_type || "release",
@@ -70349,11 +70515,13 @@ app.post("/forum/post", uploadMiddleware.fields([{ name: "post_image", maxCount:
 app.get("/confirm-delete-post", (req, res) => {
   if (!req.currentUser)
     return res.redirect("/login");
-  const post = getForumPostById(req.query.id);
+  const post = getForumPostById2(req.query.id, { includeHidden: true });
   if (!post)
     return res.redirect("/forum");
-  if (post.user_id !== req.currentUser.id) {
-    return res.status(403).send("Hanya pembuat postingan yang dapat menghapus postingan ini.");
+  const rules = readRoleRules();
+  const canAdminDelete = isAdminUser2(req.currentUser) && rules.admin.canDeletePost !== false;
+  if (post.user_id !== req.currentUser.id && !canAdminDelete) {
+    return res.status(403).send("Hanya pembuat postingan atau admin yang dapat menghapus postingan ini.");
   }
   return res.send(renderConfirmDeletePage({
     title: "Konfirmasi Hapus Postingan",
@@ -70368,12 +70536,14 @@ app.get("/confirm-delete-post", (req, res) => {
 app.post("/forum/delete", async (req, res) => {
   if (!req.currentUser)
     return res.redirect("/login");
-  const post = getForumPostById(req.body?.id || req.query?.id);
-  if (post && post.user_id === req.currentUser.id) {
+  const post = getForumPostById2(req.body?.id || req.query?.id, { includeHidden: true });
+  const rules = readRoleRules();
+  const canAdminDelete = isAdminUser2(req.currentUser) && rules.admin.canDeletePost !== false;
+  if (post && (post.user_id === req.currentUser.id || canAdminDelete)) {
     if (post.image_key) {
       await deleteOptionalR2Key(post.image_key);
     }
-    deleteForumPost(post.id);
+    deleteForumPost2(post.id);
   }
   res.redirect("/forum");
 });
@@ -70417,7 +70587,7 @@ app.get("/profile", async (req, res) => {
   if (!targetUsername) {
     return res.redirect("/login");
   }
-  const profileUser = getUserByUsername(targetUsername);
+  const profileUser = getUserByUsername2(targetUsername);
   if (!profileUser) {
     if (isLegacyClient(req)) {
       return res.status(404).send(classicLayout({
@@ -70434,23 +70604,24 @@ app.get("/profile", async (req, res) => {
       footerLinkHtml: `<a href="/forum">Lihat Forum Komunitas</a>`
     }));
   }
-  const rawGames = getGamesByUserId(profileUser.id).map(normalizeGame);
+  const isAdmin = isAdminUser2(req.currentUser);
+  const rawGames = getGamesByUserId2(profileUser.id, { includeHidden: isAdmin }).map(normalizeGame);
   const isOwn = req.currentUser && req.currentUser.id === profileUser.id;
   const userGames = await Promise.all(rawGames.map(async (g3) => ({
     ...g3,
     jarMissing: isOwn ? await isJarMissingInR2(g3.key) : false
   })));
-  const userPosts = getPostsByUserId(profileUser.id);
+  const userPosts = getPostsByUserId2(profileUser.id, { includeHidden: isAdmin });
   if (isLegacyClient(req)) {
     return res.send(renderClassicProfileFb(profileUser, userGames, userPosts, req.currentUser));
   }
   return res.send(renderModernProfilePage(profileUser, userGames, userPosts, req.currentUser));
 });
-app.get("/gamelist", (_req, res) => {
-  res.json(getAllGames().map(normalizeGame));
+app.get("/gamelist", (req, res) => {
+  res.json(getAllGames2({ includeHidden: isAdminUser2(req.currentUser) }).map(normalizeGame));
 });
 app.get("/gamelist.txt", (_req, res) => {
-  const games = getAllGames().map(normalizeGame);
+  const games = getAllGames2({ includeHidden: false }).map(normalizeGame);
   const lines = games.map((game) => {
     const name = game.name;
     const url = "http://java.repp.my.id/download/" + game.id;
@@ -70467,12 +70638,12 @@ app.get("/gamelist.txt", (_req, res) => {
 `);
 });
 app.get("/download/:id", async (req, res) => {
-  const game = normalizeGame(getGameById(req.params.id));
+  const game = normalizeGame(getGameById2(req.params.id, { includeHidden: true }));
   if (!game || !game.key) {
     return res.status(404).json({ error: "Game not found" });
   }
   try {
-    const updated = normalizeGame(incrementGameDownload(game.id));
+    const updated = normalizeGame(incrementGameDownload2(game.id));
     const cmd = new GetObjectCommand({
       Bucket: process.env.R2_BUCKET_NAME,
       Key: game.key
@@ -70540,7 +70711,7 @@ app.get("/screenshots-list/:folder", async (req, res) => {
   }
 });
 app.post("/api/increment-download/:id", (req, res) => {
-  const game = incrementGameDownload(req.params.id);
+  const game = incrementGameDownload2(req.params.id);
   if (game) {
     res.json({ success: true, downloads: game.downloads });
   } else {

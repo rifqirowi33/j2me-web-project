@@ -17,27 +17,7 @@ import {
 } from "@aws-sdk/client-s3";
 import { createS3Client } from "./r2client.js";
 import { isLegacyClient } from "./legacy.js";
-import {
-  getAllGames,
-  getGameById,
-  createGame,
-  updateGame,
-  deleteGameById,
-  incrementGameDownload,
-  getForumPosts,
-  getForumPostById,
-  createForumPost,
-  deleteForumPost,
-  getComments,
-  createComment,
-  setCommentsOpen,
-  getUserByUsername,
-  getUserById,
-  createUser,
-  verifyPassword,
-  getGamesByUserId,
-  getPostsByUserId,
-} from "./db.js";
+import * as dbModule from "./db.js";
 import {
   escapeHtml,
   classicLayout,
@@ -49,6 +29,35 @@ import {
   renderClassicEditForm,
 } from "./classicViews.js";
 
+const {
+  getAllGames,
+  getGameById,
+  createGame,
+  updateGame,
+  setGameHidden,
+  deleteGameById,
+  incrementGameDownload,
+  getForumPosts,
+  getForumPostById,
+  createForumPost,
+  setForumPostHidden,
+  deleteForumPost,
+  getComments,
+  createComment,
+  setCommentHidden,
+  deleteCommentById,
+  setCommentsOpen,
+  getUserByUsername,
+  getUserById,
+  verifyUserCredentials,
+  createUser,
+  isAdminUser,
+  getGamesByUserId,
+  getPostsByUserId,
+  getAllUsers,
+  getCommentsByUserId,
+} = dbModule;
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -57,6 +66,187 @@ dotenv.config({ path: path.resolve(__dirname, "config.env") });
 const s3 = createS3Client(process.env);
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const SESSION_SECRET = process.env.SESSION_SECRET || "j2me-repp-secret-key";
+const COURIER_URL = process.env.COURIER_URL || "";
+const COURIER_KEY = process.env.COURIER_KEY || "";
+
+const ROLE_RULES_FILE = path.join(__dirname, "role_rules.json");
+const COMMENT_MOD_META_FILE = path.join(__dirname, "comment_mod_meta.json");
+const PRESENCE_STATE_FILE = path.join(__dirname, "presence_state.json");
+const ONLINE_TIMEOUT_MS = 2 * 60 * 1000;
+
+const DEFAULT_ROLE_RULES = {
+  admin: {
+    canDeletePost: true,
+    canDeleteGame: true,
+    canHideGame: true,
+    canHidePost: true,
+    canHideComment: true,
+    canDeleteComment: true,
+    canModerateModeratorComment: true,
+  },
+  moderator: {
+    canDeletePost: false,
+    canDeleteGame: false,
+    canHideGame: false,
+    canHidePost: false,
+    canHideComment: true,
+    canDeleteComment: true,
+    protectAdminComment: true,
+  },
+};
+
+function readPresenceState() {
+  try {
+    if (fs.existsSync(PRESENCE_STATE_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(PRESENCE_STATE_FILE, "utf-8"));
+      return parsed && typeof parsed === "object" ? parsed : {};
+    }
+  } catch (_err) {}
+  return {};
+}
+
+function writePresenceState(state) {
+  try {
+    fs.writeFileSync(PRESENCE_STATE_FILE, JSON.stringify(state, null, 2), "utf-8");
+  } catch (_err) {}
+}
+
+function touchUserPresence(user) {
+  if (!user || !user.id) return;
+  const key = String(user.id);
+  const now = Date.now();
+  const state = readPresenceState();
+  const prev = state[key] || {};
+  const wasOnline =
+    typeof prev.lastSeenAt === "number" && now - prev.lastSeenAt <= ONLINE_TIMEOUT_MS;
+
+  state[key] = {
+    firstOnlineAt:
+      wasOnline && typeof prev.firstOnlineAt === "number" ? prev.firstOnlineAt : now,
+    lastSeenAt: now,
+  };
+  writePresenceState(state);
+}
+
+function markUserOffline(userId) {
+  if (!userId) return;
+  const key = String(userId);
+  const state = readPresenceState();
+  if (!state[key]) return;
+  state[key] = {
+    ...state[key],
+    lastSeenAt: 0,
+  };
+  writePresenceState(state);
+}
+
+function readRoleRules() {
+  try {
+    if (fs.existsSync(ROLE_RULES_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(ROLE_RULES_FILE, "utf-8"));
+      return {
+        admin: { ...DEFAULT_ROLE_RULES.admin, ...(parsed.admin || {}) },
+        moderator: { ...DEFAULT_ROLE_RULES.moderator, ...(parsed.moderator || {}) },
+      };
+    }
+  } catch (_err) {}
+  return {
+    admin: { ...DEFAULT_ROLE_RULES.admin },
+    moderator: { ...DEFAULT_ROLE_RULES.moderator },
+  };
+}
+
+function writeRoleRules(nextRules) {
+  const merged = {
+    admin: { ...DEFAULT_ROLE_RULES.admin, ...(nextRules?.admin || {}) },
+    moderator: { ...DEFAULT_ROLE_RULES.moderator, ...(nextRules?.moderator || {}) },
+  };
+  fs.writeFileSync(ROLE_RULES_FILE, JSON.stringify(merged, null, 2), "utf-8");
+  return merged;
+}
+
+function readCommentModMeta() {
+  try {
+    if (fs.existsSync(COMMENT_MOD_META_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(COMMENT_MOD_META_FILE, "utf-8"));
+      return parsed && typeof parsed === "object" ? parsed : {};
+    }
+  } catch (_err) {}
+  return {};
+}
+
+function setCommentHiddenByMeta(commentId, hiddenByRole) {
+  const meta = readCommentModMeta();
+  meta[String(commentId)] = hiddenByRole;
+  fs.writeFileSync(COMMENT_MOD_META_FILE, JSON.stringify(meta, null, 2), "utf-8");
+}
+
+function clearCommentHiddenByMeta(commentId) {
+  const meta = readCommentModMeta();
+  delete meta[String(commentId)];
+  fs.writeFileSync(COMMENT_MOD_META_FILE, JSON.stringify(meta, null, 2), "utf-8");
+}
+
+function getNormalizedRole(userOrRole) {
+  const raw =
+    typeof userOrRole === "string"
+      ? userOrRole
+      : userOrRole?.role || "user";
+  const r = String(raw).toLowerCase().trim();
+  if (r === "admin" || r === "moderator") return r;
+  return "user";
+}
+
+function isModeratorUser(user) {
+  return getNormalizedRole(user) === "moderator";
+}
+
+function canModerateCommentAction(actorUser, targetComment, action = "hide") {
+  if (!actorUser || !targetComment) return false;
+  const actorRole = getNormalizedRole(actorUser);
+  const targetRole = getNormalizedRole(targetComment.role || targetComment.user_role || "user");
+  const rules = readRoleRules();
+
+  if (actorRole === "admin") {
+    if (action === "hide") return rules.admin.canHideComment !== false;
+    if (action === "delete") return rules.admin.canDeleteComment !== false;
+    return false;
+  }
+
+  if (actorRole === "moderator") {
+    if (targetRole === "admin" && rules.moderator.protectAdminComment !== false) {
+      return false;
+    }
+    if (action === "hide") return rules.moderator.canHideComment !== false;
+    if (action === "delete") return rules.moderator.canDeleteComment !== false;
+    return false;
+  }
+
+  return false;
+}
+
+function findCommentByIdAny(commentId) {
+  const cid = Number(commentId);
+  if (!cid) return null;
+
+  const games = getAllGames({ includeHidden: true });
+  for (const g of games) {
+    const found = getComments("game", g.id, 300, { includeHidden: true }).find(
+      (c) => Number(c.id) === cid
+    );
+    if (found) return found;
+  }
+
+  const posts = getForumPosts(500, { includeHidden: true });
+  for (const p of posts) {
+    const found = getComments("forum", String(p.id), 300, { includeHidden: true }).find(
+      (c) => Number(c.id) === cid
+    );
+    if (found) return found;
+  }
+
+  return null;
+}
 
 const app = express();
 const PORT = process.env.PORT || 3535;
@@ -136,6 +326,29 @@ function setSessionCookie(req, res, token, maxAge = 2592000) {
   res.setHeader("Set-Cookie", parts.join("; "));
 }
 
+function sanitizeColor(rawColor) {
+  const clean = String(rawColor || "").trim();
+  if (!clean) return "";
+  if (/^#[0-9a-fA-F]{3,8}$|^[a-zA-Z]{2,20}$/.test(clean)) {
+    return clean;
+  }
+  return "";
+}
+
+function renderStyledName(nameText, role = "user", nameColor = "") {
+  const safeName = escapeHtml(nameText || "User");
+  const validColor = sanitizeColor(nameColor);
+  const styleAttr = validColor ? ` style="color:${escapeHtml(validColor)};"` : "";
+  const r = getNormalizedRole(role);
+  const badge =
+    r === "admin"
+      ? ` <span class="badge-admin">[ADMIN]</span>`
+      : r === "moderator"
+        ? ` <span class="badge-admin">[MODERATOR]</span>`
+        : "";
+  return `<strong${styleAttr}>${safeName}</strong>${badge}`;
+}
+
 function normalizeGame(g) {
   if (!g) return null;
   const owner = g.owner_id ? getUserById(g.owner_id) : null;
@@ -146,8 +359,12 @@ function normalizeGame(g) {
     screenshotFolder: g.screenshot_folder || g.screenshotFolder || "",
     folderSlug: g.folder_slug || g.folderSlug || "",
     comments_open: Number(g.comments_open ?? 1),
-    owner_username: g.owner_username || owner?.username || "",
-    owner_display_name: g.owner_display_name || owner?.display_name || owner?.username || "",
+    is_hidden: Number(g.is_hidden ?? 0),
+    owner_username: g.owner_username || g.uploader_username || owner?.username || "",
+    owner_display_name:
+      g.owner_display_name || g.uploader_name || owner?.display_name || owner?.username || "",
+    owner_role: g.owner_role || g.uploader_role || owner?.role || "user",
+    owner_name_color: g.owner_name_color || g.uploader_name_color || owner?.name_color || "",
   };
 }
 
@@ -166,10 +383,6 @@ function sanitizeSlug(raw = "") {
     .slice(0, 48);
 }
 
-function sanitizeFilename(raw = "file.jar") {
-  return path.basename(String(raw)).replace(/[^a-zA-Z0-9._-]+/g, "_");
-}
-
 function formatCommentTextHtml(rawText = "") {
   const escaped = escapeHtml(String(rawText));
   const urlRegex = /(https?:\/\/[^\s<]+)/gi;
@@ -177,6 +390,73 @@ function formatCommentTextHtml(rawText = "") {
     const safeHref = escapeHtml(url);
     return `<a href="${safeHref}" target="_blank" rel="noopener noreferrer">${safeHref}</a>`;
   });
+}
+
+async function fetchFromCourier(courierPath) {
+  if (!COURIER_URL || !COURIER_KEY) return null;
+  try {
+    const res = await fetch(`${COURIER_URL}${courierPath}`, {
+      headers: { "x-courier-key": COURIER_KEY },
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (_err) {
+    return null;
+  }
+}
+
+async function listAllMembersWithPresence() {
+  let rawUsers = [];
+  if (typeof getAllUsers === "function") {
+    rawUsers = getAllUsers() || [];
+  } else {
+    const courierRes = await fetchFromCourier("/crud/users");
+    if (courierRes?.ok && Array.isArray(courierRes.data)) {
+      rawUsers = courierRes.data;
+    }
+  }
+
+  const now = Date.now();
+  const presenceMap = readPresenceState();
+
+  const mapped = rawUsers.map((u) => {
+    const p = presenceMap[String(u.id)] || {};
+    const lastSeenAt = typeof p.lastSeenAt === "number" ? p.lastSeenAt : 0;
+    const isOnline = lastSeenAt > 0 && now - lastSeenAt <= ONLINE_TIMEOUT_MS;
+    const firstOnlineAt =
+      isOnline && typeof p.firstOnlineAt === "number" ? p.firstOnlineAt : Number.MAX_SAFE_INTEGER;
+
+    return {
+      id: u.id,
+      username: u.username,
+      display_name: u.display_name || u.username,
+      role: u.role || "user",
+      name_color: u.name_color || "",
+      created_at: u.created_at,
+      games_count: u.games_count ?? 0,
+      posts_count: u.posts_count ?? 0,
+      comments_count: u.comments_count ?? 0,
+      is_online: isOnline,
+      first_online_at: firstOnlineAt,
+      last_seen_at: lastSeenAt,
+    };
+  });
+
+  // Online di atas (yang paling awal online paling atas), Offline dipindah ke bawah
+  mapped.sort((a, b) => {
+    if (a.is_online !== b.is_online) {
+      return a.is_online ? -1 : 1;
+    }
+    if (a.is_online && b.is_online) {
+      if (a.first_online_at !== b.first_online_at) {
+        return a.first_online_at - b.first_online_at;
+      }
+      return Number(a.id) - Number(b.id);
+    }
+    return Number(a.id) - Number(b.id);
+  });
+
+  return mapped;
 }
 
 async function uploadBufferToR2(key, buffer, contentType) {
@@ -259,6 +539,9 @@ function renderCommentsSection({
   redirectTo,
 }) {
   const isOpen = Number(commentsOpen ?? 1) === 1;
+  const isAdmin = isAdminUser(currentUser);
+  const isMod = isModeratorUser(currentUser);
+  const modMeta = readCommentModMeta();
 
   const toggleBtnHtml = canToggle
     ? `
@@ -292,17 +575,68 @@ function renderCommentsSection({
     listHtml = comments.length
       ? comments
           .map((c) => {
-            const imgHtml = c.image_key
+            const isHiddenComment = Number(c.is_hidden ?? 0) === 1;
+            const hiddenByRole =
+              modMeta[String(c.id)] ||
+              (c.hidden_by_role === "moderator" ? "moderator" : "admin");
+            const hiddenLabel =
+              hiddenByRole === "moderator"
+                ? "disembunyikan oleh moderator"
+                : "disembunyikan oleh admin";
+
+            const imgHtml = !isHiddenComment && c.image_key
               ? `<div class="comment-photo"><img src="/comment-image/${encodeURIComponent(c.image_key)}" alt="Foto komentar" /></div>`
               : "";
+
+            const nameStyled = renderStyledName(
+              c.display_name || c.username || "User",
+              c.role,
+              c.name_color
+            );
+
+            const canHideThis = canModerateCommentAction(currentUser, c, "hide");
+            const canDeleteThis = canModerateCommentAction(currentUser, c, "delete");
+
+            let modActions = "";
+            if (isAdmin || isMod) {
+              const btns = [];
+              if (canHideThis) {
+                btns.push(`
+                  <form method="POST" action="/moderate/toggle-hide" style="display:inline;">
+                    <input type="hidden" name="entity" value="comment" />
+                    <input type="hidden" name="id" value="${escapeHtml(String(c.id))}" />
+                    <input type="hidden" name="redirect_to" value="${escapeHtml(redirectTo)}" />
+                    <button type="submit" class="btn-outline">${isHiddenComment ? "Tampilkan" : "Sembunyikan"}</button>
+                  </form>
+                `);
+              }
+              if (canDeleteThis) {
+                btns.push(`
+                  <form method="POST" action="/moderate/delete-comment" style="display:inline;">
+                    <input type="hidden" name="id" value="${escapeHtml(String(c.id))}" />
+                    <input type="hidden" name="redirect_to" value="${escapeHtml(redirectTo)}" />
+                    <button type="submit" class="btn-outline">Hapus</button>
+                  </form>
+                `);
+              }
+              if (btns.length) {
+                modActions = `<div class="mod-bar">${btns.join("")}</div>`;
+              }
+            }
+
+            const bodyHtml = isHiddenComment
+              ? `<strong>******</strong> <span class="comment-time">(${escapeHtml(hiddenLabel)})</span>`
+              : formatCommentTextHtml(c.body);
+
             return `
-              <div class="comment-item">
+              <div class="comment-item ${isHiddenComment ? "item-hidden-mark" : ""}">
                 <div class="comment-head">
-                  <a href="/profile?user=${encodeURIComponent(c.username || "")}"><strong>${escapeHtml(c.display_name || c.username || "User")}</strong></a>
-                  <span class="comment-time">${escapeHtml((c.created_at || "").slice(0, 16).replace("T", " "))}</span>
+                  <a href="/profile?user=${encodeURIComponent(c.username || "")}">${nameStyled}</a>
+                  <span class="comment-time">${isHiddenComment ? `[${escapeHtml(hiddenLabel)}] ` : ""}${escapeHtml((c.created_at || "").slice(0, 16).replace("T", " "))}</span>
                 </div>
-                <div class="comment-body">${formatCommentTextHtml(c.body)}</div>
+                <div class="comment-body">${bodyHtml}</div>
                 ${imgHtml}
+                ${modActions}
               </div>
             `;
           })
@@ -402,7 +736,7 @@ function renderClassicCatalog2013(games, currentUser, query = "") {
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>Katalog Game J2ME — JAVA.REPP.MY.ID</title>
   <style type="text/css">
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+- { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: #ffffff;
       color: #111111;
@@ -446,6 +780,7 @@ function renderClassicCatalog2013(games, currentUser, query = "") {
     <a href="/?mode=classic" class="active">Katalog</a>
     <a href="/games?mode=classic">Daftar</a>
     <a href="/forum?mode=classic">Forum</a>
+    <a href="/members?mode=classic">Pengguna</a>
     <a href="/upload?mode=classic">Upload</a>
     <a href="/">Mode Modern</a>
   </div>
@@ -755,12 +1090,19 @@ function renderModernEditPage(game, user, errorMsg = "") {
 }
 
 function renderModernGameDetailPage(game, screenshots, currentUser) {
-  const gameComments = getComments("game", game.id, 100);
+  const isAdmin = isAdminUser(currentUser);
+  const isStaff = isAdmin || isModeratorUser(currentUser);
+  const gameComments = getComments("game", game.id, 100, { includeHidden: isStaff });
   const isOwner = currentUser && game.owner_id === currentUser.id;
-  const publisherName = game.owner_display_name || game.owner_username || "Kreator";
+  const isHiddenGame = Number(game.is_hidden ?? 0) === 1;
+  const publisherStyled = renderStyledName(
+    game.owner_display_name || game.owner_username || "Kreator",
+    game.owner_role,
+    game.owner_name_color
+  );
   const publisherLink = game.owner_username
-    ? `<a href="/profile?user=${encodeURIComponent(game.owner_username)}" class="publisher-link"><strong>${escapeHtml(publisherName)}</strong> (@${escapeHtml(game.owner_username)})</a>`
-    : `<strong>${escapeHtml(publisherName)}</strong>`;
+    ? `<a href="/profile?user=${encodeURIComponent(game.owner_username)}" class="publisher-link">${publisherStyled} (@${escapeHtml(game.owner_username)})</a>`
+    : publisherStyled;
 
   const screensHtml = screenshots.length
     ? screenshots
@@ -777,9 +1119,24 @@ function renderModernGameDetailPage(game, screenshots, currentUser) {
     commentsOpen: game.comments_open,
     comments: gameComments,
     currentUser,
-    canToggle: Boolean(isOwner),
+    canToggle: Boolean(isOwner || isAdmin),
     redirectTo: `/game?id=${encodeURIComponent(game.id)}`,
   });
+
+  const adminGameControls = isAdmin
+    ? `
+      <form method="POST" action="/moderate/toggle-hide" style="display:inline;">
+        <input type="hidden" name="entity" value="game" />
+        <input type="hidden" name="id" value="${escapeHtml(game.id)}" />
+        <input type="hidden" name="redirect_to" value="/game?id=${encodeURIComponent(game.id)}" />
+        <button type="submit" class="btn-outline">${isHiddenGame ? "Tampilkan Game" : "Sembunyikan Game"}</button>
+      </form>
+      <form method="POST" action="/moderate/delete-game" style="display:inline;" onsubmit="return confirm('Hapus game ini secara permanen?');">
+        <input type="hidden" name="id" value="${escapeHtml(game.id)}" />
+        <button type="submit" class="btn-outline">Hapus Game (Admin)</button>
+      </form>
+    `
+    : "";
 
   const navAccountHtml = currentUser
     ? `<a href="/upload" class="btn-solid">+ Upload .JAR</a>
@@ -807,6 +1164,9 @@ function renderModernGameDetailPage(game, screenshots, currentUser) {
     .game-screen-img { max-width: 180px; border: 1px solid #666666; }
     .detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     .muted-note { font-size: 12px; color: #bbbbbb; }
+    .badge-admin { display: inline-block; border: 1px solid currentColor; padding: 0 5px; font-size: 10px; border-radius: 3px; vertical-align: middle; }
+    .item-hidden-mark { opacity: 0.72; border-style: dashed !important; }
+    .mod-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .comments-box { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #666666; }
     .comments-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 8px; }
     .comments-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
@@ -838,16 +1198,17 @@ function renderModernGameDetailPage(game, screenshots, currentUser) {
         <a href="/">Katalog</a>
         <a href="/games">Daftar Lengkap</a>
         <a href="/forum">Forum</a>
+        <a href="/members">Pengguna</a>
         <a href="/upload">Upload .JAR</a>
         <a href="/profile">Profil</a>
       </nav>
     </header>
     <main class="modern-main">
-      <article class="detail-card">
+      <article class="detail-card ${isHiddenGame ? "item-hidden-mark" : ""}">
         <div class="detail-top">
           <img src="${escapeHtml(game.cover || "/image/default.png")}" alt="${escapeHtml(game.name)}" class="detail-cover" />
           <div style="flex:1;min-width:220px;">
-            <h2>${escapeHtml(game.name)}</h2>
+            <h2>${escapeHtml(game.name)} ${isHiddenGame ? `<span class="badge-admin">[TERSEMBUNYI]</span>` : ""}</h2>
             <div class="detail-meta">
               Versi: <strong>${escapeHtml(game.version || "1.0")}</strong> &bull;
               Layar: <strong>${escapeHtml(game.screen || "-")}</strong> &bull;
@@ -863,6 +1224,7 @@ function renderModernGameDetailPage(game, screenshots, currentUser) {
               <a href="/download/${encodeURIComponent(game.id)}" class="btn-solid">Unduh .JAR</a>
               <a href="/games" class="btn-outline">Daftar Game</a>
               ${isOwner ? `<a href="/edit-game?id=${encodeURIComponent(game.id)}" class="btn-outline">Edit / Update</a>` : ""}
+              ${adminGameControls}
             </div>
           </div>
         </div>
@@ -880,17 +1242,36 @@ function renderModernGameDetailPage(game, screenshots, currentUser) {
 }
 
 function renderModernProfilePage(profileUser, userGames, userPosts, currentUser) {
+  const isAdmin = isAdminUser(currentUser);
+  const isStaff = isAdmin || isModeratorUser(currentUser);
   const isOwn = currentUser && currentUser.id === profileUser.id;
   const profileUrl = `/profile?user=${encodeURIComponent(profileUser.username)}`;
+  const profileNameStyled = renderStyledName(
+    profileUser.display_name,
+    profileUser.role,
+    profileUser.name_color
+  );
 
   const gamesHtml = userGames.length
     ? userGames
         .map((g) => {
-          const gameComments = getComments("game", g.id, 30);
+          const gameComments = getComments("game", g.id, 30, { includeHidden: isStaff });
+          const isHiddenGame = Number(g.is_hidden ?? 0) === 1;
           const deleteBtnHtml =
-            isOwn && g.jarMissing
+            (isOwn && g.jarMissing) || isAdmin
               ? `<a href="/confirm-delete-game?id=${encodeURIComponent(g.id)}" class="btn-outline">Hapus</a>`
               : "";
+
+          const hideBtnHtml = isAdmin
+            ? `
+              <form method="POST" action="/moderate/toggle-hide" style="display:inline;">
+                <input type="hidden" name="entity" value="game" />
+                <input type="hidden" name="id" value="${escapeHtml(g.id)}" />
+                <input type="hidden" name="redirect_to" value="${escapeHtml(profileUrl)}" />
+                <button type="submit" class="btn-outline">${isHiddenGame ? "Tampilkan" : "Sembunyikan"}</button>
+              </form>
+            `
+            : "";
 
           const r2StatusHtml = isOwn
             ? g.jarMissing
@@ -904,15 +1285,16 @@ function renderModernProfilePage(profileUser, userGames, userPosts, currentUser)
             commentsOpen: g.comments_open,
             comments: gameComments,
             currentUser,
-            canToggle: Boolean(isOwn),
+            canToggle: Boolean(isOwn || isAdmin),
             redirectTo: profileUrl,
           });
 
           return `
-            <div class="profile-item-card">
+            <div class="profile-item-card ${isHiddenGame ? "item-hidden-mark" : ""}">
               <div class="item-top">
                 <img src="/icon/${escapeHtml(g.icon || "default.png")}" width="24" height="24" alt="" style="vertical-align:middle;margin-right:8px;" />
                 <a href="/game?id=${encodeURIComponent(g.id)}"><strong>${escapeHtml(g.name)}</strong></a>
+                ${isHiddenGame ? `<span class="badge-admin">[TERSEMBUNYI]</span>` : ""}
               </div>
               <div class="item-meta">
                 v${escapeHtml(g.version || "1.0")} &bull; ${escapeHtml(g.screen || "-")} &bull; ${formatSizeModern(g.size)} &bull; ${g.downloads || 0}x unduh
@@ -922,6 +1304,7 @@ function renderModernProfilePage(profileUser, userGames, userPosts, currentUser)
                 <a href="/game?id=${encodeURIComponent(g.id)}" class="btn-outline">Detail</a>
                 <a href="/download/${encodeURIComponent(g.id)}" class="btn-solid">Unduh .JAR</a>
                 ${isOwn ? `<a href="/edit-game?id=${encodeURIComponent(g.id)}" class="btn-outline">Edit / Update</a>` : ""}
+                ${hideBtnHtml}
                 ${deleteBtnHtml}
               </div>
               ${commentsBlock}
@@ -934,10 +1317,22 @@ function renderModernProfilePage(profileUser, userGames, userPosts, currentUser)
   const postsHtml = userPosts.length
     ? userPosts
         .map((p) => {
-          const postComments = getComments("forum", String(p.id), 30);
+          const postComments = getComments("forum", String(p.id), 30, { includeHidden: isStaff });
           const isAuthor = currentUser && currentUser.id === p.user_id;
-          const deletePostBtn = isAuthor
-            ? `<a href="/confirm-delete-post?id=${encodeURIComponent(String(p.id))}" class="btn-outline">Hapus Post</a>`
+          const isHiddenPost = Number(p.is_hidden ?? 0) === 1;
+          const deletePostBtn =
+            isAuthor || isAdmin
+              ? `<a href="/confirm-delete-post?id=${encodeURIComponent(String(p.id))}" class="btn-outline">Hapus Post</a>`
+              : "";
+          const hidePostBtn = isAdmin
+            ? `
+              <form method="POST" action="/moderate/toggle-hide" style="display:inline;">
+                <input type="hidden" name="entity" value="post" />
+                <input type="hidden" name="id" value="${escapeHtml(String(p.id))}" />
+                <input type="hidden" name="redirect_to" value="${escapeHtml(profileUrl)}" />
+                <button type="submit" class="btn-outline">${isHiddenPost ? "Tampilkan Post" : "Sembunyikan Post"}</button>
+              </form>
+            `
             : "";
           const postImgHtml = p.image_key
             ? `<div class="post-photo"><img src="/forum-image/${encodeURIComponent(p.image_key)}" alt="Foto postingan" /></div>`
@@ -949,21 +1344,22 @@ function renderModernProfilePage(profileUser, userGames, userPosts, currentUser)
             commentsOpen: p.comments_open,
             comments: postComments,
             currentUser,
-            canToggle: Boolean(isAuthor),
+            canToggle: Boolean(isAuthor || isAdmin),
             redirectTo: profileUrl,
           });
 
           return `
-            <div class="profile-post-item">
+            <div class="profile-post-item ${isHiddenPost ? "item-hidden-mark" : ""}">
               <div class="post-head">
                 <span class="badge-bw">${escapeHtml(p.post_type)}</span>
                 <strong>${escapeHtml(p.title)}</strong>
+                ${isHiddenPost ? `<span class="badge-admin">[TERSEMBUNYI]</span>` : ""}
                 ${p.game_id ? ` &rarr; <a href="/game?id=${encodeURIComponent(p.game_id)}">${escapeHtml(p.game_name || p.game_id)}</a>` : ""}
               </div>
               <p class="post-body">${escapeHtml(p.body)}</p>
               ${postImgHtml}
               <div class="item-meta">${escapeHtml(p.created_at.slice(0, 16).replace("T", " "))}</div>
-              ${deletePostBtn ? `<div class="item-actions">${deletePostBtn}</div>` : ""}
+              <div class="item-actions">${hidePostBtn}${deletePostBtn}</div>
               ${commentsBlock}
             </div>
           `;
@@ -1004,6 +1400,9 @@ function renderModernProfilePage(profileUser, userGames, userPosts, currentUser)
     .profile-post-item { border-bottom: 1px dotted #888888; padding: 10px 0; }
     .profile-post-item:last-child { border-bottom: none; }
     .badge-bw { display: inline-block; border: 1px solid #ffffff; padding: 1px 6px; font-size: 10px; text-transform: uppercase; margin-right: 6px; }
+    .badge-admin { display: inline-block; border: 1px solid currentColor; padding: 0 5px; font-size: 10px; border-radius: 3px; vertical-align: middle; margin-left: 4px; }
+    .item-hidden-mark { opacity: 0.72; border-style: dashed !important; }
+    .mod-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .post-body { font-size: 12px; margin-top: 5px; color: #eeeeee; line-height: 1.45; }
     .post-photo { margin-top: 8px; }
     .post-photo img { max-width: 240px; border: 1px solid #666666; display: block; }
@@ -1039,6 +1438,7 @@ function renderModernProfilePage(profileUser, userGames, userPosts, currentUser)
         <a href="/">Katalog</a>
         <a href="/games">Daftar Lengkap</a>
         <a href="/forum">Forum</a>
+        <a href="/members">Pengguna</a>
         <a href="/upload">Upload .JAR</a>
         <a href="/profile" class="active">Profil</a>
         <a href="/profile?user=${encodeURIComponent(profileUser.username)}&amp;mode=classic" class="mode-switch">Mode Classic</a>
@@ -1047,7 +1447,7 @@ function renderModernProfilePage(profileUser, userGames, userPosts, currentUser)
     <main class="modern-main">
       <section class="profile-banner">
         <div>
-          <h2>${escapeHtml(profileUser.display_name)}</h2>
+          <h2>${profileNameStyled}</h2>
           <div class="profile-handle">@${escapeHtml(profileUser.username)} &bull; Bergabung ${escapeHtml(profileUser.created_at.slice(0, 10))}</div>
           <p class="profile-bio">${escapeHtml(profileUser.bio || "Kreator / Pelestari Game J2ME.")}</p>
         </div>
@@ -1076,6 +1476,8 @@ function renderModernProfilePage(profileUser, userGames, userPosts, currentUser)
 }
 
 function renderModernForumPage(posts, games, currentUser) {
+  const isAdmin = isAdminUser(currentUser);
+  const isStaff = isAdmin || isModeratorUser(currentUser);
   const gameOptions = games
     .map(
       (g) =>
@@ -1137,10 +1539,27 @@ function renderModernForumPage(posts, games, currentUser) {
   const postsHtml = posts.length
     ? posts
         .map((p) => {
-          const postComments = getComments("forum", String(p.id), 50);
+          const postComments = getComments("forum", String(p.id), 50, { includeHidden: isStaff });
           const isAuthor = currentUser && currentUser.id === p.user_id;
-          const deletePostBtn = isAuthor
-            ? `<a href="/confirm-delete-post?id=${encodeURIComponent(String(p.id))}" class="btn-outline">Hapus Post</a>`
+          const isHiddenPost = Number(p.is_hidden ?? 0) === 1;
+          const authorStyled = renderStyledName(
+            p.display_name || p.username || "Kreator",
+            p.role,
+            p.name_color
+          );
+          const deletePostBtn =
+            isAuthor || isAdmin
+              ? `<a href="/confirm-delete-post?id=${encodeURIComponent(String(p.id))}" class="btn-outline">Hapus Post</a>`
+              : "";
+          const hidePostBtn = isAdmin
+            ? `
+              <form method="POST" action="/moderate/toggle-hide" style="display:inline;">
+                <input type="hidden" name="entity" value="post" />
+                <input type="hidden" name="id" value="${escapeHtml(String(p.id))}" />
+                <input type="hidden" name="redirect_to" value="/forum" />
+                <button type="submit" class="btn-outline">${isHiddenPost ? "Tampilkan Post" : "Sembunyikan Post"}</button>
+              </form>
+            `
             : "";
           const postImgHtml = p.image_key
             ? `<div class="post-photo"><img src="/forum-image/${encodeURIComponent(p.image_key)}" alt="Foto postingan" /></div>`
@@ -1152,21 +1571,22 @@ function renderModernForumPage(posts, games, currentUser) {
             commentsOpen: p.comments_open,
             comments: postComments,
             currentUser,
-            canToggle: Boolean(isAuthor),
+            canToggle: Boolean(isAuthor || isAdmin),
             redirectTo: "/forum",
           });
 
           return `
-            <article class="forum-thread-card">
+            <article class="forum-thread-card ${isHiddenPost ? "item-hidden-mark" : ""}">
               <div class="thread-top">
                 <div>
                   <span class="badge-bw">${escapeHtml(p.post_type || "post")}</span>
                   <strong class="thread-title">${escapeHtml(p.title)}</strong>
+                  ${isHiddenPost ? `<span class="badge-admin">[TERSEMBUNYI]</span>` : ""}
                 </div>
                 <span class="thread-time">${escapeHtml((p.created_at || "").slice(0, 16).replace("T", " "))}</span>
               </div>
               <div class="thread-meta">
-                Oleh <a href="/profile?user=${encodeURIComponent(p.username || "")}"><strong>${escapeHtml(p.display_name || p.username || "Kreator")}</strong></a> (@${escapeHtml(p.username || "-")})
+                Oleh <a href="/profile?user=${encodeURIComponent(p.username || "")}">${authorStyled}</a> (@${escapeHtml(p.username || "-")})
                 ${
                   p.game_id
                     ? ` &bull; Game: <a href="/game?id=${encodeURIComponent(p.game_id)}"><strong>${escapeHtml(p.game_name || p.game_id)}</strong></a>`
@@ -1182,6 +1602,7 @@ function renderModernForumPage(posts, games, currentUser) {
                        <a href="/download/${encodeURIComponent(p.game_id)}" class="btn-solid">Unduh .JAR</a>`
                     : ""
                 }
+                ${hidePostBtn}
                 ${deletePostBtn}
               </div>
               ${commentsBlock}
@@ -1225,6 +1646,9 @@ function renderModernForumPage(posts, games, currentUser) {
     .post-photo img { max-width: 280px; border: 1px solid #666666; display: block; }
     .thread-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .badge-bw { display: inline-block; border: 1px solid #ffffff; padding: 1px 6px; font-size: 10px; text-transform: uppercase; margin-right: 6px; }
+    .badge-admin { display: inline-block; border: 1px solid currentColor; padding: 0 5px; font-size: 10px; border-radius: 3px; vertical-align: middle; margin-left: 4px; }
+    .item-hidden-mark { opacity: 0.72; border-style: dashed !important; }
+    .mod-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .empty-box { font-size: 12px; color: #cccccc; }
     .comments-box { margin-top: 14px; padding-top: 10px; border-top: 1px dashed #666666; }
     .comments-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 8px; }
@@ -1257,6 +1681,7 @@ function renderModernForumPage(posts, games, currentUser) {
         <a href="/">Katalog</a>
         <a href="/games">Daftar Lengkap</a>
         <a href="/forum" class="active">Forum</a>
+        <a href="/members">Pengguna</a>
         <a href="/upload">Upload .JAR</a>
         <a href="/profile">Profil</a>
         <a href="/forum?mode=classic" class="mode-switch">Mode Classic</a>
@@ -1280,11 +1705,14 @@ app.use(useragent.express());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-// Sesi pengguna dari cookie
+// Sesi pengguna dari cookie & pembaruan status online saat membuka halaman
 app.use((req, _res, next) => {
   const cookies = parseCookies(req);
   const userId = verifySession(cookies.j2me_sid);
   req.currentUser = userId ? getUserById(userId) : null;
+  if (req.currentUser) {
+    touchUserPresence(req.currentUser);
+  }
   next();
 });
 
@@ -1309,6 +1737,20 @@ app.use((req, res, next) => {
   next();
 });
 
+// Endpoint aturan role (sinkronisasi dari Super Admin)
+app.get("/api/role-rules", (_req, res) => {
+  res.json({ ok: true, rules: readRoleRules() });
+});
+
+app.post("/api/role-rules", (req, res) => {
+  const pwd = req.headers["x-admin-password"] || req.body?.adminPassword || "";
+  if (ADMIN_PASSWORD && pwd !== ADMIN_PASSWORD) {
+    return res.status(401).json({ ok: false, error: "Unauthorized" });
+  }
+  const updated = writeRoleRules(req.body?.rules || req.body || {});
+  return res.json({ ok: true, rules: updated });
+});
+
 // Endpoint status user aktif untuk frontend modern
 app.get("/api/me", (req, res) => {
   if (!req.currentUser) {
@@ -1320,7 +1762,192 @@ app.get("/api/me", (req, res) => {
       id: req.currentUser.id,
       username: req.currentUser.username,
       display_name: req.currentUser.display_name,
+      role: req.currentUser.role || "user",
+      name_color: req.currentUser.name_color || "",
     },
+  });
+});
+
+// Endpoint penanda keluar halaman (beacon)
+app.post("/api/presence-offline", (req, res) => {
+  if (req.currentUser) {
+    markUserOffline(req.currentUser.id);
+  }
+  res.status(204).end();
+});
+
+// ROUTE: Halaman Daftar Pengguna (diperbarui saat refresh; Online di atas sesuai urutan awal online, Offline di bawah)
+app.get("/members", async (req, res) => {
+  const users = await listAllMembersWithPresence();
+  const onlineCount = users.filter((u) => u.is_online).length;
+
+  if (isLegacyClient(req)) {
+    const rowsHtml = users.length
+      ? users
+          .map((u) => {
+            const statusHtml = u.is_online
+              ? `<span style="color:#1b8a3e;font-weight:bold;">Online</span>`
+              : `<span style="color:#c62828;font-weight:bold;">Offline</span>`;
+            return `
+              <div class="fb-bw-item">
+                <b><a href="/profile?user=${encodeURIComponent(u.username)}">${escapeHtml(u.display_name || u.username)}</a></b>
+                (@${escapeHtml(u.username)}) &bull; ${statusHtml}<br/>
+                <span class="fb-bw-meta">Bergabung: ${escapeHtml((u.created_at || "").slice(0, 10))} &bull; Game: ${u.games_count ?? 0} &bull; Post: ${u.posts_count ?? 0} &bull; Komentar: ${u.comments_count ?? 0}</span>
+              </div>
+            `;
+          })
+          .join("")
+      : `<div class="fb-bw-item">Belum ada akun terdaftar.</div>`;
+
+    return res.send(
+      classicLayout({
+        title: "Daftar Pengguna",
+        user: req.currentUser,
+        bodyHtml: `
+          <div class="fb-bw-item">
+            <b>Daftar Pengguna (${onlineCount} Online / ${users.length} Total)</b> &middot;
+            <a href="/members?mode=classic">Refresh</a>
+          </div>
+          ${rowsHtml}
+        `,
+      })
+    );
+  }
+
+  const navAccountHtml = req.currentUser
+    ? `<a href="/upload" class="btn-solid">+ Upload .JAR</a>
+       <a href="/profile?user=${encodeURIComponent(req.currentUser.username)}" class="btn-outline">Profil</a>
+       <a href="/logout" class="btn-outline">Logout</a>`
+    : `<a href="/login" class="btn-outline">Login</a>
+       <a href="/register" class="btn-solid">Register</a>`;
+
+  const rowsHtml = users.length
+    ? users
+        .map((u) => {
+          const roleLabel =
+            u.role === "admin"
+              ? " [ADMIN]"
+              : u.role === "moderator"
+                ? " [MODERATOR]"
+                : "";
+          const statusBadge = u.is_online
+            ? `<span class="status-online">Online</span>`
+            : `<span class="status-offline">Offline</span>`;
+
+          return `
+            <div class="member-row">
+              <div>
+                <a href="/profile?user=${encodeURIComponent(u.username)}" class="member-link">${escapeHtml(u.display_name || u.username)}</a>
+                <span class="member-meta">@${escapeHtml(u.username)}${escapeHtml(roleLabel)}</span>
+                &bull; ${statusBadge}
+                <div class="member-meta">Terdaftar: ${escapeHtml((u.created_at || "").slice(0, 16).replace("T", " "))} &bull; Game: ${u.games_count ?? 0} &bull; Post: ${u.posts_count ?? 0} &bull; Komentar: ${u.comments_count ?? 0}</div>
+              </div>
+              <div>
+                <a href="/profile?user=${encodeURIComponent(u.username)}" class="btn-outline">Profil</a>
+              </div>
+            </div>
+          `;
+        })
+        .join("")
+    : `<div class="member-meta">Belum ada akun terdaftar.</div>`;
+
+  return res.send(`<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daftar Pengguna — JAVA.REPP.MY.ID</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .members-box { border: 1px solid #ffffff; padding: 16px; background: #000000; margin-bottom: 16px; }
+    .member-row { border-bottom: 1px solid #444444; padding: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .member-row:last-child { border-bottom: none; }
+    .member-link { font-size: 14px; font-weight: bold; color: #ffffff; text-decoration: underline; }
+    .member-meta { font-size: 11px; color: #bbbbbb; margin-top: 3px; }
+    .status-online { color: #2ecc71; font-weight: bold; font-size: 12px; }
+    .status-offline { color: #ff4d4d; font-weight: bold; font-size: 12px; }
+  </style>
+</head>
+<body class="modern-page">
+  <div class="modern-shell">
+    <header class="modern-header">
+      <div class="brand-row">
+        <div>
+          <span class="brand-tag">MEMBERS DIRECTORY</span>
+          <h1><a href="/">JAVA.REPP.MY.ID</a></h1>
+          <p class="subtitle">Daftar Pengguna (${onlineCount} Online &bull; Offline otomatis setelah 2 menit tutup halaman)</p>
+        </div>
+        <nav class="auth-bar">${navAccountHtml}</nav>
+      </div>
+      <nav class="modern-nav">
+        <a href="/">Katalog</a>
+        <a href="/games">Daftar Lengkap</a>
+        <a href="/forum">Forum</a>
+        <a href="/members" class="active">Pengguna</a>
+        <a href="/upload">Upload .JAR</a>
+        <a href="/profile">Profil</a>
+      </nav>
+    </header>
+    <main class="modern-main">
+      <section class="members-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;border-bottom:1px solid #ffffff;padding-bottom:8px;flex-wrap:wrap;">
+          <h2 style="font-size:15px;">Daftar Pengguna (${users.length} akun)</h2>
+          <a href="/members" class="btn-outline">Refresh Halaman</a>
+        </div>
+        <div>${rowsHtml}</div>
+      </section>
+    </main>
+    <footer class="modern-footer">
+      <p>&copy; 2025 <a href="https://java.repp.my.id">JAVA.REPP.MY.ID</a></p>
+    </footer>
+  </div>
+</body>
+</html>`);
+});
+
+app.get("/api/members", async (_req, res) => {
+  const users = await listAllMembersWithPresence();
+  res.json({ ok: true, users });
+});
+
+app.get("/api/member-detail/:id", async (req, res) => {
+  const uid = Number(req.params.id);
+  const user = getUserById(uid);
+  if (!user) return res.status(404).json({ ok: false, error: "Akun tidak ditemukan" });
+
+  const isAdmin = isAdminUser(req.currentUser);
+  const games = getGamesByUserId(uid, { includeHidden: isAdmin }).map(normalizeGame);
+  const posts = getPostsByUserId(uid, { includeHidden: isAdmin });
+
+  let comments = [];
+  if (typeof getCommentsByUserId === "function") {
+    comments = getCommentsByUserId(uid, { includeHidden: isAdmin });
+  } else {
+    const courierDetail = await fetchFromCourier(`/crud/java/user-detail/${uid}`);
+    if (courierDetail?.ok && Array.isArray(courierDetail.comments)) {
+      comments = courierDetail.comments;
+    }
+  }
+
+  res.json({
+    ok: true,
+    user: {
+      id: user.id,
+      username: user.username,
+      display_name: user.display_name || user.username,
+      role: user.role || "user",
+      name_color: user.name_color || "",
+      bio: user.bio || "",
+      created_at: user.created_at,
+    },
+    summary: {
+      gamesCount: games.length,
+      postsCount: posts.length,
+      commentsCount: comments.length,
+    },
+    games,
+    posts,
+    comments,
   });
 });
 
@@ -1330,7 +1957,7 @@ app.use(express.static(FRONTEND_PATH));
 // ROUTE: Halaman Depan (URL sama untuk modern & jadul)
 app.get("/", (req, res) => {
   if (isLegacyClient(req)) {
-    const games = getAllGames().map(normalizeGame);
+    const games = getAllGames({ includeHidden: isAdminUser(req.currentUser) }).map(normalizeGame);
     return res.send(renderClassicCatalog2013(games, req.currentUser, req.query.q || ""));
   }
   res.sendFile(path.join(FRONTEND_PATH, "index.html"));
@@ -1338,21 +1965,23 @@ app.get("/", (req, res) => {
 
 // ROUTE: Daftar Game (URL sama untuk modern & jadul)
 app.get("/games", (req, res) => {
-  const games = getAllGames().map(normalizeGame);
+  const isAdmin = isAdminUser(req.currentUser);
+  const games = getAllGames({ includeHidden: isAdmin }).map(normalizeGame);
 
   if (isLegacyClient(req)) {
     return res.send(renderClassicHomeFb(games, req.currentUser));
   }
 
   const list = games
-    .map(
-      (g) => `
+    .map((g) => {
+      const hiddenTag = Number(g.is_hidden ?? 0) === 1 ? ` <span class="badge-admin">[TERSEMBUNYI]</span>` : "";
+      return `
     <li>
       <img src="/icon/${escapeHtml(g.icon)}" alt="" class="game-icon">
-      <a href="/game?id=${encodeURIComponent(g.id)}">${escapeHtml(g.name)}</a> (${escapeHtml(String(g.year || ""))})
+      <a href="/game?id=${encodeURIComponent(g.id)}">${escapeHtml(g.name)}</a> (${escapeHtml(String(g.year || ""))})${hiddenTag}
     </li>
-  `
-    )
+  `;
+    })
     .join("");
 
   const accountActionHtml = req.currentUser
@@ -1367,6 +1996,9 @@ app.get("/games", (req, res) => {
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <title>Daftar Game Java</title>
       <link rel="stylesheet" href="/style.css" />
+      <style>
+        .badge-admin { display: inline-block; border: 1px solid currentColor; padding: 0 5px; font-size: 10px; border-radius: 3px; vertical-align: middle; margin-left: 4px; }
+      </style>
     </head>
     <body class="modern-page">
       <div class="modern-shell">
@@ -1379,6 +2011,7 @@ app.get("/games", (req, res) => {
             <nav class="auth-bar">
               <a href="/" class="btn-outline">Beranda</a>
               <a href="/forum" class="btn-outline">Forum</a>
+              <a href="/members" class="btn-outline">Pengguna</a>
               ${accountActionHtml}
             </nav>
           </div>
@@ -1400,7 +2033,8 @@ app.get("/games", (req, res) => {
 // ROUTE: Detail Game (URL sama untuk modern & jadul)
 app.get("/game", async (req, res) => {
   const id = req.query.id;
-  const game = normalizeGame(getGameById(id));
+  const isAdmin = isAdminUser(req.currentUser);
+  const game = normalizeGame(getGameById(id, { includeHidden: isAdmin }));
   if (!game) {
     if (!isLegacyClient(req)) {
       return res.sendFile(path.join(FRONTEND_PATH, "game.html"));
@@ -1442,12 +2076,18 @@ app.get("/game", async (req, res) => {
 
 // ROUTE: Kompatibilitas URL lama
 app.get("/games-classic", (req, res) => {
-  return res.send(renderClassicHomeFb(getAllGames().map(normalizeGame), req.currentUser));
+  return res.send(
+    renderClassicHomeFb(
+      getAllGames({ includeHidden: isAdminUser(req.currentUser) }).map(normalizeGame),
+      req.currentUser
+    )
+  );
 });
 
 app.get("/game-classic", async (req, res) => {
   const id = req.query.id;
-  const game = normalizeGame(getGameById(id));
+  const isAdmin = isAdminUser(req.currentUser);
+  const game = normalizeGame(getGameById(id, { includeHidden: isAdmin }));
   if (!game) {
     return res.status(404).send(
       classicLayout({
@@ -1525,8 +2165,8 @@ app.get("/login", (req, res) => {
 
 app.post("/login", (req, res) => {
   const { username, password } = req.body || {};
-  const found = getUserByUsername((username || "").trim().toLowerCase());
-  if (!found || !verifyPassword(password || "", found.password_hash)) {
+  const found = verifyUserCredentials((username || "").trim().toLowerCase(), password || "");
+  if (!found) {
     if (isLegacyClient(req)) {
       return res.status(401).send(
         classicLayout({
@@ -1546,6 +2186,7 @@ app.post("/login", (req, res) => {
       })
     );
   }
+  touchUserPresence(found);
   setSessionCookie(req, res, signSession(found.id));
   res.redirect("/profile");
 });
@@ -1655,11 +2296,18 @@ app.post("/register", (req, res) => {
     password,
     bio,
   });
+  if (!created) {
+    return res.status(500).send("Gagal membuat akun baru.");
+  }
+  touchUserPresence(created);
   setSessionCookie(req, res, signSession(created.id));
   res.redirect("/profile");
 });
 
 app.get("/logout", (req, res) => {
+  if (req.currentUser) {
+    markUserOffline(req.currentUser.id);
+  }
   setSessionCookie(req, res, "", 0);
   res.redirect("/");
 });
@@ -1699,7 +2347,7 @@ app.post(
         return renderUploadError("ID game, nama game, dan file .jar wajib diisi.", 400);
       }
 
-      if (getGameById(slug)) {
+      if (getGameById(slug, { includeHidden: true })) {
         return renderUploadError(
           `ID game "${slug}" sudah terdaftar. Gunakan ID lain atau edit game yang sudah ada.`,
           409
@@ -1795,7 +2443,7 @@ app.post(
 // ROUTE: Edit / Update Game oleh Pemilik
 app.get("/edit-game", (req, res) => {
   if (!req.currentUser) return res.redirect("/login");
-  const game = getGameById(req.query.id);
+  const game = getGameById(req.query.id, { includeHidden: true });
   if (!game) {
     return res.status(404).send(
       classicLayout({
@@ -1805,12 +2453,12 @@ app.get("/edit-game", (req, res) => {
       })
     );
   }
-  if (game.owner_id !== req.currentUser.id) {
+  if (game.owner_id !== req.currentUser.id && !isAdminUser(req.currentUser)) {
     return res.status(403).send(
       classicLayout({
         title: "Akses Ditolak",
         user: req.currentUser,
-        bodyHtml: `<div class="fb-bw-item">Hanya kreator pengunggah yang dapat mengedit game ini. <a href="/game?id=${encodeURIComponent(game.id)}">Kembali</a></div>`,
+        bodyHtml: `<div class="fb-bw-item">Hanya kreator pengunggah atau admin yang dapat mengedit game ini. <a href="/game?id=${encodeURIComponent(game.id)}">Kembali</a></div>`,
       })
     );
   }
@@ -1825,7 +2473,7 @@ app.post(
   uploadMiddleware.fields([{ name: "jar_file", maxCount: 1 }]),
   async (req, res) => {
     if (!req.currentUser) return res.redirect("/login");
-    const game = getGameById(req.query.id || req.body.id);
+    const game = getGameById(req.query.id || req.body.id, { includeHidden: true });
     if (!game) {
       return res.status(404).send(
         classicLayout({
@@ -1835,12 +2483,12 @@ app.post(
         })
       );
     }
-    if (game.owner_id !== req.currentUser.id) {
+    if (game.owner_id !== req.currentUser.id && !isAdminUser(req.currentUser)) {
       return res.status(403).send(
         classicLayout({
           title: "Akses Ditolak",
           user: req.currentUser,
-          bodyHtml: `<div class="fb-bw-item">Hanya kreator pengunggah yang dapat mengedit game ini.</div>`,
+          bodyHtml: `<div class="fb-bw-item">Hanya kreator pengunggah atau admin yang dapat mengedit game ini.</div>`,
         })
       );
     }
@@ -1903,28 +2551,34 @@ app.post(
   }
 );
 
-// ROUTE: Konfirmasi & Hapus Game yang Diunggah (aktif jika file .jar di R2 sudah dihapus)
+// ROUTE: Konfirmasi & Hapus Game yang Diunggah (pemilik jika .jar di R2 sudah dihapus, atau admin sesuai aturan)
 app.get("/confirm-delete-game", async (req, res) => {
   if (!req.currentUser) return res.redirect("/login");
-  const game = getGameById(req.query.id);
+  const game = getGameById(req.query.id, { includeHidden: true });
   if (!game) return res.redirect("/profile");
-  if (game.owner_id !== req.currentUser.id) {
-    return res.status(403).send("Hanya kreator pengunggah yang dapat menghapus game ini.");
+  const rules = readRoleRules();
+  const isAdmin = isAdminUser(req.currentUser) && rules.admin.canDeleteGame !== false;
+  if (game.owner_id !== req.currentUser.id && !isAdmin) {
+    return res.status(403).send("Hanya kreator pengunggah atau admin yang dapat menghapus game ini.");
   }
 
   try {
     const jarGone = await isJarMissingInR2(game.r2_key);
-    if (!jarGone) {
+    if (!jarGone && !isAdmin) {
       return res
         .status(400)
         .send("File .jar masih ada di Cloudflare R2. Hapus file .jar tersebut di R2 terlebih dahulu.");
     }
 
+    const detailMsg = isAdmin
+      ? `<p>Sebagai <strong>admin</strong>, menghapus game ini akan menghapus data game, komentarnya, serta file terkait di R2 jika masih ada.</p>`
+      : `<p>File .jar di R2 sudah dihapus. Postingan game dan komentarnya akan dihapus permanen.</p>`;
+
     return res.send(
       renderConfirmDeletePage({
         title: "Konfirmasi Hapus Game",
         heading: `Hapus game "${game.name}"?`,
-        detailHtml: `<p>File .jar di R2 sudah dihapus. Postingan game dan komentarnya akan dihapus permanen.</p>`,
+        detailHtml: detailMsg,
         confirmAction: `/delete-game?id=${encodeURIComponent(game.id)}`,
         cancelHref: `/profile?user=${encodeURIComponent(req.currentUser.username)}`,
         req,
@@ -1939,16 +2593,18 @@ app.get("/confirm-delete-game", async (req, res) => {
 
 app.post("/delete-game", async (req, res) => {
   if (!req.currentUser) return res.redirect("/login");
-  const game = getGameById(req.body?.id || req.query?.id);
+  const game = getGameById(req.body?.id || req.query?.id, { includeHidden: true });
   if (!game) return res.redirect("/profile");
+  const rules = readRoleRules();
+  const isAdmin = isAdminUser(req.currentUser) && rules.admin.canDeleteGame !== false;
 
-  if (game.owner_id !== req.currentUser.id) {
-    return res.status(403).send("Hanya kreator pengunggah yang dapat menghapus game ini.");
+  if (game.owner_id !== req.currentUser.id && !isAdmin) {
+    return res.status(403).send("Hanya kreator pengunggah atau admin yang dapat menghapus game ini.");
   }
 
   try {
     const jarGone = await isJarMissingInR2(game.r2_key);
-    if (!jarGone) {
+    if (!jarGone && !isAdmin) {
       return res
         .status(400)
         .send(
@@ -1956,6 +2612,9 @@ app.post("/delete-game", async (req, res) => {
         );
     }
 
+    if (isAdmin && game.r2_key) {
+      await deleteOptionalR2Key(game.r2_key);
+    }
     if (game.cover && game.cover.startsWith("/image/")) {
       const coverFile = game.cover.replace("/image/", "");
       if (coverFile !== "default.png") {
@@ -1972,6 +2631,116 @@ app.post("/delete-game", async (req, res) => {
     console.error("Delete game error:", err);
     return res.status(500).send(`Gagal menghapus game: ${escapeHtml(err.message)}`);
   }
+});
+
+// ROUTE: Moderasi role admin & moderator
+app.post("/moderate/toggle-hide", async (req, res) => {
+  if (!req.currentUser) {
+    return res.status(403).send("Akses ditolak.");
+  }
+
+  const isAdmin = isAdminUser(req.currentUser);
+  const isMod = isModeratorUser(req.currentUser);
+  if (!isAdmin && !isMod) {
+    return res.status(403).send("Akses khusus role admin atau moderator.");
+  }
+
+  const { entity, id, redirect_to } = req.body || {};
+  const dest =
+    redirect_to && String(redirect_to).startsWith("/")
+      ? String(redirect_to)
+      : "/forum";
+
+  if (entity === "game" && id) {
+    if (!isAdmin) return res.status(403).send("Moderator tidak dapat menyembunyikan game.");
+    const g = getGameById(String(id), { includeHidden: true });
+    if (g) {
+      const nextHidden = Number(g.is_hidden ?? 0) === 1 ? 0 : 1;
+      setGameHidden(g.id, nextHidden);
+    }
+  } else if (entity === "post" && id) {
+    if (!isAdmin) return res.status(403).send("Moderator tidak dapat menyembunyikan postingan.");
+    const p = getForumPostById(id, { includeHidden: true });
+    if (p) {
+      const nextHidden = Number(p.is_hidden ?? 0) === 1 ? 0 : 1;
+      setForumPostHidden(p.id, nextHidden);
+    }
+  } else if (entity === "comment" && id) {
+    const cid = Number(id);
+    const targetCmt = findCommentByIdAny(cid);
+    if (!targetCmt) return res.redirect(dest);
+
+    if (!canModerateCommentAction(req.currentUser, targetCmt, "hide")) {
+      return res
+        .status(403)
+        .send("Moderator tidak dapat menyembunyikan komentar milik role admin.");
+    }
+
+    const currentlyHidden = Number(targetCmt.is_hidden ?? 0) === 1;
+    const nextHidden = isAdmin ? !currentlyHidden : true;
+    setCommentHidden(cid, nextHidden);
+
+    if (nextHidden) {
+      setCommentHiddenByMeta(cid, getNormalizedRole(req.currentUser));
+    } else {
+      clearCommentHiddenByMeta(cid);
+    }
+  }
+
+  return res.redirect(dest);
+});
+
+app.post("/moderate/delete-game", async (req, res) => {
+  const rules = readRoleRules();
+  if (!req.currentUser || !isAdminUser(req.currentUser) || rules.admin.canDeleteGame === false) {
+    return res.status(403).send("Akses khusus role admin.");
+  }
+
+  const game = getGameById(req.body?.id || req.query?.id, { includeHidden: true });
+  if (game) {
+    if (game.r2_key) await deleteOptionalR2Key(game.r2_key);
+    if (game.cover && game.cover.startsWith("/image/")) {
+      const coverFile = game.cover.replace("/image/", "");
+      if (coverFile !== "default.png") await deleteOptionalR2Key(`covers/${coverFile}`);
+    }
+    if (game.icon && game.icon !== "default.png") {
+      await deleteOptionalR2Key(`icons/${game.icon}`);
+    }
+    deleteGameById(game.id);
+  }
+
+  return res.redirect("/games");
+});
+
+app.post("/moderate/delete-comment", async (req, res) => {
+  if (!req.currentUser) {
+    return res.status(403).send("Akses ditolak.");
+  }
+
+  const isAdmin = isAdminUser(req.currentUser);
+  const isMod = isModeratorUser(req.currentUser);
+  if (!isAdmin && !isMod) {
+    return res.status(403).send("Akses khusus role admin atau moderator.");
+  }
+
+  const { id, redirect_to } = req.body || {};
+  const dest =
+    redirect_to && String(redirect_to).startsWith("/")
+      ? String(redirect_to)
+      : "/forum";
+
+  if (id) {
+    const cid = Number(id);
+    const targetCmt = findCommentByIdAny(cid);
+    if (targetCmt && !canModerateCommentAction(req.currentUser, targetCmt, "delete")) {
+      return res
+        .status(403)
+        .send("Moderator tidak dapat menghapus komentar milik role admin.");
+    }
+    clearCommentHiddenByMeta(cid);
+    deleteCommentById(cid);
+  }
+  return res.redirect(dest);
 });
 
 // ROUTE: Komentar Teks + Emoji + Link + Foto & Buka/Tutup Komentar
@@ -1996,12 +2765,12 @@ app.post(
     }
 
     if (target_type === "game") {
-      const game = getGameById(target_id);
+      const game = getGameById(target_id, { includeHidden: true });
       if (!game || Number(game.comments_open ?? 1) === 0) {
         return res.redirect(dest);
       }
     } else {
-      const post = getForumPostById(target_id);
+      const post = getForumPostById(target_id, { includeHidden: true });
       if (!post || Number(post.comments_open ?? 1) === 0) {
         return res.redirect(dest);
       }
@@ -2037,6 +2806,7 @@ app.post(
 
 app.post("/comment/toggle", (req, res) => {
   if (!req.currentUser) return res.redirect("/login");
+  const isAdmin = isAdminUser(req.currentUser);
   const { target_type, target_id, redirect_to } = req.body || {};
   const dest =
     redirect_to && String(redirect_to).startsWith("/")
@@ -2046,14 +2816,14 @@ app.post("/comment/toggle", (req, res) => {
         : "/forum";
 
   if (target_type === "game") {
-    const game = getGameById(target_id);
-    if (game && game.owner_id === req.currentUser.id) {
+    const game = getGameById(target_id, { includeHidden: true });
+    if (game && (game.owner_id === req.currentUser.id || isAdmin)) {
       const nextOpen = Number(game.comments_open ?? 1) === 1 ? 0 : 1;
       setCommentsOpen("game", game.id, nextOpen);
     }
   } else if (target_type === "forum") {
-    const post = getForumPostById(target_id);
-    if (post && post.user_id === req.currentUser.id) {
+    const post = getForumPostById(target_id, { includeHidden: true });
+    if (post && (post.user_id === req.currentUser.id || isAdmin)) {
       const nextOpen = Number(post.comments_open ?? 1) === 1 ? 0 : 1;
       setCommentsOpen("forum", post.id, nextOpen);
     }
@@ -2064,8 +2834,9 @@ app.post("/comment/toggle", (req, res) => {
 
 // ROUTE: Forum Komunitas (Modern & Classic)
 app.get("/forum", (req, res) => {
-  const posts = getForumPosts(30);
-  const games = getAllGames().map(normalizeGame);
+  const isAdmin = isAdminUser(req.currentUser);
+  const posts = getForumPosts(30, { includeHidden: isAdmin });
+  const games = getAllGames({ includeHidden: isAdmin }).map(normalizeGame);
   if (isLegacyClient(req)) {
     return res.send(renderClassicForumFb(posts, games, req.currentUser));
   }
@@ -2110,10 +2881,12 @@ app.post(
 
 app.get("/confirm-delete-post", (req, res) => {
   if (!req.currentUser) return res.redirect("/login");
-  const post = getForumPostById(req.query.id);
+  const post = getForumPostById(req.query.id, { includeHidden: true });
   if (!post) return res.redirect("/forum");
-  if (post.user_id !== req.currentUser.id) {
-    return res.status(403).send("Hanya pembuat postingan yang dapat menghapus postingan ini.");
+  const rules = readRoleRules();
+  const canAdminDelete = isAdminUser(req.currentUser) && rules.admin.canDeletePost !== false;
+  if (post.user_id !== req.currentUser.id && !canAdminDelete) {
+    return res.status(403).send("Hanya pembuat postingan atau admin yang dapat menghapus postingan ini.");
   }
 
   return res.send(
@@ -2131,8 +2904,10 @@ app.get("/confirm-delete-post", (req, res) => {
 
 app.post("/forum/delete", async (req, res) => {
   if (!req.currentUser) return res.redirect("/login");
-  const post = getForumPostById(req.body?.id || req.query?.id);
-  if (post && post.user_id === req.currentUser.id) {
+  const post = getForumPostById(req.body?.id || req.query?.id, { includeHidden: true });
+  const rules = readRoleRules();
+  const canAdminDelete = isAdminUser(req.currentUser) && rules.admin.canDeletePost !== false;
+  if (post && (post.user_id === req.currentUser.id || canAdminDelete)) {
     if (post.image_key) {
       await deleteOptionalR2Key(post.image_key);
     }
@@ -2219,7 +2994,8 @@ app.get("/profile", async (req, res) => {
     );
   }
 
-  const rawGames = getGamesByUserId(profileUser.id).map(normalizeGame);
+  const isAdmin = isAdminUser(req.currentUser);
+  const rawGames = getGamesByUserId(profileUser.id, { includeHidden: isAdmin }).map(normalizeGame);
   const isOwn = req.currentUser && req.currentUser.id === profileUser.id;
   const userGames = await Promise.all(
     rawGames.map(async (g) => ({
@@ -2227,7 +3003,7 @@ app.get("/profile", async (req, res) => {
       jarMissing: isOwn ? await isJarMissingInR2(g.key) : false,
     }))
   );
-  const userPosts = getPostsByUserId(profileUser.id);
+  const userPosts = getPostsByUserId(profileUser.id, { includeHidden: isAdmin });
 
   if (isLegacyClient(req)) {
     return res.send(
@@ -2241,13 +3017,13 @@ app.get("/profile", async (req, res) => {
 });
 
 // ROUTE: API Daftar Game (JSON)
-app.get("/gamelist", (_req, res) => {
-  res.json(getAllGames().map(normalizeGame));
+app.get("/gamelist", (req, res) => {
+  res.json(getAllGames({ includeHidden: isAdminUser(req.currentUser) }).map(normalizeGame));
 });
 
 // ROUTE: Daftar Game Teks (untuk MIDlet J2ME)
 app.get("/gamelist.txt", (_req, res) => {
-  const games = getAllGames().map(normalizeGame);
+  const games = getAllGames({ includeHidden: false }).map(normalizeGame);
 
   const lines = games.map((game) => {
     const name = game.name;
@@ -2269,7 +3045,7 @@ app.get("/gamelist.txt", (_req, res) => {
 
 // ROUTE: Download file .jar
 app.get("/download/:id", async (req, res) => {
-  const game = normalizeGame(getGameById(req.params.id));
+  const game = normalizeGame(getGameById(req.params.id, { includeHidden: true }));
   if (!game || !game.key) {
     return res.status(404).json({ error: "Game not found" });
   }
